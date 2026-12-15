@@ -1,0 +1,208 @@
+// =========================================================================
+// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & MEDIA CONTROL FILE
+// =========================================================================
+// Kaise Edit Karein:
+// 1. Koi bhi photo/video/PDF pehle GitHub ke 'media/' folder me upload karein.
+// 2. Neeche sirf file ka naam aur text badlein. Poori website apne aap update ho jayegi.
+// =========================================================================
+
+const SITE_DATA = {
+    // 1. BASIC INSTITUTE DETAILS & CONTACT
+    institute: {
+        nameEn: "GOVERNMENT ITI MADHUBANI SADAR",
+        nameHi: "गवर्नमेंट आईटीआई मधुबनी सदर, बिहार",
+        address: "Madhubani Sadar, Dist. Madhubani, Bihar - 847211",
+        email: "principal.itimadhubani@bihar.gov.in",
+        phone: "Academic & Admission Cell, Govt. ITI Madhubani Sadar",
+        officeHours: "Monday – Saturday: 10:00 AM to 5:00 PM",
+        heroSubtitle: "Government Industrial Training Institute (ITI) Madhubani Sadar is committed to delivering high-standard Craftsmen Training Scheme (CTS) education, modern workshop practice, and direct industry placement linkages across Bihar and India.",
+        principalQuote: "Our mission at Government ITI Madhubani Sadar is to bridge the gap between rural youth potential and modern industrial demand through disciplined workshop training and technical excellence.",
+        aboutPara1: "Established under the Youth Employment and Skill Development Department, Government of Bihar, <strong>Government ITI Madhubani Sadar</strong> stands as a premier technical training hub in the Mithila region. Operating under the guidelines of the Directorate General of Training (DGT) and National Council for Vocational Training (NCVT), the institute offers structured 1-year and 2-year engineering trades.",
+        aboutPara2: "Along with core trade theory and intensive workshop practicals, trainees receive dedicated instruction in <strong>Workshop Calculation & Science (WCS)</strong>, <strong>Engineering Drawing (ED)</strong>, and <strong>Employability Skills (ES)</strong> to prepare them for both public sector technical recruitment (Indian Railways, SAIL, IOCL, BSPHCL) and private sector manufacturing."
+    },
+
+    // 2. TOP RUNNING NEWS TICKER (MARQUEE)
+    // Nayi news upar add karne ke liye bas ek nayi line quotes "" ke andar likh dein:
+    marqueeUpdates: [
+        "Pancham Dikshant Samaroh (5th Convocation Ceremony) 2026 successfully organized at Govt. ITI Madhubani Sadar.",
+        "BCECEB ITICAT Admissions & Document Verification Guidelines for New Academic Session.",
+        "NCVT AITT CBT Examination Hall Ticket & Practical Assessment Schedule Released."
+    ],
+
+    // 3. NOTICE BOARD & CIRCULARS
+    // category: "event" | "exam" | "admission" | "apprenticeship"
+    // pdfFile: Agar notice ka PDF 'media/' folder me upload kiya hai to "media/notice-1.pdf" likhein, warna "" chhod dein.
+    notices: [
+        {
+            title: "Pancham Dikshant Samaroh (5th Convocation) 2026 - Certificate Distribution Notice",
+            date: "Nov 2026",
+            category: "event",
+            isNew: true,
+            summary: "All passed-out trainees of NCVT sessions are informed to collect their NTC certificates and medals from the administrative office.",
+            details: "All passed-out trainees of Fitter, Electrician, Electronic Mechanic, ICTSM, Mechanic Diesel, and Welder trades are notified that National Trade Certificates (NTC) distributed during the 5th Convocation Ceremony are available at the Academic Section during working hours (10:00 AM - 5:00 PM). Please bring your NCVT Admit Card and ID proof.",
+            pdfFile: ""
+        },
+        {
+            title: "Internal Sessional Assessment & Workshop Practical File Submission",
+            date: "Dec 2026",
+            category: "exam",
+            isNew: false,
+            summary: "Mandatory attendance (minimum 80%) and practical job completion required prior to AITT CBT hall ticket generation.",
+            details: "Trainees of all 1st and 2nd Year trades must submit their completed Practical Job Records, Engineering Drawing sheets, and Workshop Calculation assignments to their respective Trade Instructors before the sessional lock date on NCVT MIS.",
+            pdfFile: ""
+        },
+        {
+            title: "BCECEB ITICAT Counselling & Physical Document Verification Checklist",
+            date: "Session 2026-28",
+            category: "admission",
+            isNew: false,
+            summary: "Checklist of required original certificates (Matriculation, Caste, Residential, ITICAT Rank Card, Aadhaar) for newly allotted candidates.",
+            details: "Candidates allotted seats at Government ITI Madhubani Sadar through BCECEB ITICAT counselling must report with: 1. ITICAT Admit Card & Rank Card, 2. Allotment Order, 3. Class 10th Marksheet & Certificate, 4. Caste & Residential Certificate, 5. SLC/CLC, 6. 6 Passport Size Photographs, 7. Aadhaar Card.",
+            pdfFile: ""
+        },
+        {
+            title: "PM National Apprenticeship Mela (PMNAM) Registration Drive",
+            date: "Ongoing",
+            category: "apprenticeship",
+            isNew: false,
+            summary: "All final year and passed-out trainees are advised to complete 100% profile verification on apprenticeshipindia.gov.in.",
+            details: "Trainees seeking apprenticeship opportunities in Indian Railways, IOCL, NTPC, BHEL, and leading private manufacturing industries must register on the NAPS portal with verified Aadhaar and bank details.",
+            pdfFile: ""
+        }
+    ],
+
+    // 4. ADMINISTRATION (PRINCIPAL & VICE-PRINCIPAL)
+    // Photo upload karne ke liye 'media/' folder me exact naam se photo daalein:
+    administration: [
+        {
+            role: "Principal",
+            name: "Prabhat Chandra Prakash",
+            subtitle: "Government ITI Madhubani Sadar",
+            photo: "media/principal.jpg"
+        },
+        {
+            role: "Vice-Principal",
+            name: "Md Faiyazullah",
+            subtitle: "Government ITI Madhubani Sadar",
+            photo: "media/vice-principal.jpg"
+        }
+    ],
+
+    // 5. FACULTY & INSTRUCTORS DIRECTORY
+    // Naye instructor add karne ke liye ek block copy-paste karein aur 'media/faculty-X.jpg' upload karein:
+    faculty: [
+        {
+            name: "Instructor Name 1",
+            designation: "Trade Instructor (Fitter)",
+            department: "Mechanical Workshop",
+            photo: "media/faculty-1.jpg"
+        },
+        {
+            name: "Instructor Name 2",
+            designation: "Trade Instructor (Electrician)",
+            department: "Electrical Lab",
+            photo: "media/faculty-2.jpg"
+        },
+        {
+            name: "Instructor Name 3",
+            designation: "Trade Instructor (Electronic Mechanic)",
+            department: "Electronics Lab",
+            photo: "media/faculty-3.jpg"
+        },
+        {
+            name: "Instructor Name 4",
+            designation: "Instructor (WCS / Engineering Drawing)",
+            department: "Academic Section",
+            photo: "media/faculty-4.jpg"
+        }
+    ],
+
+    // 6. PHOTO & VIDEO GALLERY
+    // type: "photo" (for .jpg/.png) ya "video" (for .mp4)
+    // file: "media/photo-1.jpg" ya "media/video-1.mp4"
+    mediaGallery: [
+        {
+            type: "photo",
+            file: "media/photo-1.jpg",
+            title: "Pancham Dikshant Samaroh 2026",
+            caption: "5th Convocation Ceremony honoring meritorious NCVT trade graduates with medals and certificates."
+        },
+        {
+            type: "photo",
+            file: "media/photo-2.jpg",
+            title: "Fitter & Welder Workshop",
+            caption: "Heavy machinery bay, precision fitting benches, and structural arc/gas welding booths."
+        },
+        {
+            type: "photo",
+            file: "media/photo-3.jpg",
+            title: "Electrical & Electronics Lab",
+            caption: "Equipped with industrial motor-generator sets, transformer benches, oscilloscopes, and PCB stations."
+        },
+        {
+            type: "photo",
+            file: "media/photo-4.jpg",
+            title: "IT & ICTSM Smart Lab",
+            caption: "High-speed networked computer lab supporting ICTSM practicals, Employability Skills, and CBT mock tests."
+        }
+        // Video add karne ke liye neeche wale example ko uncomment (// hata) kar use karein:
+        // ,{
+        //     type: "video",
+        //     file: "media/video-1.mp4",
+        //     title: "Workshop Practical Demonstration",
+        //     caption: "Live trainee practical session at Govt. ITI Madhubani Sadar."
+        // }
+    ],
+
+    // 7. TRADES OFFERED
+    trades: [
+        {
+            name: "Fitter (फिटर)",
+            duration: "2 Years",
+            nsqf: "NSQF Level 4",
+            icon: "fa-wrench",
+            shortDesc: "Precision benchwork, filing, drilling, lathe machine operations, pipe fitting, hydraulics, pneumatics, and industrial machinery maintenance.",
+            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Precision measurement (Vernier Caliper, Micrometer), Bench Work, Sheet Metal, Arc & Gas Welding, Lathe Turning, Drilling, Milling, Assembly & Preventive Maintenance. Top Recruiters: Indian Railways (Technician/ALP), SAIL, BHEL, NTPC, Tata Motors."
+        },
+        {
+            name: "Electrician (इलेक्ट्रीशियन)",
+            duration: "2 Years",
+            nsqf: "NSQF Level 4",
+            icon: "fa-bolt",
+            shortDesc: "Domestic and industrial wiring, AC/DC motors, transformers, switchgear, earthing systems, illumination, and power distribution maintenance.",
+            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Electrical Circuits, Domestic & Industrial Wiring, Transformer Winding & Testing, Induction & Synchronous Motors, Control Panels, Solar PV Installation. Top Recruiters: BSPHCL, PGCIL, Indian Railways, NTPC, DMRC."
+        },
+        {
+            name: "Electronic Mechanic (इलेक्ट्रॉनिक मैकेनिक)",
+            duration: "2 Years",
+            nsqf: "NSQF Level 4",
+            icon: "fa-microchip",
+            shortDesc: "Analog & digital electronics, SMD soldering, PCB assembly, microcontrollers, power supplies, inverters, and industrial automation instrumentation.",
+            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Semiconductor Devices, Digital Logic Circuits, Microcontroller Programming, SMD Rework, UPS/Inverter Servicing, Fiber Optics & Communication Systems. Top Recruiters: ISRO, DRDO, BEL, Indian Railways (S&T), Consumer Electronics Firms."
+        },
+        {
+            name: "ICTSM (आईसीटीएसएम)",
+            duration: "2 Years",
+            nsqf: "NSQF Level 4",
+            icon: "fa-network-wired",
+            shortDesc: "Information & Communication Technology System Maintenance: PC hardware troubleshooting, OS administration, LAN/WAN networking, and server configuration.",
+            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Computer Hardware Assembly & Repair, Windows/Linux Server Administration, Structured Cabling, Routers & Switches, Network Security & Cloud Basics. Top Recruiters: IT Infrastructure Support, Banking & Telecom Support, Government e-Governance Centers."
+        },
+        {
+            name: "Mechanic Diesel (मैकेनिक डीजल)",
+            duration: "1 Year",
+            nsqf: "NSQF Level 3.5",
+            icon: "fa-truck-monster",
+            shortDesc: "Heavy and light diesel engine overhauling, CRDI fuel injection systems, turbochargers, cooling/lubrication circuits, and diagnostic scanning.",
+            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: IC Engine Dismantling & Assembly, Fuel Injection Pump Calibration, CRDI & BS-VI Emission Systems, Heavy Earthmoving & Marine Engines. Top Recruiters: Indian Railways (Diesel Sheds), BRO, State Roadways, Ashok Leyland, Mahindra."
+        },
+        {
+            name: "Welder (वेल्डर)",
+            duration: "1 Year",
+            nsqf: "NSQF Level 3.5",
+            icon: "fa-fire",
+            shortDesc: "Shielded Metal Arc Welding (SMAW), Oxy-Acetylene gas welding/cutting, MIG/MAG (GMAW), TIG (GTAW), structural fabrication, and weld NDT inspection.",
+            details: "Eligibility: Class 8th / 10th Pass as per DGT norms. Core Skills: Arc & Gas Welding in all positions (1G-6G), MIG & TIG Welding, Pipe & Structural Truss Fabrication, Weld Defect Inspection. Top Recruiters: Indian Railways, Mazagon Dock, L&T, ONGC, Heavy Fabrication Plants."
+        }
+    ]
+};
