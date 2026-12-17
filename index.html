@@ -8,43 +8,21 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
-            scroll-behavior: smooth;
-        }
-        .marquee-container {
-            overflow: hidden;
-            white-space: nowrap;
-        }
-        .marquee-content {
-            display: inline-block;
-            animation: marquee 32s linear infinite;
-        }
-        .marquee-container:hover .marquee-content {
-            animation-play-state: paused;
-        }
-        @keyframes marquee {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
-        }
-        .dropdown:hover .dropdown-menu {
-            display: block;
-        }
-        .theme-deep-green {
-            background-color: #063729;
-        }
-        .theme-emerald-nav {
-            background-color: #0b4f3a;
-        }
+        body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; scroll-behavior: smooth; }
+        .marquee-container { overflow: hidden; white-space: nowrap; }
+        .marquee-content { display: inline-block; animation: marquee 32s linear infinite; }
+        .marquee-container:hover .marquee-content { animation-play-state: paused; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .theme-deep-green { background-color: #063729; }
+        .theme-emerald-nav { background-color: #0b4f3a; }
         .hero-pattern {
             background-color: #063729;
             background-image: radial-gradient(rgba(217, 119, 6, 0.16) 1px, transparent 1px),
                               linear-gradient(135deg, #063729 0%, #0d5c43 52%, #1c2e28 100%);
             background-size: 24px 24px, 100% 100%;
         }
-        .banner-slide {
-            transition: opacity 0.8s ease-in-out;
-        }
+        .banner-slide { transition: opacity 0.8s ease-in-out; }
     </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
@@ -62,9 +40,9 @@
             </div>
             <div class="flex items-center gap-3">
                 <div class="flex items-center border border-emerald-700 rounded overflow-hidden">
-                    <button onclick="changeFontSize(-1)" class="px-2 py-0.5 hover:bg-emerald-800 transition" title="Decrease Font Size">A-</button>
-                    <button onclick="changeFontSize(0)" class="px-2 py-0.5 border-x border-emerald-700 hover:bg-emerald-800 transition" title="Reset Font Size">A</button>
-                    <button onclick="changeFontSize(1)" class="px-2 py-0.5 hover:bg-emerald-800 transition" title="Increase Font Size">A+</button>
+                    <button onclick="changeFontSize(-1)" class="px-2 py-0.5 hover:bg-emerald-800 transition">A-</button>
+                    <button onclick="changeFontSize(0)" class="px-2 py-0.5 border-x border-emerald-700 hover:bg-emerald-800 transition">A</button>
+                    <button onclick="changeFontSize(1)" class="px-2 py-0.5 hover:bg-emerald-800 transition">A+</button>
                 </div>
                 <div class="relative">
                     <input type="text" id="quickSearch" onkeyup="filterPortal()" placeholder="Search portal..." class="bg-emerald-950 text-white placeholder-emerald-300/60 text-xs rounded px-2.5 py-1 border border-emerald-800 focus:outline-none focus:border-amber-400 w-32 md:w-44">
@@ -89,13 +67,13 @@
                     <p class="text-xs md:text-sm font-semibold text-amber-700 tracking-wide uppercase">श्रम संसाधन / युवा, रोजगार एवं कौशल विकास विभाग, बिहार सरकार</p>
                     <h1 id="instNameEn" class="text-xl md:text-3xl font-extrabold text-emerald-950 tracking-tight">GOVERNMENT ITI MADHUBANI SADAR</h1>
                     <h2 id="instNameHi" class="text-base md:text-lg font-bold text-stone-700">गवर्नमेंट आईटीआई मधुबनी सदर, बिहार</h2>
-                    <p class="text-xs text-stone-500 mt-0.5">Affiliated to NCVT (DGT), Ministry of Skill Development & Entrepreneurship, Govt. of India</p>
+                    <p class="text-xs text-stone-500 mt-0.5">Affiliated to NCVT (DGT) | Partnered with TATA Technologies for Advanced Short-Term Courses</p>
                 </div>
             </div>
             <div class="hidden lg:flex flex-col items-end text-right border-l-2 border-amber-500 pl-4">
-                <span class="bg-emerald-50 text-emerald-900 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200">NCVT / DGT Approved Institute</span>
-                <span id="headerAddress" class="text-xs text-stone-600 mt-2"><i class="fas fa-map-marker-alt text-amber-600 mr-1"></i> Madhubani Sadar, Dist. Madhubani, Bihar - 847211</span>
-                <span id="headerEmail" class="text-xs text-stone-600 mt-1"><i class="fas fa-envelope text-amber-600 mr-1"></i> principal.itimadhubani@bihar.gov.in</span>
+                <span class="bg-emerald-50 text-emerald-900 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200">NCVT / DGT & TATA Affiliated</span>
+                <span id="headerAddress" class="text-xs text-stone-600 mt-2"></span>
+                <span id="headerEmail" class="text-xs text-stone-600 mt-1"></span>
             </div>
         </div>
     </header>
@@ -103,24 +81,15 @@
     <!-- Sticky Mega Navigation Bar -->
     <nav class="theme-emerald-nav text-white sticky top-0 z-50 shadow-md">
         <div class="max-w-7xl mx-auto px-4">
-            <div class="flex justify-between items-center">
-                <div class="flex items-center space-x-1 md:space-x-2 text-sm font-medium overflow-x-auto py-1">
-                    <a href="#home" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap bg-emerald-950/70"><i class="fas fa-home mr-1 text-amber-400"></i> Home</a>
-                    <div class="relative dropdown">
-                        <a href="#about" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition flex items-center gap-1 whitespace-nowrap">About Us <i class="fas fa-chevron-down text-[10px]"></i></a>
-                        <div class="dropdown-menu hidden absolute left-0 mt-0 w-52 bg-white text-stone-800 rounded-b-md shadow-xl border border-stone-200 z-50">
-                            <a href="#about" class="block px-4 py-2 text-xs hover:bg-emerald-50 border-b border-stone-100">Institute Profile & Vision</a>
-                            <a href="#administration" class="block px-4 py-2 text-xs hover:bg-emerald-50 border-b border-stone-100">Principal's Desk</a>
-                            <a href="#faculty" class="block px-4 py-2 text-xs hover:bg-emerald-50">Faculty & Instructors (14+)</a>
-                        </div>
-                    </div>
-                    <a href="#notices" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Notices & Circulars</a>
-                    <a href="#trades" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Trades & Folders</a>
-                    <a href="#faculty" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Faculty</a>
-                    <a href="#activities" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">College Activities</a>
-                    <a href="#placements" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Placement</a>
-                    <a href="#contact" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Contact</a>
-                </div>
+            <div class="flex items-center space-x-1 md:space-x-2 text-sm font-medium overflow-x-auto py-1">
+                <a href="#home" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap bg-emerald-950/70"><i class="fas fa-home mr-1 text-amber-400"></i> Home</a>
+                <a href="#notices" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Notices</a>
+                <a href="#trades" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">NCVT Trades</a>
+                <a href="#tata-courses" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold"><i class="fas fa-industry mr-1"></i> TATA Courses (8)</a>
+                <a href="#attendance" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap"><i class="fas fa-user-check mr-1 text-amber-400"></i> Attendance</a>
+                <a href="#faculty" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Faculty</a>
+                <a href="#activities" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Activities</a>
+                <a href="#contact" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Contact</a>
             </div>
         </div>
     </nav>
@@ -139,58 +108,49 @@
     <section id="home" class="relative hero-pattern text-white py-14 md:py-20 px-4 overflow-hidden min-h-[420px] flex items-center">
         <div id="bannerSlidesContainer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-950/65 to-emerald-950/50 pointer-events-none"></div>
-
-        <button id="bannerPrevBtn" onclick="changeBannerSlide(-1)" aria-label="Previous Slide" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition">
-            <i class="fas fa-chevron-left text-xs"></i>
-        </button>
-        <button id="bannerNextBtn" onclick="changeBannerSlide(1)" aria-label="Next Slide" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition">
-            <i class="fas fa-chevron-right text-xs"></i>
-        </button>
+        <button id="bannerPrevBtn" onclick="changeBannerSlide(-1)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition"><i class="fas fa-chevron-left text-xs"></i></button>
+        <button id="bannerNextBtn" onclick="changeBannerSlide(1)" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition"><i class="fas fa-chevron-right text-xs"></i></button>
         <div id="bannerDots" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
-
-        <button id="viewBannerBtn" onclick="viewCurrentBannerSlide()" class="hidden absolute bottom-4 right-4 z-20 bg-black/60 hover:bg-amber-500 hover:text-emerald-950 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30 transition backdrop-blur-xs">
-            <i class="fas fa-expand-alt mr-1"></i> View Banner Photo
-        </button>
+        <button id="viewBannerBtn" onclick="viewCurrentBannerSlide()" class="hidden absolute bottom-4 right-4 z-20 bg-black/60 hover:bg-amber-500 hover:text-emerald-950 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30 transition"><i class="fas fa-expand-alt mr-1"></i> View Banner Photo</button>
 
         <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10 w-full">
             <div class="lg:col-span-7 space-y-5">
                 <div class="inline-flex items-center gap-2 bg-emerald-900/85 border border-amber-400/50 px-3.5 py-1 rounded-full text-xs text-amber-300 font-semibold shadow-sm">
-                    <i class="fas fa-award"></i> Premier Vocational & Technical Training Institute in Mithila Region
+                    <i class="fas fa-award"></i> NCVT Trades & TATA-Affiliated Industry 4.0 Short-Term Courses
                 </div>
                 <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">
                     Empowering Youth Through <span class="text-amber-400">Industry-Ready Technical Skills</span>
                 </h2>
                 <p id="heroSubtitle" class="text-emerald-100 text-sm md:text-base leading-relaxed max-w-2xl"></p>
                 <div class="flex flex-wrap gap-3 pt-2">
-                    <a href="#trades" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
-                        Explore Trades & Folders <i class="fas fa-folder-open ml-1"></i>
+                    <a href="#tata-courses" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
+                        TATA Courses (8) <i class="fas fa-arrow-right ml-1"></i>
                     </a>
-                    <a href="#activities" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-5 py-2.5 rounded transition text-sm">
-                        College Activities
+                    <a href="#attendance" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-5 py-2.5 rounded transition text-sm">
+                        <i class="fas fa-user-check mr-1"></i> Student Attendance
                     </a>
                 </div>
             </div>
-
             <div class="lg:col-span-5 grid grid-cols-2 gap-4">
-                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg hover:bg-white/15 transition">
+                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
                     <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-cogs"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">6+</div>
-                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">NCVT Affiliated Trades</div>
+                    <div class="text-2xl md:text-3xl font-extrabold">6</div>
+                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">NCVT Regular Trades</div>
                 </div>
-                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg hover:bg-white/15 transition">
-                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-tools"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">100%</div>
-                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Practical Workshop Focus</div>
+                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
+                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-robot"></i></div>
+                    <div class="text-2xl md:text-3xl font-extrabold">8</div>
+                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">TATA Short-Term Courses</div>
                 </div>
-                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg hover:bg-white/15 transition">
-                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-train"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">PSU & Railways</div>
-                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Strong Alumni Track Record</div>
+                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
+                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-user-check"></i></div>
+                    <div class="text-2xl md:text-3xl font-extrabold">Live</div>
+                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Trade-Wise Attendance</div>
                 </div>
-                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg hover:bg-white/15 transition">
-                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-calendar-check"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">Events</div>
-                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Folder-Wise Activity Albums</div>
+                <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
+                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-folder-open"></i></div>
+                    <div class="text-2xl md:text-3xl font-extrabold">Folders</div>
+                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">PDF, Video & Photos</div>
                 </div>
             </div>
         </div>
@@ -201,9 +161,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div class="lg:col-span-7 bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden">
                 <div class="theme-emerald-nav text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-2">
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fas fa-clipboard-list text-amber-400"></i> Official Notice Board & Circulars
-                    </h3>
+                    <h3 class="font-bold text-base flex items-center gap-2"><i class="fas fa-clipboard-list text-amber-400"></i> Official Notice Board & Circulars</h3>
                     <div class="flex gap-1 text-xs">
                         <button onclick="filterNotices('all', this)" class="notice-tab bg-amber-500 text-emerald-950 font-bold px-2.5 py-1 rounded">All</button>
                         <button onclick="filterNotices('exam', this)" class="notice-tab bg-emerald-900 hover:bg-emerald-800 px-2.5 py-1 rounded">Exams</button>
@@ -216,9 +174,7 @@
 
             <div id="administration" class="lg:col-span-5 space-y-5">
                 <div class="bg-white rounded-lg shadow-sm border border-stone-200 p-5">
-                    <h3 class="font-bold text-base text-emerald-950 border-b border-stone-200 pb-2.5 mb-4 flex items-center gap-2">
-                        <i class="fas fa-user-tie text-amber-600"></i> Institute Administration
-                    </h3>
+                    <h3 class="font-bold text-base text-emerald-950 border-b border-stone-200 pb-2.5 mb-4 flex items-center gap-2"><i class="fas fa-user-tie text-amber-600"></i> Institute Administration</h3>
                     <div id="adminContainer" class="space-y-4"></div>
                     <blockquote id="adminQuote" class="mt-4 p-3.5 bg-emerald-50/80 border-l-4 border-emerald-800 text-xs text-stone-700 italic leading-relaxed"></blockquote>
                 </div>
@@ -226,35 +182,112 @@
         </div>
     </section>
 
-    <!-- About Institute Section -->
-    <section id="about" class="bg-white border-y border-stone-200 py-12 px-4">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-            <div class="md:col-span-2 space-y-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">About The Institution</span>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950">Building Skilled Technicians for Nation Building</h2>
-                <p id="aboutPara1" class="text-sm text-stone-600 leading-relaxed"></p>
-                <p id="aboutPara2" class="text-sm text-stone-600 leading-relaxed"></p>
+    <!-- Regular NCVT Trades Section -->
+    <section id="trades" class="bg-white border-y border-stone-200 py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">NCVT / DGT Craftsmen Training Scheme</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">Regular Engineering Trades (6)</h2>
+                <p class="text-xs md:text-sm text-stone-600 mt-2">Click any trade to open its folder explorer with <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong>, and <strong>Trade Notices</strong>.</p>
             </div>
-            <div class="bg-stone-50 p-5 rounded-lg border border-stone-200 space-y-3">
-                <h4 class="font-bold text-emerald-950 text-sm border-b border-stone-200 pb-2">Quick Institutional Links</h4>
-                <ul class="space-y-2 text-xs font-medium text-emerald-900">
-                    <li><a href="https://ncvtmis.gov.in/Pages/Trainee/Authentication.aspx" target="_blank" class="flex items-center justify-between hover:text-amber-600 py-1"><span><i class="fas fa-id-card mr-2 text-amber-600"></i> NCVT Trainee Profile Verification</span> <i class="fas fa-external-link-alt text-[10px]"></i></a></li>
-                    <li><a href="https://ncvtmis.gov.in/Pages/Marksheet/Validate.aspx" target="_blank" class="flex items-center justify-between hover:text-amber-600 py-1"><span><i class="fas fa-certificate mr-2 text-amber-600"></i> E-Marksheet & NTC Download</span> <i class="fas fa-external-link-alt text-[10px]"></i></a></li>
-                    <li><a href="https://bharatskills.gov.in/Home/CTS" target="_blank" class="flex items-center justify-between hover:text-amber-600 py-1"><span><i class="fas fa-book mr-2 text-amber-600"></i> Bharat Skills Question Banks</span> <i class="fas fa-external-link-alt text-[10px]"></i></a></li>
-                    <li><a href="https://nimionlineadmission.in/" target="_blank" class="flex items-center justify-between hover:text-amber-600 py-1"><span><i class="fas fa-chalkboard-teacher mr-2 text-amber-600"></i> CITS / NIMI Portal</span> <i class="fas fa-external-link-alt text-[10px]"></i></a></li>
-                </ul>
-            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tradesGrid"></div>
         </div>
     </section>
 
-    <!-- Trades & Academics Section (Nested Folder Explorer: Videos / PDFs / Photos / Trade Notices) -->
-    <section id="trades" class="max-w-7xl mx-auto px-4 py-12">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">NCVT / DGT Craftsmen Training Scheme</span>
-            <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">Trades & Dedicated Resource Folders</h2>
-            <p class="text-xs md:text-sm text-stone-600 mt-2">Click any trade to open its folder explorer with separate <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong>, and <strong>Trade Notices</strong> tabs.</p>
+    <!-- TATA-Affiliated Short-Term Courses (8 Courses with Dedicated Folder Explorer) -->
+    <section id="tata-courses" class="max-w-7xl mx-auto px-4 py-12">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                <i class="fas fa-industry"></i> TATA Technologies Partnership • Industry 4.0
+            </span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-2">TATA-Affiliated Short-Term Courses (8)</h2>
+            <p class="text-xs md:text-sm text-stone-600 mt-2">Har course ke andar alag <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong> aur <strong>Course Notices</strong> folders available hain.</p>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tradesGrid"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="tataCoursesGrid"></div>
+    </section>
+
+    <!-- Trade-Wise Student Attendance Portal + Daily Self-Attendance -->
+    <section id="attendance" class="bg-emerald-950 text-white py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Digital Attendance System</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Trade-Wise Student Attendance</h2>
+                    <p class="text-xs text-emerald-200 mt-1">Apna trade select karke monthly attendance dekhein ya daily attendance mark karein.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <a id="googleFormBtn" href="#" target="_blank" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fas fa-external-link-alt"></i> Official Google Form Attendance
+                    </a>
+                    <button onclick="exportAttendanceCSV()" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-file-csv mr-1"></i> Export Today's CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left 4 cols: Self-Attendance Marker Form -->
+                <div class="lg:col-span-4 bg-white text-stone-800 rounded-xl p-5 shadow-lg">
+                    <h3 class="text-sm font-bold text-emerald-950 border-b border-stone-200 pb-2.5 mb-4 flex items-center gap-2">
+                        <i class="fas fa-check-circle text-emerald-700"></i> Mark Today's Attendance
+                    </h3>
+                    <form id="selfAttendanceForm" onsubmit="submitSelfAttendance(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="font-semibold text-stone-700 block mb-1">Trade / Course</label>
+                            <select id="attTradeSelect" required class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700"></select>
+                        </div>
+                        <div>
+                            <label class="font-semibold text-stone-700 block mb-1">Roll Number / Trainee ID</label>
+                            <input type="text" id="attRollNo" required placeholder="e.g., FIT-2026-01" class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-stone-700 block mb-1">Student Name</label>
+                            <input type="text" id="attStudentName" required placeholder="Full Name" class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700">
+                        </div>
+                        <div>
+                            <label class="font-semibold text-stone-700 block mb-1">Status</label>
+                            <select id="attStatus" class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700">
+                                <option value="Present">Present</option>
+                                <option value="Late">Late</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition">
+                            Submit Attendance
+                        </button>
+                        <p id="attFeedback" class="text-[11px] text-emerald-700 font-semibold hidden"></p>
+                    </form>
+                    <p class="text-[10px] text-stone-500 mt-3 leading-relaxed border-t border-stone-200 pt-2">
+                        <strong>Note:</strong> Ye form demo/browser storage me save karta hai. Sabhi students ka real-time data ek jagah lene ke liye upar diye <strong>Official Google Form</strong> button me apna Form link <code>site-data.js</code> se jod dein.
+                    </p>
+                </div>
+
+                <!-- Right 8 cols: Trade-Wise Attendance Table -->
+                <div class="lg:col-span-8 bg-white text-stone-800 rounded-xl p-5 shadow-lg overflow-hidden">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                        <h3 class="text-sm font-bold text-emerald-950 flex items-center gap-2">
+                            <i class="fas fa-table text-amber-600"></i> Trade-Wise Attendance Register
+                        </h3>
+                        <select id="attFilterTrade" onchange="renderAttendanceTable()" class="text-xs border border-stone-300 rounded-lg px-3 py-1.5 font-semibold text-emerald-950 focus:outline-none focus:border-emerald-700">
+                            <option value="all">All Trades & Courses</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto max-h-[360px] overflow-y-auto border border-stone-200 rounded-lg">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0 border-b border-emerald-200">
+                                <tr>
+                                    <th class="px-3 py-2.5">Roll No</th>
+                                    <th class="px-3 py-2.5">Student Name</th>
+                                    <th class="px-3 py-2.5">Trade / Course</th>
+                                    <th class="px-3 py-2.5 text-center">Present / Total</th>
+                                    <th class="px-3 py-2.5 text-center">%</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody" class="divide-y divide-stone-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- Faculty & Trade Instructors Directory -->
@@ -264,70 +297,33 @@
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Academic & Workshop Team</span>
                     <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">Faculty & Trade Instructors Directory</h2>
-                    <p class="text-xs text-stone-500 mt-1">Click on any profile photo or "View Photo" button to inspect full-size portrait & details.</p>
                 </div>
                 <div class="flex flex-wrap gap-1.5 text-xs">
                     <button onclick="filterFaculty('all', this)" class="fac-tab bg-emerald-950 text-white font-bold px-3 py-1.5 rounded">All Staff</button>
-                    <button onclick="filterFaculty('Mechanical', this)" class="fac-tab bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-3 py-1.5 rounded">Mechanical / Fitter / Welder</button>
-                    <button onclick="filterFaculty('Electrical', this)" class="fac-tab bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-3 py-1.5 rounded">Electrical / Electronics</button>
-                    <button onclick="filterFaculty('IT & Allied', this)" class="fac-tab bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-3 py-1.5 rounded">ICTSM / WCS / ED / ES</button>
+                    <button onclick="filterFaculty('Mechanical', this)" class="fac-tab bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-3 py-1.5 rounded">Mechanical</button>
+                    <button onclick="filterFaculty('Electrical', this)" class="fac-tab bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-3 py-1.5 rounded">Electrical</button>
+                    <button onclick="filterFaculty('IT & Allied', this)" class="fac-tab bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-3 py-1.5 rounded">IT & Allied</button>
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5" id="facultyGrid"></div>
         </div>
     </section>
 
-    <!-- College Activities & Events Section (Activity-Wise Folders: Republic Day, Convocation, Independence Day, etc.) -->
+    <!-- College Activities & Events Folders -->
     <section id="activities" class="max-w-7xl mx-auto px-4 py-12">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Campus Life & Celebrations</span>
-                <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">College Activities & Event Folders</h2>
-                <p class="text-xs md:text-sm text-stone-600 mt-1">Click on any activity folder (e.g., Republic Day, Convocation, Independence Day) to view all its photos and videos.</p>
-            </div>
+        <div class="mb-8">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Campus Life & Celebrations</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">College Activities & Event Folders</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="activitiesGrid"></div>
     </section>
 
-    <!-- Training & Placement Cell -->
-    <section id="placements" class="theme-deep-green text-white py-12 px-4">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Career & Industry Linkages</span>
-                    <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Training, Placement & Apprenticeship Cell</h2>
-                </div>
-                <span class="bg-emerald-900 border border-emerald-700 text-xs px-3 py-1.5 rounded text-emerald-100">
-                    <i class="fas fa-handshake text-amber-400 mr-1.5"></i> Active Industry & PSU Mentorship
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white/5 border border-emerald-400/15 p-5 rounded-lg">
-                    <h4 class="font-bold text-amber-400 text-base mb-2"><i class="fas fa-train mr-2"></i> Government & PSU Selection</h4>
-                    <p class="text-xs text-emerald-100/90 leading-relaxed">Our trainees regularly secure technical positions as Technicians and Assistant Loco Pilots (ALP) in <strong>Indian Railways</strong>, as well as technical roles in BSPHCL, SAIL, and Ordnance Factories.</p>
-                </div>
-                <div class="bg-white/5 border border-emerald-400/15 p-5 rounded-lg">
-                    <h4 class="font-bold text-amber-400 text-base mb-2"><i class="fas fa-industry mr-2"></i> Campus Placement Drives</h4>
-                    <p class="text-xs text-emerald-100/90 leading-relaxed">Regular campus recruitment drives conducted in collaboration with the Labour Resources Department, Bihar, connecting final-year trainees with leading automotive, electrical, and manufacturing companies.</p>
-                </div>
-                <div class="bg-white/5 border border-emerald-400/15 p-5 rounded-lg">
-                    <h4 class="font-bold text-amber-400 text-base mb-2"><i class="fas fa-project-diagram mr-2"></i> Workshop Project Exhibition</h4>
-                    <p class="text-xs text-emerald-100/90 leading-relaxed">Hands-on fabrication of working mechanical models, bridge trusses, electrical control panels, and utility tools to build practical engineering confidence.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer & Contact Section -->
+    <!-- Footer -->
     <footer id="contact" class="bg-stone-900 text-stone-300 pt-12 pb-6 px-4 border-t-4 border-amber-500">
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-stone-800">
             <div>
                 <h4 class="text-white font-bold text-base mb-3">Government ITI Madhubani Sadar</h4>
-                <p class="text-xs text-stone-400 leading-relaxed">
-                    Under Youth Employment and Skill Development Department, Government of Bihar.<br>
-                    Affiliated to NCVT, Directorate General of Training (DGT), New Delhi.
-                </p>
+                <p class="text-xs text-stone-400 leading-relaxed">Under Youth Employment and Skill Development Department, Government of Bihar. Affiliated to NCVT (DGT) & TATA Technologies.</p>
                 <p id="footerAddress" class="text-xs text-stone-400 mt-3"></p>
             </div>
             <div>
@@ -348,11 +344,11 @@
         </div>
         <div class="max-w-7xl mx-auto pt-5 flex flex-col sm:flex-row justify-between items-center text-xs text-stone-500 gap-2">
             <p>© 2026 Government ITI Madhubani Sadar, Bihar. All Rights Reserved.</p>
-            <p>Designed & Maintained for Institutional Academic Portal</p>
+            <p>Institutional Academic & Skill Portal</p>
         </div>
     </footer>
 
-    <!-- Universal Folder Explorer, Lightbox & Details Modal -->
+    <!-- Universal Folder Explorer & Lightbox Modal -->
     <div id="infoModal" onclick="if(event.target === this) closeModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-stone-200 overflow-hidden">
             <div class="theme-emerald-nav text-white px-5 py-3.5 flex justify-between items-center">
@@ -361,121 +357,91 @@
             </div>
             <div class="p-5 text-sm text-stone-700 leading-relaxed max-h-[78vh] overflow-y-auto" id="modalContent"></div>
             <div class="bg-stone-50 px-5 py-3 border-t border-stone-200 flex justify-end gap-2">
-                <a id="modalDownloadBtn" href="#" target="_blank" class="hidden text-xs bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-3 py-1.5 rounded">
-                    <i class="fas fa-external-link-alt mr-1"></i> Open Full Resolution / File
-                </a>
-                <button onclick="window.print()" class="text-xs bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold px-3 py-1.5 rounded">
-                    <i class="fas fa-print mr-1"></i> Print
-                </button>
-                <button onclick="closeModal()" class="text-xs bg-emerald-950 hover:bg-emerald-900 text-white font-semibold px-4 py-1.5 rounded">
-                    Close
-                </button>
+                <a id="modalDownloadBtn" href="#" target="_blank" class="hidden text-xs bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-3 py-1.5 rounded"><i class="fas fa-external-link-alt mr-1"></i> Open Full File</a>
+                <button onclick="window.print()" class="text-xs bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold px-3 py-1.5 rounded"><i class="fas fa-print mr-1"></i> Print</button>
+                <button onclick="closeModal()" class="text-xs bg-emerald-950 hover:bg-emerald-900 text-white font-semibold px-4 py-1.5 rounded">Close</button>
             </div>
         </div>
     </div>
 
-    <!-- Load Central Data File -->
     <script src="site-data.js"></script>
-
-    <!-- Render Engine -->
     <script>
-        // ===== BANNER SLIDER =====
-        let loadedBanners = [];
-        let currentBannerIdx = 0;
-        let bannerInterval = null;
+        let loadedBanners = [], currentBannerIdx = 0, bannerInterval = null;
+        const ATT_KEY = 'iti_madhubani_daily_attendance_v1';
 
         function initBannerSlider() {
             const container = document.getElementById('bannerSlidesContainer');
             const slidesList = (typeof SITE_DATA !== 'undefined' && Array.isArray(SITE_DATA.bannerSlides) && SITE_DATA.bannerSlides.length > 0)
                 ? SITE_DATA.bannerSlides
                 : [{ file: 'media/campus-banner.jpg', title: 'Government ITI Madhubani Sadar Campus' }];
-
-            container.innerHTML = '';
-            loadedBanners = [];
-
+            container.innerHTML = ''; loadedBanners = [];
             slidesList.forEach((slide, idx) => {
                 const img = document.createElement('img');
-                img.src = slide.file;
-                img.alt = slide.title || 'Campus Banner';
+                img.src = slide.file; img.alt = slide.title || 'Campus Banner';
                 img.className = 'banner-slide absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none';
                 img.onload = function() {
-                    loadedBanners.push({ el: img, file: slide.file, title: slide.title || 'Campus Banner', idx: idx });
+                    loadedBanners.push({ el: img, file: slide.file, title: slide.title || 'Campus Banner', idx });
                     loadedBanners.sort((a, b) => a.idx - b.idx);
                     updateBannerControls();
                     if (loadedBanners.length === 1) showBannerSlide(0);
-                    if (loadedBanners.length > 1 && !bannerInterval) {
-                        bannerInterval = setInterval(() => changeBannerSlide(1), 4500);
-                    }
+                    if (loadedBanners.length > 1 && !bannerInterval) bannerInterval = setInterval(() => changeBannerSlide(1), 4500);
                 };
                 container.appendChild(img);
             });
         }
-
         function updateBannerControls() {
-            const viewBtn = document.getElementById('viewBannerBtn');
-            const prevBtn = document.getElementById('bannerPrevBtn');
-            const nextBtn = document.getElementById('bannerNextBtn');
-            const dotsEl = document.getElementById('bannerDots');
-
-            if (loadedBanners.length >= 1) viewBtn.classList.remove('hidden');
+            if (loadedBanners.length >= 1) document.getElementById('viewBannerBtn').classList.remove('hidden');
             if (loadedBanners.length > 1) {
-                prevBtn.classList.remove('hidden');
-                nextBtn.classList.remove('hidden');
-                dotsEl.classList.remove('hidden');
-                dotsEl.innerHTML = loadedBanners.map((b, i) => `
-                    <button onclick="showBannerSlide(${i})" class="h-2.5 rounded-full transition-all ${i === currentBannerIdx ? 'w-6 bg-amber-400' : 'w-2.5 bg-white/50 hover:bg-white'}"></button>
-                `).join('');
+                document.getElementById('bannerPrevBtn').classList.remove('hidden');
+                document.getElementById('bannerNextBtn').classList.remove('hidden');
+                const dots = document.getElementById('bannerDots'); dots.classList.remove('hidden');
+                dots.innerHTML = loadedBanners.map((b, i) => `<button onclick="showBannerSlide(${i})" class="h-2.5 rounded-full transition-all ${i === currentBannerIdx ? 'w-6 bg-amber-400' : 'w-2.5 bg-white/50'}"></button>`).join('');
             }
         }
-
         function showBannerSlide(index) {
-            if (loadedBanners.length === 0) return;
+            if (!loadedBanners.length) return;
             currentBannerIdx = (index + loadedBanners.length) % loadedBanners.length;
-            loadedBanners.forEach((b, i) => {
-                b.el.style.opacity = (i === currentBannerIdx) ? '0.42' : '0';
-            });
+            loadedBanners.forEach((b, i) => { b.el.style.opacity = (i === currentBannerIdx) ? '0.42' : '0'; });
             updateBannerControls();
         }
-
         function changeBannerSlide(step) {
             if (loadedBanners.length <= 1) return;
             showBannerSlide(currentBannerIdx + step);
-            if (bannerInterval) {
-                clearInterval(bannerInterval);
-                bannerInterval = setInterval(() => changeBannerSlide(1), 4500);
-            }
+            if (bannerInterval) { clearInterval(bannerInterval); bannerInterval = setInterval(() => changeBannerSlide(1), 4500); }
         }
-
         function viewCurrentBannerSlide() {
-            if (loadedBanners.length === 0) return;
-            const active = loadedBanners[currentBannerIdx];
-            openImageViewer(active.file, active.title, 'Main Campus View - Govt. ITI Madhubani Sadar, Bihar');
+            if (!loadedBanners.length) return;
+            const a = loadedBanners[currentBannerIdx];
+            openImageViewer(a.file, a.title, 'Main Campus View - Govt. ITI Madhubani Sadar, Bihar');
         }
 
         function getInitials(name) {
-            const cleaned = name.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Er\.|Md\.?)\s+/i, '');
-            const parts = cleaned.trim().split(/\s+/);
-            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            const parts = name.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Er\.|Md\.?)\s+/i, '').trim().split(/\s+/);
+            return parts.length === 1 ? parts[0].substring(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
         }
 
         function renderSite() {
             initBannerSlider();
             if (typeof SITE_DATA === 'undefined') return;
-
             const info = SITE_DATA.institute;
             document.getElementById('instNameEn').innerText = info.nameEn;
             document.getElementById('instNameHi').innerText = info.nameHi;
             document.getElementById('headerAddress').innerHTML = `<i class="fas fa-map-marker-alt text-amber-600 mr-1"></i> ${info.address}`;
             document.getElementById('headerEmail').innerHTML = `<i class="fas fa-envelope text-amber-600 mr-1"></i> ${info.email}`;
             document.getElementById('heroSubtitle').innerText = info.heroSubtitle;
-            document.getElementById('aboutPara1').innerHTML = info.aboutPara1;
-            document.getElementById('aboutPara2').innerHTML = info.aboutPara2;
             document.getElementById('adminQuote').innerText = `"${info.principalQuote}"`;
             document.getElementById('footerAddress').innerHTML = `<i class="fas fa-map-marker-alt text-amber-400 mr-1.5"></i> ${info.address}`;
             document.getElementById('footerHours').innerHTML = `<i class="far fa-clock text-amber-400 mr-1.5"></i> ${info.officeHours}`;
             document.getElementById('footerEmail').innerHTML = `<i class="fas fa-envelope text-amber-400 mr-1.5"></i> ${info.email}`;
             document.getElementById('footerPhone').innerHTML = `<i class="fas fa-phone-alt text-amber-400 mr-1.5"></i> ${info.phone}`;
+
+            // Google Form button
+            const gfBtn = document.getElementById('googleFormBtn');
+            if (SITE_DATA.attendance && SITE_DATA.attendance.googleFormUrl) {
+                gfBtn.href = SITE_DATA.attendance.googleFormUrl;
+            } else {
+                gfBtn.href = "https://forms.google.com";
+            }
 
             // Marquee
             document.getElementById('marqueeContainer').innerHTML = SITE_DATA.marqueeUpdates.map(item =>
@@ -483,12 +449,7 @@
             ).join('');
 
             // Notice Board
-            const badgeColors = {
-                event: 'bg-emerald-100 text-emerald-800',
-                exam: 'bg-amber-100 text-amber-900',
-                admission: 'bg-teal-100 text-teal-800',
-                apprenticeship: 'bg-orange-100 text-orange-800'
-            };
+            const badgeColors = { event: 'bg-emerald-100 text-emerald-800', exam: 'bg-amber-100 text-amber-900', admission: 'bg-teal-100 text-teal-800', apprenticeship: 'bg-orange-100 text-orange-800' };
             document.getElementById('noticeList').innerHTML = SITE_DATA.notices.map((n, idx) => `
                 <div class="notice-item p-4 hover:bg-stone-50 transition flex items-start justify-between gap-4" data-category="${n.category}">
                     <div>
@@ -506,358 +467,226 @@
 
             // Administration
             document.getElementById('adminContainer').innerHTML = SITE_DATA.administration.map((person, i) => `
-                <div class="flex items-center justify-between gap-3 p-3.5 bg-stone-50 rounded-lg border border-stone-200 hover:border-emerald-400 transition">
+                <div class="flex items-center justify-between gap-3 p-3.5 bg-stone-50 rounded-lg border border-stone-200">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <div onclick="openAdminModal(${i})" title="Click to View Photo" class="cursor-pointer group w-16 h-16 rounded-full ${i === 0 ? 'bg-emerald-950 text-amber-400 border-amber-500' : 'bg-teal-900 text-white border-teal-400'} flex items-center justify-center text-lg font-bold flex-shrink-0 border-2 overflow-hidden relative shadow-xs">
+                        <div onclick="openAdminModal(${i})" class="cursor-pointer group w-16 h-16 rounded-full ${i === 0 ? 'bg-emerald-950 text-amber-400 border-amber-500' : 'bg-teal-900 text-white border-teal-400'} flex items-center justify-center text-lg font-bold flex-shrink-0 border-2 overflow-hidden relative">
                             <span id="admin-init-${i}">${person.initials || getInitials(person.name)}</span>
-                            <img src="${person.photo}" alt="${person.name}" class="hidden w-full h-full object-cover group-hover:scale-110 transition duration-300" onload="this.classList.remove('hidden'); document.getElementById('admin-init-${i}').classList.add('hidden');">
-                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs"><i class="fas fa-eye"></i></div>
+                            <img src="${person.photo}" alt="${person.name}" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); document.getElementById('admin-init-${i}').classList.add('hidden');">
                         </div>
                         <div class="min-w-0">
-                            <span class="text-[10px] font-bold uppercase tracking-wider ${i === 0 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'} px-2 py-0.5 rounded">${person.role}</span>
+                            <span class="text-[10px] font-bold uppercase ${i === 0 ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'} px-2 py-0.5 rounded">${person.role}</span>
                             <h4 class="text-base font-bold text-emerald-950 mt-1 truncate">${person.name}</h4>
                             <p class="text-xs text-stone-600 truncate">${person.subtitle}</p>
                         </div>
                     </div>
-                    <button onclick="openAdminModal(${i})" class="text-xs bg-white hover:bg-emerald-950 text-emerald-900 hover:text-white font-semibold px-2.5 py-1.5 rounded border border-stone-300 transition flex-shrink-0"><i class="fas fa-eye mr-1"></i> View</button>
+                    <button onclick="openAdminModal(${i})" class="text-xs bg-white hover:bg-emerald-950 text-emerald-900 hover:text-white font-semibold px-2.5 py-1.5 rounded border border-stone-300 transition"><i class="fas fa-eye mr-1"></i> View</button>
                 </div>
             `).join('');
 
-            // Trades Grid (with Folder Badges for Videos, PDFs, Photos & Notices)
-            document.getElementById('tradesGrid').innerHTML = SITE_DATA.trades.map((t, idx) => {
-                const vCount = (t.videos || []).length;
-                const pCount = (t.pdfs || []).length;
-                const imgCount = (t.photos || []).length;
-                const nCount = (t.notices || []).length;
-                return `
-                <div class="trade-card bg-white rounded-lg shadow-sm border border-stone-200 p-5 hover:shadow-md hover:border-emerald-500 transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-start mb-3">
-                            <div class="w-11 h-11 rounded-lg bg-emerald-950 text-amber-400 flex items-center justify-center text-lg"><i class="fas ${t.icon}"></i></div>
-                            <span class="bg-emerald-50 text-emerald-900 text-xs font-bold px-2.5 py-1 rounded border border-emerald-200">${t.duration} | ${t.nsqf}</span>
-                        </div>
-                        <h3 class="text-lg font-bold text-emerald-950">${t.name}</h3>
-                        <p class="text-xs text-stone-600 mt-2 leading-relaxed">${t.shortDesc}</p>
-                        <div class="grid grid-cols-2 gap-1.5 mt-3 text-[11px] font-semibold">
-                            <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-1 rounded flex items-center gap-1.5"><i class="fas fa-folder text-amber-500"></i> Videos (${vCount})</span>
-                            <span class="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-1 rounded flex items-center gap-1.5"><i class="fas fa-folder text-red-500"></i> PDFs (${pCount})</span>
-                            <span class="bg-teal-50 text-teal-900 border border-teal-200 px-2 py-1 rounded flex items-center gap-1.5"><i class="fas fa-folder text-teal-600"></i> Photos (${imgCount})</span>
-                            <span class="bg-orange-50 text-orange-900 border border-orange-200 px-2 py-1 rounded flex items-center gap-1.5"><i class="fas fa-bullhorn text-orange-600"></i> Notices (${nCount})</span>
-                        </div>
-                    </div>
-                    <button onclick="openTradeFolderModal(${idx}, 'videos')" class="mt-4 w-full text-xs font-bold text-white bg-emerald-950 hover:bg-emerald-800 py-2.5 rounded transition flex items-center justify-center gap-2">
-                        <i class="fas fa-folder-open text-amber-400"></i> Open Trade Folders
-                    </button>
-                </div>`;
-            }).join('');
+            // Regular Trades Grid
+            document.getElementById('tradesGrid').innerHTML = SITE_DATA.trades.map((t, idx) => renderCourseCard(t, 'trade', idx)).join('');
 
-            // Faculty Directory
-            const badgeThemes = [
-                'bg-emerald-950 text-amber-400 border-amber-500',
-                'bg-teal-900 text-white border-teal-400',
-                'bg-stone-800 text-amber-300 border-amber-600',
-                'bg-emerald-800 text-white border-emerald-400'
+            // TATA Courses Grid (8 Short-Term Courses)
+            document.getElementById('tataCoursesGrid').innerHTML = (SITE_DATA.tataCourses || []).map((c, idx) => renderCourseCard(c, 'tata', idx)).join('');
+
+            // Attendance Trade Dropdowns
+            const allTradeNames = [
+                ...SITE_DATA.trades.map(t => t.name.split(' (')[0]),
+                ...(SITE_DATA.tataCourses || []).map(c => c.name.split(' (')[0])
             ];
+            document.getElementById('attTradeSelect').innerHTML = allTradeNames.map(n => `<option value="${n}">${n}</option>`).join('');
+            document.getElementById('attFilterTrade').innerHTML = `<option value="all">All Trades & Courses</option>` + allTradeNames.map(n => `<option value="${n}">${n}</option>`).join('');
+            renderAttendanceTable();
+
+            // Faculty
+            const badgeThemes = ['bg-emerald-950 text-amber-400 border-amber-500', 'bg-teal-900 text-white border-teal-400', 'bg-stone-800 text-amber-300 border-amber-600', 'bg-emerald-800 text-white border-emerald-400'];
             document.getElementById('facultyGrid').innerHTML = SITE_DATA.faculty.map((f, idx) => `
-                <div class="faculty-card bg-stone-50 hover:bg-white rounded-lg border border-stone-200 hover:border-emerald-500 hover:shadow-md transition p-4 flex flex-col justify-between gap-3" data-dept="${f.category || 'all'}">
+                <div class="faculty-card bg-stone-50 hover:bg-white rounded-lg border border-stone-200 hover:border-emerald-500 transition p-4 flex flex-col justify-between gap-3" data-dept="${f.category || 'all'}">
                     <div class="flex items-center gap-3.5">
-                        <div onclick="openFacultyModal(${idx})" title="Click to View Photo" class="cursor-pointer group w-14 h-14 rounded-full ${badgeThemes[idx % badgeThemes.length]} flex items-center justify-center font-bold text-sm flex-shrink-0 border-2 overflow-hidden relative shadow-xs">
+                        <div onclick="openFacultyModal(${idx})" class="cursor-pointer w-14 h-14 rounded-full ${badgeThemes[idx % badgeThemes.length]} flex items-center justify-center font-bold text-sm flex-shrink-0 border-2 overflow-hidden relative">
                             <span id="fac-init-${idx}">${getInitials(f.name)}</span>
-                            <img src="${f.photo}" alt="${f.name}" class="hidden w-full h-full object-cover group-hover:scale-110 transition duration-300" onload="this.classList.remove('hidden'); document.getElementById('fac-init-${idx}').classList.add('hidden');">
-                            <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs"><i class="fas fa-eye"></i></div>
+                            <img src="${f.photo}" alt="${f.name}" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); document.getElementById('fac-init-${idx}').classList.add('hidden');">
                         </div>
                         <div class="min-w-0 flex-1">
-                            <h4 class="text-sm font-bold text-emerald-950 truncate" title="${f.name}">${f.name}</h4>
+                            <h4 class="text-sm font-bold text-emerald-950 truncate">${f.name}</h4>
                             <p class="text-xs font-semibold text-amber-700 truncate">${f.designation}</p>
                             <p class="text-[11px] text-stone-500 mt-0.5 truncate">${f.department}</p>
                         </div>
                     </div>
                     <div class="pt-2 border-t border-stone-200/80 flex justify-between items-center">
-                        <span class="text-[10px] font-medium text-stone-500 uppercase tracking-wider">${f.category || 'Faculty'}</span>
-                        <button onclick="openFacultyModal(${idx})" class="text-[11px] font-bold text-emerald-900 hover:text-amber-600 flex items-center gap-1 transition"><i class="fas fa-eye"></i> View Photo</button>
+                        <span class="text-[10px] font-medium text-stone-500 uppercase">${f.category || 'Faculty'}</span>
+                        <button onclick="openFacultyModal(${idx})" class="text-[11px] font-bold text-emerald-900 hover:text-amber-600"><i class="fas fa-eye"></i> View Photo</button>
                     </div>
                 </div>
             `).join('');
 
-            // College Activities Folders Grid
-            const actGrads = [
-                'from-emerald-900 to-stone-800',
-                'from-amber-900 to-emerald-950',
-                'from-teal-950 to-emerald-900',
-                'from-stone-800 to-emerald-950'
-            ];
-            document.getElementById('activitiesGrid').innerHTML = (SITE_DATA.activities || []).map((act, idx) => {
-                const pCount = (act.photos || []).length;
-                const vCount = (act.videos || []).length;
-                return `
+            // Activities
+            const actGrads = ['from-emerald-900 to-stone-800', 'from-amber-900 to-emerald-950', 'from-teal-950 to-emerald-900', 'from-stone-800 to-emerald-950'];
+            document.getElementById('activitiesGrid').innerHTML = (SITE_DATA.activities || []).map((act, idx) => `
                 <div onclick="openActivityModal(${idx}, 'photos')" class="activity-card cursor-pointer group bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-lg hover:border-amber-500 transition flex flex-col justify-between">
                     <div>
                         <div class="h-40 bg-gradient-to-br ${actGrads[idx % actGrads.length]} relative flex flex-col items-center justify-center text-white p-4 text-center overflow-hidden">
                             <div id="act-cover-ph-${idx}" class="flex flex-col items-center">
-                                <i class="fas ${act.icon || 'fa-folder-open'} text-4xl text-amber-400 mb-2 group-hover:scale-110 transition"></i>
+                                <i class="fas ${act.icon || 'fa-folder-open'} text-4xl text-amber-400 mb-2"></i>
                                 <span class="font-bold text-sm leading-snug">${act.title}</span>
                             </div>
-                            ${act.cover ? `<img src="${act.cover}" alt="${act.title}" class="hidden absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300" onload="this.classList.remove('hidden'); document.getElementById('act-cover-ph-${idx}').classList.add('hidden');">` : ''}
-                            <div class="absolute top-2.5 left-2.5 bg-black/60 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                                <i class="fas fa-folder mr-1"></i> ${act.date || 'Event'}
-                            </div>
+                            ${act.cover ? `<img src="${act.cover}" alt="${act.title}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden'); document.getElementById('act-cover-ph-${idx}').classList.add('hidden');">` : ''}
                         </div>
                         <div class="p-4">
-                            <h3 class="font-bold text-sm text-emerald-950 group-hover:text-amber-700 transition">${act.title}</h3>
+                            <h3 class="font-bold text-sm text-emerald-950">${act.title}</h3>
                             <p class="text-xs text-stone-600 mt-1 line-clamp-2">${act.description}</p>
-                            <div class="flex items-center gap-2 mt-3 text-[11px] font-semibold">
-                                <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded"><i class="fas fa-images mr-1 text-emerald-700"></i> ${pCount} Photos</span>
-                                <span class="bg-orange-50 text-orange-900 border border-orange-200 px-2 py-0.5 rounded"><i class="fas fa-video mr-1 text-orange-600"></i> ${vCount} Videos</span>
-                            </div>
                         </div>
                     </div>
-                    <div class="px-4 pb-4">
-                        <button class="w-full text-xs font-bold text-emerald-950 bg-amber-100 group-hover:bg-amber-500 py-2 rounded transition">
-                            Open Activity Folder <i class="fas fa-arrow-right ml-1"></i>
-                        </button>
-                    </div>
-                </div>`;
-            }).join('');
+                    <div class="px-4 pb-4"><button class="w-full text-xs font-bold text-emerald-950 bg-amber-100 group-hover:bg-amber-500 py-2 rounded transition">Open Activity Folder</button></div>
+                </div>
+            `).join('');
         }
 
-        // ===== TRADE NESTED FOLDER EXPLORER MODAL (Videos / PDFs / Photos / Notices) =====
-        function openTradeFolderModal(tradeIdx, activeTab = 'videos') {
-            const t = SITE_DATA.trades[tradeIdx];
+        function renderCourseCard(item, source, idx) {
+            const vCount = (item.videos || []).length, pCount = (item.pdfs || []).length, imgCount = (item.photos || []).length, nCount = (item.notices || []).length;
+            const isTata = source === 'tata';
+            return `
+            <div class="trade-card bg-white rounded-lg shadow-sm border ${isTata ? 'border-amber-200 hover:border-amber-500' : 'border-stone-200 hover:border-emerald-500'} p-5 hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-3 gap-2">
+                        <div class="w-10 h-10 rounded-lg ${isTata ? 'bg-amber-500 text-emerald-950' : 'bg-emerald-950 text-amber-400'} flex items-center justify-center text-base flex-shrink-0"><i class="fas ${item.icon || 'fa-laptop-code'}"></i></div>
+                        <span class="${isTata ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200'} text-[10px] font-bold px-2 py-1 rounded border text-right">${item.duration}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-emerald-950">${item.name}</h3>
+                    <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${item.shortDesc}</p>
+                    <div class="grid grid-cols-2 gap-1.5 mt-3 text-[10px] font-semibold">
+                        <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-1 rounded"><i class="fas fa-folder text-amber-500 mr-1"></i> Videos (${vCount})</span>
+                        <span class="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-1 rounded"><i class="fas fa-folder text-red-500 mr-1"></i> PDFs (${pCount})</span>
+                        <span class="bg-teal-50 text-teal-900 border border-teal-200 px-2 py-1 rounded"><i class="fas fa-folder text-teal-600 mr-1"></i> Photos (${imgCount})</span>
+                        <span class="bg-orange-50 text-orange-900 border border-orange-200 px-2 py-1 rounded"><i class="fas fa-bullhorn text-orange-600 mr-1"></i> Notices (${nCount})</span>
+                    </div>
+                </div>
+                <button onclick="openCourseFolderModal('${source}', ${idx}, 'videos')" class="mt-4 w-full text-xs font-bold text-white ${isTata ? 'bg-amber-700 hover:bg-amber-800' : 'bg-emerald-950 hover:bg-emerald-800'} py-2.5 rounded transition">
+                    <i class="fas fa-folder-open mr-1"></i> Open Course Folders
+                </button>
+            </div>`;
+        }
+
+        function openCourseFolderModal(source, idx, activeTab = 'videos') {
+            const list = source === 'tata' ? SITE_DATA.tataCourses : SITE_DATA.trades;
+            const t = list[idx];
             document.getElementById('modalTitle').innerHTML = `<i class="fas fa-folder-open text-amber-400"></i> ${t.name} — Resource Folders`;
             document.getElementById('modalDownloadBtn').classList.add('hidden');
-
-            const tabBtn = (id, label, icon, count) => `
-                <button onclick="openTradeFolderModal(${tradeIdx}, '${id}')" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 transition flex items-center gap-1.5 ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent hover:bg-stone-100'}">
-                    <i class="fas ${icon} ${activeTab === id ? 'text-amber-600' : 'text-stone-400'}"></i> ${label} (${count})
-                </button>
-            `;
-
-            const videos = t.videos || [];
-            const pdfs = t.pdfs || [];
-            const photos = t.photos || [];
-            const notices = t.notices || [];
-
+            const tabBtn = (id, label, icon, count) => `<button onclick="openCourseFolderModal('${source}', ${idx}, '${id}')" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 transition flex items-center gap-1.5 ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent hover:bg-stone-100'}"><i class="fas ${icon}"></i> ${label} (${count})</button>`;
+            const videos = t.videos || [], pdfs = t.pdfs || [], photos = t.photos || [], notices = t.notices || [];
             let bodyHtml = '';
             if (activeTab === 'videos') {
-                bodyHtml = videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => {
-                    const isLocal = /\.(mp4|webm|ogg)$/i.test(v.file);
-                    return isLocal
-                        ? `<div class="bg-stone-50 border border-stone-200 rounded-lg p-3">
-                                <div class="text-xs font-bold text-emerald-950 mb-2 flex items-center gap-1.5"><i class="fas fa-film text-amber-600"></i> ${v.title}</div>
-                                <video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-48"></video>
-                                <div class="text-[10px] text-stone-400 mt-1">Path: <code>${v.file}</code></div>
-                           </div>`
-                        : `<a href="${v.file}" target="_blank" class="flex items-center justify-between p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <i class="fab fa-youtube text-red-600 text-2xl flex-shrink-0"></i>
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-bold text-emerald-950 truncate">${v.title}</div>
-                                        <div class="text-[10px] text-stone-500 truncate">${v.file}</div>
-                                    </div>
-                                </div>
-                                <span class="text-[11px] font-bold text-white bg-emerald-900 px-2.5 py-1 rounded flex-shrink-0">Watch</span>
-                           </a>`;
-                }).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed border-stone-300 text-center">Is trade ke Video folder me abhi koi lecture video nahi dala gaya hai.</p>`;
+                bodyHtml = videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => /\.(mp4|webm|ogg)$/i.test(v.file)
+                    ? `<div class="bg-stone-50 border border-stone-200 rounded-lg p-3"><div class="text-xs font-bold text-emerald-950 mb-2">${v.title}</div><video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-48"></video><div class="text-[10px] text-stone-400 mt-1">Path: <code>${v.file}</code></div></div>`
+                    : `<a href="${v.file}" target="_blank" class="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-lg"><span class="text-xs font-bold text-emerald-950 truncate">${v.title}</span><span class="text-[11px] font-bold text-white bg-emerald-900 px-2.5 py-1 rounded">Watch</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No videos uploaded yet.</p>`;
             } else if (activeTab === 'pdfs') {
-                bodyHtml = pdfs.length ? `<div class="space-y-2">` + pdfs.map(p => `
-                    <a href="${p.file}" target="_blank" class="flex items-center justify-between p-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <i class="fas fa-file-pdf text-red-600 text-xl flex-shrink-0"></i>
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold text-stone-900 truncate">${p.title}</div>
-                                <div class="text-[10px] text-stone-500 truncate">${p.file}</div>
-                            </div>
-                        </div>
-                        <span class="text-[11px] font-bold text-emerald-950 bg-white border border-emerald-300 px-3 py-1 rounded flex-shrink-0">Open PDF</span>
-                    </a>
-                `).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed border-stone-300 text-center">Is trade ke PDF folder me abhi koi notes nahi dale gaye hain.</p>`;
+                bodyHtml = pdfs.length ? `<div class="space-y-2">` + pdfs.map(p => `<a href="${p.file}" target="_blank" class="flex items-center justify-between p-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg"><div class="min-w-0"><div class="text-xs font-bold text-stone-900 truncate"><i class="fas fa-file-pdf text-red-600 mr-1.5"></i>${p.title}</div><div class="text-[10px] text-stone-500 truncate">${p.file}</div></div><span class="text-[11px] font-bold text-emerald-950 bg-white border border-emerald-300 px-3 py-1 rounded">Open PDF</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No PDF notes uploaded yet.</p>`;
             } else if (activeTab === 'photos') {
-                bodyHtml = photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map((ph, i) => `
-                    <div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${t.name}')" class="cursor-pointer group bg-stone-50 border border-stone-200 rounded-lg overflow-hidden hover:border-emerald-500 transition">
-                        <div class="h-36 bg-emerald-950 flex items-center justify-center relative overflow-hidden">
-                            <i class="fas fa-image text-2xl text-amber-400"></i>
-                            <img src="${ph.file}" alt="${ph.title}" class="hidden absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" onload="this.classList.remove('hidden');">
-                        </div>
-                        <div class="p-2.5">
-                            <div class="text-xs font-bold text-emerald-950 truncate">${ph.title}</div>
-                            <div class="text-[10px] text-stone-400 truncate">${ph.file}</div>
-                        </div>
-                    </div>
-                `).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed border-stone-300 text-center">Is trade ke Photo folder me abhi koi photos nahi dali gayi hain.</p>`;
-            } else if (activeTab === 'notices') {
-                bodyHtml = notices.length ? `<div class="space-y-3">` + notices.map(nt => `
-                    <div class="bg-orange-50 border-l-4 border-orange-600 p-3.5 rounded-r-lg">
-                        <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
-                            <h5 class="text-xs md:text-sm font-bold text-emerald-950">${nt.title}</h5>
-                            <span class="text-[10px] font-bold bg-white border border-orange-200 text-orange-800 px-2 py-0.5 rounded">${nt.date}</span>
-                        </div>
-                        <p class="text-xs text-stone-700 leading-relaxed">${nt.details}</p>
-                        ${nt.pdfFile ? `<a href="${nt.pdfFile}" target="_blank" class="inline-flex items-center gap-1 mt-2 text-[11px] font-bold text-emerald-900 hover:text-amber-700 underline"><i class="fas fa-file-pdf text-red-600"></i> Open Notice PDF</a>` : ''}
-                    </div>
-                `).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed border-stone-300 text-center">Is trade ke liye abhi koi alag notice nahi hai.</p>`;
+                bodyHtml = photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${t.name}')" class="cursor-pointer bg-stone-50 border border-stone-200 rounded-lg overflow-hidden"><div class="h-36 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-image text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No photos uploaded yet.</p>`;
+            } else {
+                bodyHtml = notices.length ? `<div class="space-y-3">` + notices.map(nt => `<div class="bg-orange-50 border-l-4 border-orange-600 p-3.5 rounded-r-lg"><div class="flex justify-between mb-1"><h5 class="text-xs font-bold text-emerald-950">${nt.title}</h5><span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-orange-200">${nt.date}</span></div><p class="text-xs text-stone-700">${nt.details}</p></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No notices for this course yet.</p>`;
             }
-
-            document.getElementById('modalContent').innerHTML = `
-                <div class="space-y-4">
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-stone-700">
-                        <span class="font-bold text-emerald-950">${t.duration} | ${t.nsqf}:</span> ${t.details}
-                    </div>
-                    <div class="flex flex-wrap gap-1 border-b border-stone-200">
-                        ${tabBtn('videos', 'Videos Folder', 'fa-video', videos.length)}
-                        ${tabBtn('pdfs', 'PDF Notes Folder', 'fa-file-pdf', pdfs.length)}
-                        ${tabBtn('photos', 'Photos Folder', 'fa-images', photos.length)}
-                        ${tabBtn('notices', 'Trade Notices', 'fa-bullhorn', notices.length)}
-                    </div>
-                    <div>${bodyHtml}</div>
-                </div>
-            `;
+            document.getElementById('modalContent').innerHTML = `<div class="space-y-4"><div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-stone-700"><strong>${t.duration}:</strong> ${t.details}</div><div class="flex flex-wrap gap-1 border-b border-stone-200">${tabBtn('videos', 'Videos', 'fa-video', videos.length)}${tabBtn('pdfs', 'PDF Notes', 'fa-file-pdf', pdfs.length)}${tabBtn('photos', 'Photos', 'fa-images', photos.length)}${tabBtn('notices', 'Notices', 'fa-bullhorn', notices.length)}</div><div>${bodyHtml}</div></div>`;
             document.getElementById('infoModal').classList.remove('hidden');
         }
 
-        // ===== COLLEGE ACTIVITY FOLDER EXPLORER MODAL =====
+        // ===== ATTENDANCE FUNCTIONS =====
+        function getSavedSelfAttendance() {
+            try { return JSON.parse(localStorage.getItem(ATT_KEY) || '[]'); } catch { return []; }
+        }
+        function submitSelfAttendance(e) {
+            e.preventDefault();
+            const trade = document.getElementById('attTradeSelect').value;
+            const rollNo = document.getElementById('attRollNo').value.trim().toUpperCase();
+            const name = document.getElementById('attStudentName').value.trim();
+            const status = document.getElementById('attStatus').value;
+            const today = new Date().toISOString().split('T')[0];
+
+            const list = getSavedSelfAttendance();
+            list.unshift({ rollNo, name, trade, present: 1, total: 1, date: today, status, isLocal: true });
+            localStorage.setItem(ATT_KEY, JSON.stringify(list));
+
+            const fb = document.getElementById('attFeedback');
+            fb.innerText = `✓ Marked ${status} for ${name} (${rollNo}) on ${today} (saved in this browser).`;
+            fb.classList.remove('hidden');
+            e.target.reset();
+            renderAttendanceTable();
+        }
+        function renderAttendanceTable() {
+            const filter = document.getElementById('attFilterTrade').value;
+            const baseRecords = (SITE_DATA.attendance && SITE_DATA.attendance.records) ? SITE_DATA.attendance.records : [];
+            const localRecords = getSavedSelfAttendance();
+            const all = [...localRecords, ...baseRecords].filter(r => filter === 'all' || r.trade === filter);
+            const tbody = document.getElementById('attendanceTableBody');
+            if (!all.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">No attendance records found for this trade.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = all.map(r => {
+                const pct = r.total ? Math.round((r.present / r.total) * 100) : 0;
+                const badge = pct >= 80 ? 'bg-emerald-100 text-emerald-800' : (pct >= 75 ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-800');
+                return `<tr class="hover:bg-stone-50">
+                    <td class="px-3 py-2 font-semibold">${r.rollNo}</td>
+                    <td class="px-3 py-2">${r.name}${r.isLocal ? ' <span class="text-[9px] bg-blue-100 text-blue-800 px-1 rounded">Today</span>' : ''}</td>
+                    <td class="px-3 py-2">${r.trade}</td>
+                    <td class="px-3 py-2 text-center">${r.present} / ${r.total}</td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded font-bold ${badge}">${pct}%</span></td>
+                </tr>`;
+            }).join('');
+        }
+        function exportAttendanceCSV() {
+            const rows = [...getSavedSelfAttendance(), ...((SITE_DATA.attendance && SITE_DATA.attendance.records) || [])];
+            const csv = "Roll No,Name,Trade,Present,Total,Date,Status\n" + rows.map(r => `"${r.rollNo}","${r.name}","${r.trade}",${r.present},${r.total},"${r.date || ''}","${r.status || 'Summary'}"`).join("\n");
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'iti_madhubani_attendance.csv'; a.click();
+        }
+
         function openActivityModal(actIdx, activeTab = 'photos') {
             const act = SITE_DATA.activities[actIdx];
             document.getElementById('modalTitle').innerHTML = `<i class="fas fa-folder-open text-amber-400"></i> ${act.title}`;
             document.getElementById('modalDownloadBtn').classList.add('hidden');
-
-            const photos = act.photos || [];
-            const videos = act.videos || [];
-
-            const tabBtn = (id, label, icon, count) => `
-                <button onclick="openActivityModal(${actIdx}, '${id}')" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 transition flex items-center gap-1.5 ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent hover:bg-stone-100'}">
-                    <i class="fas ${icon} ${activeTab === id ? 'text-amber-600' : 'text-stone-400'}"></i> ${label} (${count})
-                </button>
-            `;
-
-            let bodyHtml = '';
-            if (activeTab === 'photos') {
-                bodyHtml = photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map(ph => `
-                    <div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${act.title}')" class="cursor-pointer group bg-stone-50 border border-stone-200 rounded-lg overflow-hidden hover:border-emerald-500 transition">
-                        <div class="h-40 bg-emerald-950 flex items-center justify-center relative overflow-hidden">
-                            <i class="fas fa-camera text-2xl text-amber-400"></i>
-                            <img src="${ph.file}" alt="${ph.title}" class="hidden absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" onload="this.classList.remove('hidden');">
-                        </div>
-                        <div class="p-2.5">
-                            <div class="text-xs font-bold text-emerald-950 truncate">${ph.title}</div>
-                            <div class="text-[10px] text-stone-400 truncate">${ph.file}</div>
-                        </div>
-                    </div>
-                `).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed border-stone-300 text-center">Is activity folder me abhi koi photo nahi dali gayi hai.</p>`;
-            } else {
-                bodyHtml = videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => {
-                    const isLocal = /\.(mp4|webm|ogg)$/i.test(v.file);
-                    return isLocal
-                        ? `<div class="bg-stone-50 border border-stone-200 rounded-lg p-3">
-                                <div class="text-xs font-bold text-emerald-950 mb-2"><i class="fas fa-video text-amber-600 mr-1"></i> ${v.title}</div>
-                                <video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-48"></video>
-                           </div>`
-                        : `<a href="${v.file}" target="_blank" class="flex items-center justify-between p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <i class="fab fa-youtube text-red-600 text-2xl flex-shrink-0"></i>
-                                    <div class="text-xs font-bold text-emerald-950 truncate">${v.title}</div>
-                                </div>
-                                <span class="text-[11px] font-bold text-white bg-emerald-900 px-2.5 py-1 rounded">Watch</span>
-                           </a>`;
-                }).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed border-stone-300 text-center">Is activity folder me abhi koi video nahi dala gaya hai.</p>`;
-            }
-
-            document.getElementById('modalContent').innerHTML = `
-                <div class="space-y-4">
-                    <p class="text-xs md:text-sm text-stone-700 bg-emerald-50 border border-emerald-200 p-3 rounded-lg"><strong>${act.date || ''}:</strong> ${act.description}</p>
-                    <div class="flex gap-1 border-b border-stone-200">
-                        ${tabBtn('photos', 'Photos Folder', 'fa-images', photos.length)}
-                        ${tabBtn('videos', 'Videos Folder', 'fa-video', videos.length)}
-                    </div>
-                    <div>${bodyHtml}</div>
-                </div>
-            `;
+            const photos = act.photos || [], videos = act.videos || [];
+            const tabBtn = (id, label, icon, count) => `<button onclick="openActivityModal(${actIdx}, '${id}')" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 transition ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent'}"><i class="fas ${icon} mr-1"></i> ${label} (${count})</button>`;
+            const bodyHtml = activeTab === 'photos'
+                ? (photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${act.title}')" class="cursor-pointer bg-stone-50 border rounded-lg overflow-hidden"><div class="h-40 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-camera text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">No photos yet.</p>`)
+                : (videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => `<div class="bg-stone-50 border rounded-lg p-3"><div class="text-xs font-bold mb-2">${v.title}</div><video src="${v.file}" controls class="w-full rounded bg-black max-h-48"></video></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">No videos yet.</p>`);
+            document.getElementById('modalContent').innerHTML = `<div class="space-y-4"><p class="text-xs bg-emerald-50 border border-emerald-200 p-3 rounded-lg"><strong>${act.date || ''}:</strong> ${act.description}</p><div class="flex gap-1 border-b">${tabBtn('photos', 'Photos', 'fa-images', photos.length)}${tabBtn('videos', 'Videos', 'fa-video', videos.length)}</div><div>${bodyHtml}</div></div>`;
             document.getElementById('infoModal').classList.remove('hidden');
         }
 
-        // Accessibility Font Size
         let currentZoom = 100;
-        function changeFontSize(step) {
-            currentZoom = (step === 0) ? 100 : Math.min(115, Math.max(90, currentZoom + (step * 5)));
-            document.documentElement.style.fontSize = currentZoom + '%';
+        function changeFontSize(step) { currentZoom = (step === 0) ? 100 : Math.min(115, Math.max(90, currentZoom + (step * 5))); document.documentElement.style.fontSize = currentZoom + '%'; }
+        function filterNotices(cat, btn) {
+            document.querySelectorAll('.notice-tab').forEach(t => { t.classList.remove('bg-amber-500', 'text-emerald-950', 'font-bold'); t.classList.add('bg-emerald-900', 'text-white'); });
+            btn.classList.remove('bg-emerald-900', 'text-white'); btn.classList.add('bg-amber-500', 'text-emerald-950', 'font-bold');
+            document.querySelectorAll('.notice-item').forEach(i => { i.style.display = (cat === 'all' || i.getAttribute('data-category') === cat) ? 'flex' : 'none'; });
         }
-
-        // Notice Filter
-        function filterNotices(category, btn) {
-            document.querySelectorAll('.notice-tab').forEach(tab => {
-                tab.classList.remove('bg-amber-500', 'text-emerald-950', 'font-bold');
-                tab.classList.add('bg-emerald-900', 'text-white');
-            });
-            btn.classList.remove('bg-emerald-900', 'text-white');
-            btn.classList.add('bg-amber-500', 'text-emerald-950', 'font-bold');
-            document.querySelectorAll('.notice-item').forEach(item => {
-                item.style.display = (category === 'all' || item.getAttribute('data-category') === category) ? 'flex' : 'none';
-            });
-        }
-
-        // Faculty Filter
         function filterFaculty(dept, btn) {
-            document.querySelectorAll('.fac-tab').forEach(tab => {
-                tab.classList.remove('bg-emerald-950', 'text-white', 'font-bold');
-                tab.classList.add('bg-stone-100', 'text-stone-800');
-            });
-            btn.classList.remove('bg-stone-100', 'text-stone-800');
-            btn.classList.add('bg-emerald-950', 'text-white', 'font-bold');
-            document.querySelectorAll('.faculty-card').forEach(card => {
-                card.style.display = (dept === 'all' || card.getAttribute('data-dept') === dept) ? 'flex' : 'none';
-            });
+            document.querySelectorAll('.fac-tab').forEach(t => { t.classList.remove('bg-emerald-950', 'text-white', 'font-bold'); t.classList.add('bg-stone-100', 'text-stone-800'); });
+            btn.classList.remove('bg-stone-100', 'text-stone-800'); btn.classList.add('bg-emerald-950', 'text-white', 'font-bold');
+            document.querySelectorAll('.faculty-card').forEach(c => { c.style.display = (dept === 'all' || c.getAttribute('data-dept') === dept) ? 'flex' : 'none'; });
         }
-
-        // Global Search
         function filterPortal() {
-            const query = document.getElementById('quickSearch').value.toLowerCase();
-            document.querySelectorAll('.notice-item').forEach(item => item.style.display = item.innerText.toLowerCase().includes(query) ? 'flex' : 'none');
-            document.querySelectorAll('.trade-card').forEach(card => card.style.display = card.innerText.toLowerCase().includes(query) ? 'flex' : 'none');
-            document.querySelectorAll('.faculty-card').forEach(card => card.style.display = card.innerText.toLowerCase().includes(query) ? 'flex' : 'none');
-            document.querySelectorAll('.activity-card').forEach(card => card.style.display = card.innerText.toLowerCase().includes(query) ? 'flex' : 'none');
+            const q = document.getElementById('quickSearch').value.toLowerCase();
+            document.querySelectorAll('.notice-item, .trade-card, .faculty-card, .activity-card').forEach(el => { el.style.display = el.innerText.toLowerCase().includes(q) ? '' : 'none'; });
         }
-
-        // Lightbox Helpers
         function openImageViewer(photoPath, title, subtitle, fallbackInitials = '') {
             document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalContent').innerHTML = `
-                <div class="flex flex-col items-center">
-                    <div id="modalFallbackAvatar" class="w-32 h-32 rounded-full bg-emerald-950 text-amber-400 border-4 border-amber-500 flex items-center justify-center text-3xl font-extrabold mb-3 shadow-md">
-                        ${fallbackInitials || '<i class="fas fa-image"></i>'}
-                    </div>
-                    <img src="${photoPath}" alt="${title}" class="hidden w-full rounded-lg mb-3 max-h-[60vh] object-contain bg-stone-100 border border-stone-200" onload="this.classList.remove('hidden'); document.getElementById('modalFallbackAvatar').classList.add('hidden');">
-                    <p class="text-[11px] text-stone-400 mb-2">Photo Path: <code>${photoPath}</code></p>
-                    <p class="text-sm font-medium text-stone-800 text-center">${subtitle}</p>
-                </div>
-            `;
-            const dlBtn = document.getElementById('modalDownloadBtn');
-            dlBtn.href = photoPath;
-            dlBtn.classList.remove('hidden');
+            document.getElementById('modalContent').innerHTML = `<div class="flex flex-col items-center"><div id="modalFallbackAvatar" class="w-32 h-32 rounded-full bg-emerald-950 text-amber-400 border-4 border-amber-500 flex items-center justify-center text-3xl font-extrabold mb-3">${fallbackInitials || '<i class="fas fa-image"></i>'}</div><img src="${photoPath}" class="hidden w-full rounded-lg mb-3 max-h-[60vh] object-contain bg-stone-100 border" onload="this.classList.remove('hidden'); document.getElementById('modalFallbackAvatar').classList.add('hidden');"><p class="text-[11px] text-stone-400 mb-2">Path: <code>${photoPath}</code></p><p class="text-sm font-medium text-center">${subtitle}</p></div>`;
+            const dl = document.getElementById('modalDownloadBtn'); dl.href = photoPath; dl.classList.remove('hidden');
             document.getElementById('infoModal').classList.remove('hidden');
         }
-
-        function openAdminModal(idx) {
-            const p = SITE_DATA.administration[idx];
-            openImageViewer(p.photo, `${p.name} (${p.role})`, `${p.role} — ${p.subtitle}`, p.initials || getInitials(p.name));
-        }
-
-        function openFacultyModal(idx) {
-            const f = SITE_DATA.faculty[idx];
-            openImageViewer(f.photo, f.name, `${f.designation} | ${f.department}`, getInitials(f.name));
-        }
-
-        function openNoticeModal(idx) {
-            const n = SITE_DATA.notices[idx];
+        function openAdminModal(i) { const p = SITE_DATA.administration[i]; openImageViewer(p.photo, `${p.name} (${p.role})`, p.subtitle, p.initials || getInitials(p.name)); }
+        function openFacultyModal(i) { const f = SITE_DATA.faculty[i]; openImageViewer(f.photo, f.name, `${f.designation} | ${f.department}`, getInitials(f.name)); }
+        function openNoticeModal(i) {
+            const n = SITE_DATA.notices[i];
             document.getElementById('modalTitle').innerText = n.title;
-            document.getElementById('modalContent').innerHTML = `<p class="text-xs text-stone-500 mb-3">Date: ${n.date} | Category: ${n.category.toUpperCase()}</p><p>${n.details}</p>`;
-            const dlBtn = document.getElementById('modalDownloadBtn');
-            if (n.pdfFile) { dlBtn.href = n.pdfFile; dlBtn.classList.remove('hidden'); } else { dlBtn.classList.add('hidden'); }
+            document.getElementById('modalContent').innerHTML = `<p class="text-xs text-stone-500 mb-3">Date: ${n.date}</p><p>${n.details}</p>`;
+            const dl = document.getElementById('modalDownloadBtn');
+            if (n.pdfFile) { dl.href = n.pdfFile; dl.classList.remove('hidden'); } else dl.classList.add('hidden');
             document.getElementById('infoModal').classList.remove('hidden');
         }
-
-        function closeModal() {
-            document.getElementById('infoModal').classList.add('hidden');
-        }
-
+        function closeModal() { document.getElementById('infoModal').classList.add('hidden'); }
         window.addEventListener('DOMContentLoaded', renderSite);
     </script>
 </body>
