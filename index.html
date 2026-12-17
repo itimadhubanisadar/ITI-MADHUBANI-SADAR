@@ -416,7 +416,28 @@
         const STORAGE_ADMIN_LOGINS = 'iti_madhubani_admin_logins_v19';
         const STORAGE_TRADE_LOGINS = 'iti_madhubani_trade_logins_v19';
         const STORAGE_MESSAGES = 'iti_madhubani_messages_v22';
-        function getAllMessages() { try { return JSON.parse(localStorage.getItem(STORAGE_MESSAGES) || '[]'); } catch { return []; } }
+        const STORAGE_SHEET_URL = 'iti_madhubani_msg_sheet_url_v27';
+        function getMsgSheetUrl() {
+            const local = (localStorage.getItem(STORAGE_SHEET_URL) || '').trim();
+            if (local) return local;
+            return (typeof SITE_DATA !== 'undefined' && SITE_DATA.messageSheetUrl) ? SITE_DATA.messageSheetUrl.trim() : '';
+        }
+        function saveMsgSheetUrl(u) { localStorage.setItem(STORAGE_SHEET_URL, (u || '').trim()); }
+        function getAllMessages() {
+            let local = [];
+            try { local = JSON.parse(localStorage.getItem(STORAGE_MESSAGES) || '[]'); } catch { local = []; }
+            const base = (typeof SITE_DATA !== 'undefined' && Array.isArray(SITE_DATA.messages)) ? SITE_DATA.messages : [];
+            const seen = new Set();
+            const merged = [];
+            [...local, ...base].forEach(m => {
+                if (!m || !m.id) return;
+                if (!seen.has(String(m.id))) {
+                    seen.add(String(m.id));
+                    merged.push(m);
+                }
+            });
+            return merged;
+        }
         function saveAllMessages(m) { localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(m)); }
         function getCustomAdminLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_ADMIN_LOGINS) || 'null'); } catch { return null; } }
         function saveCustomAdminLogins(l) { localStorage.setItem(STORAGE_ADMIN_LOGINS, JSON.stringify(l)); }
@@ -1204,7 +1225,7 @@ ${msg}`)}`;
                     <div class="space-y-4 text-xs">
                         <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg">
                             <div class="font-extrabold text-emerald-950 text-sm"><i class="fas fa-file-signature text-amber-600 mr-1.5"></i> कार्यालय आदेश एवं स्पष्टीकरण पत्र जनरेटर (हिन्दी)</div>
-                            <p class="text-[11px] text-stone-600 mt-0.5">केवल नाम, पत्रांक, मुख्य विवरण (Body) और प्रतिलिपि भरें — <strong>Word (.doc)</strong> और <strong>PDF (A4 Print)</strong> दोनों में बिल्कुल सरकारी फॉर्मेट में तैयार हो जाएगा।</p>
+                            <p class="text-[11px] text-stone-600 mt-0.5">केवल नाम, पत्रांक, मुख्य विवरण (Body) और प्रतिलिपि भरें — <strong>Kruti Dev 010</strong> फ़ॉन्ट के साथ <strong>Word (.doc)</strong> और <strong>PDF (A4 Print)</strong> दोनों में सरकारी फॉर्मेट में तैयार हो जाएगा। <em>(Note: पीसी में Kruti Dev 010 फ़ॉन्ट इंस्टॉल होना आवश्यक है; यदि Unicode में टाइप कर रहे हैं तो ब्राउज़र ऑटो-फ़ॉलबैक करेगा।)</em></p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-stone-50 border border-stone-200 rounded-xl p-4">
@@ -1737,6 +1758,8 @@ ${msg}`)}`;
             cloned.faculty = getEffectiveFaculty();
             cloned.activities = getEffectiveActivities();
             cloned.placements = getEffectivePlacements();
+            cloned.messages = getAllMessages();
+            cloned.messageSheetUrl = getMsgSheetUrl();
             cloned.adminLogins = getAllAdminLogins();
             cloned.instructorLogins = getAllInstructorLogins();
             const mergeInto = (arr, source) => arr.forEach((t, i) => {
@@ -2037,10 +2060,11 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
         // ===== INTERNAL PERSONAL MESSAGING (Instructors <-> VP <-> Principal <-> Admin) =====
         function getAllStaffRecipients() {
             const list = [];
-            getAllAdminLogins().forEach(a => list.push({ id: a.username, label: `${a.label || a.role} (${a.username})` }));
+            getAllAdminLogins().forEach(a => list.push({ group: 'Administration', id: a.username, label: `${a.label || a.role} (${a.username})` }));
             getAllInstructorLogins().forEach(i => {
                 const t = getTradeObj(i.source, i.index);
-                list.push({ id: i.username, label: `${t ? t.name : i.username} (${i.username})` });
+                const grp = i.source === 'tata' ? 'TATA Course Instructors' : 'Trade Instructors';
+                list.push({ group: grp, id: i.username, label: `${t ? t.name : i.username} (${i.username})` });
             });
             return list;
         }
@@ -2048,7 +2072,9 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
             const me = activeSession.username;
             const recipients = getAllStaffRecipients().filter(r => r.id.toLowerCase() !== me.toLowerCase());
             const allMsgs = getAllMessages();
-            const myMsgs = allMsgs.filter(m => m.to.toLowerCase() === me.toLowerCase() || m.from.toLowerCase() === me.toLowerCase() || m.to === 'ALL');
+            const myMsgs = activeSession.role === 'admin'
+                ? allMsgs
+                : allMsgs.filter(m => String(m.to || '').toLowerCase() === me.toLowerCase() || String(m.from || '').toLowerCase() === me.toLowerCase() || String(m.to || '') === 'ALL');
             return `
                 <div class="space-y-4 text-xs">
                     <form onsubmit="sendInternalMessage(event)" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2.5">
@@ -2057,7 +2083,11 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                             <label class="font-semibold block mb-1">To (प्राप्तकर्ता)</label>
                             <select id="msgTo" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold">
                                 <option value="ALL">All Staff (सभी को संदेश)</option>
-                                ${recipients.map(r => `<option value="${r.id}">${r.label}</option>`).join('')}
+                                ${['Administration', 'Trade Instructors', 'TATA Course Instructors'].map(grp => {
+                                    const grpItems = recipients.filter(r => r.group === grp);
+                                    if (!grpItems.length) return '';
+                                    return `<optgroup label="${grp}">${grpItems.map(r => `<option value="${r.id}">${r.label}</option>`).join('')}</optgroup>`;
+                                }).join('')}
                             </select>
                         </div>
                         <div>
@@ -2065,11 +2095,25 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                             <textarea id="msgText" required rows="2" placeholder="अपना संदेश यहाँ लिखें..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea>
                         </div>
                         <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-paper-plane mr-1"></i> Send Message</button>
+                        <p id="msgSentOk" class="hidden text-emerald-700 font-bold text-[11px] mt-1">✓ संदेश सफलतापूर्वक भेज दिया गया! (नीचे Inbox में देखें।)</p>
                     </form>
+                    ${activeSession.role === 'admin' ? `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                        <div class="font-bold text-amber-900 text-[11px]"><i class="fas fa-table mr-1"></i> Admin Setup: Live Google Sheet Web App URL</div>
+                        <div class="flex flex-wrap gap-2">
+                            <input id="adminMsgSheetUrl" type="url" value="${getMsgSheetUrl()}" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[200px] border rounded px-2.5 py-1.5 bg-white text-[11px] font-mono">
+                            <button type="button" onclick="saveAdminMsgSheetUrl()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-3 py-1.5 rounded text-[11px]">Save URL</button>
+                        </div>
+                    </div>` : ''}
                     <div class="space-y-2 max-h-72 overflow-y-auto border border-stone-200 rounded-xl p-3 bg-white">
-                        <div class="font-bold text-stone-700 border-b pb-1.5">Inbox / Sent Messages (${myMsgs.length})</div>
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-1.5">
+                            <span class="font-bold text-stone-700">Inbox / Sent Messages (${myMsgs.length}) ${getMsgSheetUrl() ? '<span class="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">Live Sheet</span>' : '<span class="ml-1 text-[10px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-full">Offline</span>'}</span>
+                            <button type="button" onclick="syncMessagesFromSheet(true)" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold px-2.5 py-1 rounded flex items-center gap-1"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        </div>
+                        <p id="sheetSyncStatus" class="hidden text-[10px] text-emerald-700 font-semibold"></p>
                         ${myMsgs.length ? myMsgs.map((m, idx) => `
-                            <div class="p-2.5 rounded-lg border ${m.from.toLowerCase() === me.toLowerCase() ? 'bg-amber-50/70 border-amber-200' : 'bg-stone-50 border-stone-200'}">
+                            <div class="p-2.5 rounded-lg border ${m.from.toLowerCase() !== me.toLowerCase() ? `<button type="button" onclick="replyInternalMessage('${m.from}')" class="text-emerald-700 font-bold text-[10px] hover:underline mr-2">Reply</button>` : ''}
+                                        ${m.from.toLowerCase() === me.toLowerCase() ? 'bg-amber-50/70 border-amber-200' : 'bg-stone-50 border-stone-200'}">
                                 <div class="flex justify-between items-center gap-2 mb-1">
                                     <span class="font-bold text-emerald-950">${m.from} → ${m.to}</span>
                                     <div class="flex items-center gap-2">
@@ -2083,18 +2127,84 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                     </div>
                 </div>`;
         }
+        function saveAdminMsgSheetUrl() {
+            const val = (document.getElementById('adminMsgSheetUrl')?.value || '').trim();
+            saveMsgSheetUrl(val);
+            if (typeof SITE_DATA !== 'undefined') SITE_DATA.messageSheetUrl = val;
+            switchLeadershipTab('messages');
+            setTimeout(() => {
+                const st = document.getElementById('sheetSyncStatus');
+                if (st) { st.innerText = val ? '✓ Google Sheet URL saved! Ab Refresh dabakar live messages laayein.' : 'Sheet URL cleared.'; st.classList.remove('hidden'); }
+            }, 30);
+        }
+        async function syncMessagesFromSheet(showMsg) {
+            const url = getMsgSheetUrl();
+            const st = document.getElementById('sheetSyncStatus');
+            if (!url) {
+                if (showMsg && st) { st.innerText = 'Admin ne abhi Google Sheet URL set nahi kiya hai.'; st.classList.remove('hidden'); }
+                return;
+            }
+            if (showMsg && st) { st.innerText = 'Google Sheet se live messages aa rahe hain...'; st.classList.remove('hidden'); }
+            try {
+                const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list&t=' + Date.now());
+                const data = await res.json();
+                if (Array.isArray(data.messages)) {
+                    const local = getAllMessages();
+                    const seen = new Set();
+                    const merged = [];
+                    [...data.messages, ...local].forEach(m => {
+                        if (!m || !m.id) return;
+                        if (!seen.has(String(m.id))) { seen.add(String(m.id)); merged.push(m); }
+                    });
+                    saveAllMessages(merged);
+                    if (activeSession.role === 'instructor') switchDashTab('messages');
+                    else switchLeadershipTab('messages');
+                    setTimeout(() => {
+                        const s2 = document.getElementById('sheetSyncStatus');
+                        if (s2) { s2.innerText = `✓ ${data.messages.length} live messages synced from Google Sheet.`; s2.classList.remove('hidden'); }
+                    }, 30);
+                }
+            } catch (err) {
+                if (showMsg && st) { st.innerText = 'Sheet sync failed — URL aur Web App access ("Anyone") check karein.'; st.classList.remove('hidden'); }
+            }
+        }
+        async function pushMessageToSheet(msgObj, action) {
+            const url = getMsgSheetUrl();
+            if (!url) return;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: action || 'add', ...msgObj })
+                });
+            } catch (e) {}
+        }
         function sendInternalMessage(e) {
             e.preventDefault();
             const to = document.getElementById('msgTo').value;
             const text = document.getElementById('msgText').value.trim();
             if (!text) return;
+            const msgObj = { id: String(Date.now()), from: activeSession.username, to, text, time: new Date().toLocaleString('en-IN') };
             const msgs = getAllMessages();
-            msgs.unshift({ id: String(Date.now()), from: activeSession.username, to, text, time: new Date().toLocaleString('en-IN') });
+            msgs.unshift(msgObj);
             saveAllMessages(msgs);
+            pushMessageToSheet(msgObj, 'add');
             if (activeSession.role === 'instructor') switchDashTab('messages');
             else switchLeadershipTab('messages');
+            setTimeout(() => {
+                const ok = document.getElementById('msgSentOk');
+                if (ok) ok.classList.remove('hidden');
+            }, 20);
+        }
+        function replyInternalMessage(senderId) {
+            const sel = document.getElementById('msgTo');
+            const txt = document.getElementById('msgText');
+            if (sel) sel.value = senderId;
+            if (txt) { txt.focus(); txt.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         }
         function deleteInternalMessage(id) {
+            pushMessageToSheet({ id: String(id) }, 'delete');
             saveAllMessages(getAllMessages().filter(m => m.id !== id));
             if (activeSession.role === 'instructor') switchDashTab('messages');
             else switchLeadershipTab('messages');
@@ -2231,7 +2341,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
 <title>${title} - Govt ITI Madhubani Sadar</title>
 <style>
     @page { size: A4 portrait; margin: 18mm 18mm 16mm 18mm; }
-    body { font-family: 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', Arial, sans-serif; color: #000; font-size: 12.5pt; line-height: 1.6; margin: 0; padding: 0; }
+    body { font-family: 'Kruti Dev 010', 'Kruti Dev 10', 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', Arial, sans-serif; color: #000; font-size: 14pt; line-height: 1.55; margin: 0; padding: 0; }
     .hdr { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
     .hdr .l1 { font-size: 16pt; font-weight: bold; }
     .hdr .l2 { font-size: 15pt; font-weight: bold; margin-top: 2px; }
