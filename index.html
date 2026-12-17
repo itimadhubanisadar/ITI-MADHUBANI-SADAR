@@ -86,6 +86,7 @@
                 <button onclick="openResultsModal()" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold flex items-center gap-1"><i class="fas fa-trophy"></i> Monthly Results</button>
                 <a href="#notices" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Notices</a>
                 <a href="#trades" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">NCVT Trades</a>
+                <a href="#placements" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Placements</a>
                 <div class="relative dropdown">
                     <button onclick="openAdditionalCoursesModal()" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap flex items-center gap-1">
                         <i class="fas fa-layer-group text-amber-300"></i> Additional Courses <i class="fas fa-chevron-down text-[10px]"></i>
@@ -225,6 +226,64 @@
         </div>
     </section>
 
+    
+    <!-- Placements & Campus Drives Section (Sliding Photos Banner + Monthly Data + Videos) -->
+    <section id="placements" class="max-w-7xl mx-auto px-4 py-12">
+        <div class="text-center max-w-3xl mx-auto mb-8">
+            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                <i class="fas fa-briefcase text-amber-600"></i> Training &amp; Placement Cell • प्लेसमेंट सेल
+            </span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-2">Monthly Placements &amp; Campus Drives</h2>
+            <p class="text-xs md:text-sm text-stone-600 mt-1">हमारे प्रशिक्षुओं का चयन भारतीय रेलवे, पीएसयू एवं प्रमुख निजी कंपनियों में — मासिक प्लेसमेंट डेटा, फोटो स्लाइडर एवं वीडियो।</p>
+        </div>
+
+        <!-- Auto-Sliding Placement Photo Banner -->
+        <div class="relative rounded-2xl overflow-hidden shadow-lg border border-emerald-900/20 bg-emerald-950 h-64 sm:h-80 mb-8 group">
+            <div id="placementSlidesContainer" class="absolute inset-0 w-full h-full"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none"></div>
+            <div id="placementSlideCaption" class="absolute bottom-5 left-5 right-5 z-10 text-white">
+                <span class="inline-block bg-amber-500 text-emerald-950 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full mb-1">Campus Drive Highlight</span>
+                <h3 class="text-lg sm:text-xl font-extrabold">Placement &amp; Apprenticeship Drives</h3>
+            </div>
+            <button onclick="changePlacementSlide(-1)" class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/50 hover:bg-amber-500 hover:text-emerald-950 text-white items-center justify-center border border-white/25 transition"><i class="fas fa-chevron-left text-xs"></i></button>
+            <button onclick="changePlacementSlide(1)" class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/50 hover:bg-amber-500 hover:text-emerald-950 text-white items-center justify-center border border-white/25 transition"><i class="fas fa-chevron-right text-xs"></i></button>
+            <div id="placementDots" class="absolute bottom-3 right-5 z-20 flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Monthly Placement Data Table + Videos -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+                <div class="theme-emerald-nav text-white px-4 py-3 flex justify-between items-center">
+                    <h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-table text-amber-400"></i> Monthly Placement Record</h3>
+                    <div class="flex items-center gap-2">
+                        <span id="placementCountBadge" class="bg-amber-500 text-emerald-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">0 Records</span>
+                        <button type="button" onclick="downloadPlacementExcel()" class="bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded flex items-center gap-1 transition"><i class="fas fa-file-excel text-amber-300"></i> Excel</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto max-h-72 overflow-y-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0 border-b border-emerald-200">
+                            <tr>
+                                <th class="px-3 py-2">Month</th>
+                                <th class="px-3 py-2">Company</th>
+                                <th class="px-3 py-2">Trade</th>
+                                <th class="px-3 py-2 text-center">Selected</th>
+                                <th class="px-3 py-2">Package / Stipend</th>
+                            </tr>
+                        </thead>
+                        <tbody id="placementTableBody" class="divide-y divide-stone-100"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="lg:col-span-4 bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+                <div class="theme-deep-green text-white px-4 py-3 font-bold text-sm flex items-center gap-2">
+                    <i class="fas fa-video text-amber-400"></i> Placement Videos
+                </div>
+                <div id="placementVideosList" class="p-3 space-y-2.5 max-h-72 overflow-y-auto"></div>
+            </div>
+        </div>
+    </section>
+
     <!-- Faculty Directory -->
     <section id="faculty" class="max-w-7xl mx-auto px-4 py-12">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
@@ -354,6 +413,16 @@
         const STORAGE_CUSTOM_NOTICES = 'iti_madhubani_custom_notices_v13';
         const STORAGE_MONTHLY_RESULTS = 'iti_madhubani_monthly_results_v13';
         const STORAGE_TATA_LOGINS = 'iti_madhubani_tata_logins_v14';
+        const STORAGE_ADMIN_LOGINS = 'iti_madhubani_admin_logins_v19';
+        const STORAGE_TRADE_LOGINS = 'iti_madhubani_trade_logins_v19';
+        function getCustomAdminLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_ADMIN_LOGINS) || 'null'); } catch { return null; } }
+        function saveCustomAdminLogins(l) { localStorage.setItem(STORAGE_ADMIN_LOGINS, JSON.stringify(l)); }
+        function getCustomTradeLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_TRADE_LOGINS) || 'null'); } catch { return null; } }
+        function saveCustomTradeLogins(l) { localStorage.setItem(STORAGE_TRADE_LOGINS, JSON.stringify(l)); }
+        function getAllAdminLogins() {
+            const override = getCustomAdminLogins();
+            return Array.isArray(override) ? override : (SITE_DATA.adminLogins || []);
+        }
         const STORAGE_SITE_OVERRIDES = 'iti_madhubani_site_overrides_v14';
         function getSiteOverrides() { try { return JSON.parse(localStorage.getItem(STORAGE_SITE_OVERRIDES) || '{}'); } catch { return {}; } }
         function saveSiteOverrides(o) { localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o)); }
@@ -364,6 +433,11 @@
         function getEffectiveAdmin() { return getSiteOverrides().administration || SITE_DATA.administration || []; }
         function getEffectiveFaculty() { return getSiteOverrides().faculty || SITE_DATA.faculty || []; }
         function getEffectiveActivities() { return getSiteOverrides().activities || SITE_DATA.activities || []; }
+        function getEffectivePlacements() {
+            const ov = getSiteOverrides().placements;
+            if (ov) return ov;
+            return SITE_DATA.placements || { records: [], photos: [], videos: [] };
+        }
 
         let activeSession = null;
         let loadedBanners = [], currentBannerIdx = 0, bannerInterval = null;
@@ -383,10 +457,11 @@
         function saveCustomTataLogins(l) { localStorage.setItem(STORAGE_TATA_LOGINS, JSON.stringify(l)); }
 
         function getAllInstructorLogins() {
-            const base = (SITE_DATA.instructorLogins || []).filter(x => x.source === 'trade');
+            const baseTrade = (SITE_DATA.instructorLogins || []).filter(x => x.source === 'trade');
+            const overrideTrade = getCustomTradeLogins();
             const baseTata = (SITE_DATA.instructorLogins || []).filter(x => x.source === 'tata');
             const overrideTata = getCustomTataLogins();
-            return [...base, ...(Array.isArray(overrideTata) ? overrideTata : baseTata)];
+            return [...(Array.isArray(overrideTrade) ? overrideTrade : baseTrade), ...(Array.isArray(overrideTata) ? overrideTata : baseTata)];
         }
 
         function getTradeKey(source, idx) { return `${source}-${idx}`; }
@@ -666,6 +741,7 @@
         function renderSite() {
             initBannerSlider();
             loadDailyQuote(false);
+            renderPlacements();
             if (typeof SITE_DATA === 'undefined') return;
             const info = getEffectiveInstitute();
             document.getElementById('instNameEn').innerText = info.nameEn;
@@ -890,7 +966,7 @@ ${msg}`)}`;
         function handleLogin(e) {
             e.preventDefault();
             const u = document.getElementById('loginUser').value.trim().toLowerCase(), p = document.getElementById('loginPass').value.trim();
-            const matchedAdmin = (SITE_DATA.adminLogins || []).find(x => x.username.toLowerCase() === u && x.password === p);
+            const matchedAdmin = getAllAdminLogins().find(x => x.username.toLowerCase() === u && x.password === p);
             if (matchedAdmin) { activeSession = { role: matchedAdmin.role, username: matchedAdmin.username, label: matchedAdmin.label || matchedAdmin.role.toUpperCase() }; closeLoginModal(); openDashboard(); return; }
             const matchedInst = getAllInstructorLogins().find(x => x.username.toLowerCase() === u && x.password === p);
             if (matchedInst) { const t = getTradeObj(matchedInst.source, matchedInst.index); activeSession = { role: 'instructor', username: matchedInst.username, source: matchedInst.source, index: matchedInst.index, tradeKey: getTradeKey(matchedInst.source, matchedInst.index), tradeName: t.name }; closeLoginModal(); openDashboard(); return; }
@@ -912,8 +988,9 @@ ${msg}`)}`;
                         <button onclick="switchLeadershipTab('marquee')" id="ltab-marquee" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Ticker & Quotes</button>
                         <button onclick="switchLeadershipTab('people')" id="ltab-people" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Admin & Faculty</button>
                         <button onclick="switchLeadershipTab('activities')" id="ltab-activities" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Activities</button>
+                        <button onclick="switchLeadershipTab('placements')" id="ltab-placements" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-briefcase mr-1 text-emerald-700"></i> Placements</button>
                         <button onclick="switchLeadershipTab('emails')" id="ltab-emails" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-envelope mr-1 text-emerald-700"></i> Emails</button>
-                        <button onclick="switchLeadershipTab('tatalogins')" id="ltab-tatalogins" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-key mr-1 text-amber-600"></i> TATA Logins</button>
+                        <button onclick="switchLeadershipTab('tatalogins')" id="ltab-tatalogins" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-key mr-1 text-amber-600"></i> ID &amp; Passwords</button>
                         <button onclick="switchLeadershipTab('sync')" id="ltab-sync" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Data Export</button>
                     ` : ''}`;
                 document.getElementById('dashboardModal').classList.remove('hidden'); switchLeadershipTab('overview');
@@ -933,7 +1010,7 @@ ${msg}`)}`;
         function logoutPortal() { activeSession = null; document.getElementById('dashboardModal').classList.add('hidden'); renderSite(); }
 
         function switchLeadershipTab(tab) {
-            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'emails', 'tatalogins', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'emails', 'tatalogins', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody');
             if (tab === 'overview') {
                 const buildRows = (arr, source) => arr.map((t, idx) => { const rows = computeStudentAttendance(source, idx); const total = rows.length; const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length; const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0; return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`; }).join('');
@@ -1064,6 +1141,52 @@ ${msg}`)}`;
                             ${acts.map((a,i)=>`<div class="flex items-center justify-between p-2 bg-white border rounded"><div class="truncate"><strong>${a.title}</strong> (${a.date})</div><button onclick="deleteAdminActivity(${i})" class="text-red-600 hover:underline font-bold px-2">Delete</button></div>`).join('')}
                         </div>
                     </div>`;
+            } else if (tab === 'placements') {
+                const pl = getEffectivePlacements();
+                const recs = pl.records || [], phs = pl.photos || [], vids = pl.videos || [];
+                body.innerHTML = `
+                    <div class="space-y-5 text-xs">
+                        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg flex flex-wrap justify-between items-center gap-2">
+                            <span class="font-bold text-emerald-950">यहाँ से मासिक प्लेसमेंट डेटा, स्लाइड होने वाली फोटो और वीडियो जोड़ें या हटाएँ — यह सब होमपेज पर अपने आप दिखेगा।</span>
+                            <button type="button" onclick="downloadPlacementExcel()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-sm flex-shrink-0"><i class="fas fa-file-excel"></i> Download Excel (.xlsx)</button>
+                        </div>
+
+                        <!-- Monthly Placement Data -->
+                        <form onsubmit="addAdminPlacementRecord(event)" class="bg-stone-50 border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                            <div class="sm:col-span-2 lg:col-span-5 font-bold text-emerald-950">नया मासिक प्लेसमेंट रिकॉर्ड जोड़ें</div>
+                            <input id="plMonth" required placeholder="Month (e.g. Dec 2026)" class="border rounded px-2.5 py-2 bg-white">
+                            <input id="plCompany" required placeholder="Company Name" class="border rounded px-2.5 py-2 bg-white">
+                            <input id="plTrade" placeholder="Trade (e.g. Fitter/All)" class="border rounded px-2.5 py-2 bg-white">
+                            <input id="plCount" required type="number" min="1" placeholder="Selected Qty" class="border rounded px-2.5 py-2 bg-white">
+                            <input id="plPkg" placeholder="Package / Stipend" class="border rounded px-2.5 py-2 bg-white">
+                            <button type="submit" class="sm:col-span-2 lg:col-span-5 bg-emerald-900 text-white font-bold py-2 rounded-lg"><i class="fas fa-plus mr-1"></i> Add Placement Record</button>
+                        </form>
+                        <div class="space-y-1 max-h-40 overflow-y-auto border rounded-lg p-2">
+                            ${recs.map((r,i)=>`<div class="flex justify-between items-center p-2 bg-white border rounded"><span><strong>${r.company}</strong> (${r.month}) — ${r.trade || 'All'} | <strong>${r.selected}</strong> Selected | ${r.package || '-'}</span><button onclick="deleteAdminPlacement('records',${i})" class="text-red-600 font-bold hover:underline">Delete</button></div>`).join('') || '<div class="text-stone-400 text-center py-2">No records yet.</div>'}
+                        </div>
+
+                        <!-- Sliding Photos -->
+                        <form onsubmit="addAdminPlacementMedia(event,'photos')" class="bg-stone-50 border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="sm:col-span-3 font-bold text-emerald-950">प्लेसमेंट स्लाइडर फोटो जोड़ें</div>
+                            <input id="plPhTitle" required placeholder="Photo Caption / Title" class="border rounded px-2.5 py-2 bg-white">
+                            <input id="plPhFile" required placeholder="media/placements/1.jpg or URL" class="border rounded px-2.5 py-2 bg-white font-mono">
+                            <button type="submit" class="bg-amber-500 text-emerald-950 font-bold py-2 rounded-lg"><i class="fas fa-image mr-1"></i> Add Slide Photo</button>
+                        </form>
+                        <div class="space-y-1 max-h-36 overflow-y-auto border rounded-lg p-2">
+                            ${phs.map((p,i)=>`<div class="flex justify-between items-center p-2 bg-white border rounded"><span class="truncate"><strong>${p.title}</strong> — <code class="text-[10px]">${p.file}</code></span><button onclick="deleteAdminPlacement('photos',${i})" class="text-red-600 font-bold hover:underline">Delete</button></div>`).join('') || '<div class="text-stone-400 text-center py-2">No photos yet.</div>'}
+                        </div>
+
+                        <!-- Videos -->
+                        <form onsubmit="addAdminPlacementMedia(event,'videos')" class="bg-stone-50 border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="sm:col-span-3 font-bold text-emerald-950">प्लेसमेंट वीडियो जोड़ें (YouTube / MP4 Link)</div>
+                            <input id="plVidTitle" required placeholder="Video Title" class="border rounded px-2.5 py-2 bg-white">
+                            <input id="plVidFile" required placeholder="https://youtube.com/... or .mp4" class="border rounded px-2.5 py-2 bg-white font-mono">
+                            <button type="submit" class="bg-teal-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-video mr-1"></i> Add Video</button>
+                        </form>
+                        <div class="space-y-1 max-h-36 overflow-y-auto border rounded-lg p-2">
+                            ${vids.map((v,i)=>`<div class="flex justify-between items-center p-2 bg-white border rounded"><span class="truncate"><strong>${v.title}</strong> — <code class="text-[10px]">${v.file}</code></span><button onclick="deleteAdminPlacement('videos',${i})" class="text-red-600 font-bold hover:underline">Delete</button></div>`).join('') || '<div class="text-stone-400 text-center py-2">No videos yet.</div>'}
+                        </div>
+                    </div>`;
             } else if (tab === 'emails') {
                 const admins = getEffectiveAdmin();
                 const trades = SITE_DATA.trades || [];
@@ -1083,30 +1206,87 @@ ${msg}`)}`;
                         <p id="aeSavedMsg" class="hidden text-center text-emerald-700 font-bold"></p>
                     </form>`;
             } else if (tab === 'tatalogins') {
+                const adminList = getAllAdminLogins();
+                const trades = SITE_DATA.trades || [];
+                const tradeLogins = getAllInstructorLogins().filter(x => x.source === 'trade');
                 const tataCourses = SITE_DATA.tataCourses || [];
-                const currentTataLogins = getAllInstructorLogins().filter(x => x.source === 'tata');
+                const tataLogins = getAllInstructorLogins().filter(x => x.source === 'tata');
                 body.innerHTML = `
-                    <form onsubmit="saveAdminTataLogins(event)" class="space-y-4 text-xs">
-                        <div class="bg-amber-50 border border-amber-200 p-3 rounded-lg">
-                            <strong>TATA Course Instructor Login Management:</strong> यहाँ से प्रत्येक TATA कोर्स के प्रशिक्षक (Instructor) का लॉगिन आईडी व पासवर्ड निर्धारित या अपडेट करें।
+                    <form onsubmit="saveAllSystemLogins(event)" class="space-y-5 text-xs">
+                        <div class="bg-amber-50 border border-amber-200 p-3 rounded-lg flex flex-wrap justify-between items-center gap-2">
+                            <span class="font-bold text-emerald-950">यहाँ से Admin, Principal, Vice-Principal, सभी 6 ट्रेड प्रशिक्षकों और सभी 8 TATA कोर्स के Username / Password बदलें।</span>
+                            <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-1.5 rounded-lg"><i class="fas fa-save mr-1"></i> Save All</button>
                         </div>
+
                         <div class="space-y-2">
-                            ${tataCourses.map((c, i) => {
-                                const found = currentTataLogins.find(l => l.index === i) || { username: `tata${i+1}`, password: '' };
+                            <div class="font-bold text-sm text-emerald-950 border-b pb-1"><i class="fas fa-user-shield text-amber-600 mr-1.5"></i> Admin, Principal &amp; Vice-Principal</div>
+                            ${adminList.map((a, i) => `
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 bg-amber-50/60 border border-amber-200 rounded-lg">
+                                    <div class="sm:col-span-5 font-bold text-amber-900">${a.label || a.role}</div>
+                                    <input type="text" id="adm-log-user-${i}" value="${a.username}" placeholder="Username" required class="sm:col-span-3 border rounded px-2.5 py-1.5 bg-white font-mono">
+                                    <input type="text" id="adm-log-pass-${i}" value="${a.password}" placeholder="Password" required class="sm:col-span-4 border rounded px-2.5 py-1.5 bg-white font-mono">
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="font-bold text-sm text-emerald-950 border-b pb-1"><i class="fas fa-tools text-emerald-700 mr-1.5"></i> Regular NCVT Trade Instructors (6)</div>
+                            ${trades.map((t, i) => {
+                                const found = tradeLogins.find(l => l.index === i) || { username: `trade${i+1}`, password: '' };
                                 return `
-                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 bg-stone-50 border rounded-lg">
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 bg-stone-50 border rounded-lg">
+                                    <div class="sm:col-span-5 font-bold text-emerald-950 truncate">${t.name}</div>
+                                    <input type="text" id="trd-log-user-${i}" value="${found.username}" placeholder="Username" required class="sm:col-span-3 border rounded px-2.5 py-1.5 bg-white font-mono">
+                                    <input type="text" id="trd-log-pass-${i}" value="${found.password}" placeholder="Password / PIN" required class="sm:col-span-4 border rounded px-2.5 py-1.5 bg-white font-mono">
+                                </div>`;
+                            }).join('')}
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="font-bold text-sm text-emerald-950 border-b pb-1"><i class="fas fa-industry text-amber-700 mr-1.5"></i> TATA Course Instructors (8)</div>
+                            ${tataCourses.map((c, i) => {
+                                const found = tataLogins.find(l => l.index === i) || { username: `tata${i+1}`, password: '' };
+                                return `
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 bg-stone-50 border rounded-lg">
                                     <div class="sm:col-span-5 font-bold text-emerald-950 truncate">${c.name}</div>
                                     <input type="text" id="tata-user-${i}" value="${found.username}" placeholder="Username" required class="sm:col-span-3 border rounded px-2.5 py-1.5 bg-white font-mono">
                                     <input type="text" id="tata-pass-${i}" value="${found.password}" placeholder="Password / PIN" required class="sm:col-span-4 border rounded px-2.5 py-1.5 bg-white font-mono">
                                 </div>`;
                             }).join('')}
                         </div>
-                        <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-sm"><i class="fas fa-save mr-1"></i> TATA लॉगिन सुरक्षित करें</button>
+
+                        <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-sm shadow"><i class="fas fa-save mr-1"></i> सभी ID और Password सुरक्षित करें</button>
                         <p id="tataLoginSavedMsg" class="hidden text-center text-emerald-700 font-bold"></p>
                     </form>`;
             } else {
                 body.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-4 text-xs"><h5 class="font-bold text-sm">Admin Data Export</h5><p>सभी ट्रेड्स की उपस्थिति, मासिक परीक्षा परिणाम (100 अंक), TATA लॉगिन, सूचनाएँ एवं मीडिया अपडेट को सुरक्षित रूप से डाउनलोड करें।</p><button onclick="exportUpdatedSiteData()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-3 rounded-lg text-sm shadow"><i class="fas fa-download mr-1.5"></i> Download Updated site-data.js</button></div>`;
             }
+        }
+        function saveAllSystemLogins(e) {
+            e.preventDefault();
+            const admins = getAllAdminLogins().map((a, i) => ({
+                ...a,
+                username: (document.getElementById(`adm-log-user-${i}`)?.value || a.username).trim(),
+                password: (document.getElementById(`adm-log-pass-${i}`)?.value || a.password).trim()
+            }));
+            saveCustomAdminLogins(admins);
+            const tradesArr = (SITE_DATA.trades || []).map((t, i) => ({
+                username: (document.getElementById(`trd-log-user-${i}`)?.value || `trade${i+1}`).trim(),
+                password: (document.getElementById(`trd-log-pass-${i}`)?.value || '').trim(),
+                source: 'trade',
+                index: i
+            }));
+            saveCustomTradeLogins(tradesArr);
+            const tataArr = (SITE_DATA.tataCourses || []).map((c, i) => ({
+                username: (document.getElementById(`tata-user-${i}`)?.value || `tata${i+1}`).trim(),
+                password: (document.getElementById(`tata-pass-${i}`)?.value || '').trim(),
+                source: 'tata',
+                index: i
+            }));
+            saveCustomTataLogins(tataArr);
+            const msg = document.getElementById('tataLoginSavedMsg');
+            msg.innerText = '✓ Admin, Principal, VP और सभी प्रशिक्षकों के ID/Password सुरक्षित हो गए हैं।';
+            msg.classList.remove('hidden');
         }
         function saveAdminTataLogins(e) {
             e.preventDefault();
@@ -1193,6 +1373,68 @@ ${msg}`)}`;
             const o = getSiteOverrides();
             const list = [...getEffectiveFaculty()]; list.splice(idx, 1);
             o.faculty = list; saveSiteOverrides(o); switchLeadershipTab('people');
+        }
+        function addAdminPlacementRecord(e) {
+            e.preventDefault();
+            const o = getSiteOverrides();
+            const pl = JSON.parse(JSON.stringify(getEffectivePlacements()));
+            pl.records = pl.records || [];
+            pl.records.unshift({
+                month: document.getElementById('plMonth').value.trim(),
+                company: document.getElementById('plCompany').value.trim(),
+                trade: document.getElementById('plTrade').value.trim() || 'All Trades',
+                selected: Number(document.getElementById('plCount').value) || 0,
+                package: document.getElementById('plPkg').value.trim() || '-'
+            });
+            o.placements = pl; saveSiteOverrides(o); switchLeadershipTab('placements');
+        }
+        function addAdminPlacementMedia(e, kind) {
+            e.preventDefault();
+            const o = getSiteOverrides();
+            const pl = JSON.parse(JSON.stringify(getEffectivePlacements()));
+            pl[kind] = pl[kind] || [];
+            const title = document.getElementById(kind === 'photos' ? 'plPhTitle' : 'plVidTitle').value.trim();
+            const file = document.getElementById(kind === 'photos' ? 'plPhFile' : 'plVidFile').value.trim();
+            pl[kind].unshift({ title, file });
+            o.placements = pl; saveSiteOverrides(o); switchLeadershipTab('placements');
+        }
+        function downloadPlacementExcel() {
+            const data = getEffectivePlacements();
+            const records = data.records || [];
+            if (!records.length) {
+                alert('डाउनलोड करने के लिए अभी कोई प्लेसमेंट रिकॉर्ड उपलब्ध नहीं है।');
+                return;
+            }
+            const sheetRows = records.map((r, i) => ({
+                'S.No.': i + 1,
+                'Month': r.month || '-',
+                'Company': r.company || '-',
+                'Trade': r.trade || 'All Trades',
+                'Selected Students': Number(r.selected) || 0,
+                'Package / Stipend': r.package || '-'
+            }));
+            const totalSelected = sheetRows.reduce((sum, r) => sum + r['Selected Students'], 0);
+            sheetRows.push({
+                'S.No.': '',
+                'Month': 'TOTAL',
+                'Company': `${records.length} Drives`,
+                'Trade': '',
+                'Selected Students': totalSelected,
+                'Package / Stipend': ''
+            });
+            const ws = XLSX.utils.json_to_sheet(sheetRows);
+            ws['!cols'] = [{ wch: 7 }, { wch: 15 }, { wch: 30 }, { wch: 22 }, { wch: 18 }, { wch: 22 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Monthly Placements');
+            const dt = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(wb, `ITI_Madhubani_Placements_${dt}.xlsx`);
+        }
+
+        function deleteAdminPlacement(kind, idx) {
+            const o = getSiteOverrides();
+            const pl = JSON.parse(JSON.stringify(getEffectivePlacements()));
+            if (Array.isArray(pl[kind])) pl[kind].splice(idx, 1);
+            o.placements = pl; saveSiteOverrides(o); switchLeadershipTab('placements');
         }
         function addAdminActivity(e) {
             e.preventDefault();
@@ -1372,6 +1614,8 @@ ${msg}`)}`;
             cloned.administration = getEffectiveAdmin();
             cloned.faculty = getEffectiveFaculty();
             cloned.activities = getEffectiveActivities();
+            cloned.placements = getEffectivePlacements();
+            cloned.adminLogins = getAllAdminLogins();
             cloned.instructorLogins = getAllInstructorLogins();
             const mergeInto = (arr, source) => arr.forEach((t, i) => {
                 const m = getMergedMedia(source, i); t.videos = m.videos; t.pdfs = m.pdfs; t.photos = m.photos; t.notices = m.notices;
@@ -1668,6 +1912,88 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
         }
 
         function closeModal() { document.getElementById('infoModal').classList.add('hidden'); }
+        
+        // ===== PLACEMENT SLIDER & HOMEPAGE RENDER =====
+        let loadedPlacementSlides = [], currentPlacementIdx = 0, placementInterval = null;
+        function renderPlacements() {
+            const data = getEffectivePlacements();
+            const records = data.records || [];
+            const photos = data.photos || [];
+            const videos = data.videos || [];
+
+            // Count & Table
+            const badge = document.getElementById('placementCountBadge');
+            if (badge) badge.innerText = `${records.length} Records`;
+            const tbody = document.getElementById('placementTableBody');
+            if (tbody) {
+                tbody.innerHTML = records.length
+                    ? records.map(r => `<tr class="hover:bg-stone-50">
+                        <td class="px-3 py-2 font-semibold text-emerald-950">${r.month || '-'}</td>
+                        <td class="px-3 py-2 font-bold">${r.company || '-'}</td>
+                        <td class="px-3 py-2">${r.trade || 'All Trades'}</td>
+                        <td class="px-3 py-2 text-center font-extrabold text-emerald-700">${r.selected || 0}</td>
+                        <td class="px-3 py-2">${r.package || '-'}</td>
+                    </tr>`).join('')
+                    : `<tr><td colspan="5" class="text-center py-6 text-stone-400">अभी कोई प्लेसमेंट डेटा उपलब्ध नहीं है।</td></tr>`;
+            }
+
+            // Videos
+            const vBox = document.getElementById('placementVideosList');
+            if (vBox) {
+                vBox.innerHTML = videos.length
+                    ? videos.map(v => /\.(mp4|webm|ogg)$/i.test(v.file || '')
+                        ? `<div class="bg-stone-50 border rounded-lg p-2"><div class="text-xs font-bold mb-1.5 text-emerald-950">${v.title}</div><video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-40"></video></div>`
+                        : `<a href="${v.file}" target="_blank" class="flex items-center justify-between p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-xs"><span class="font-bold text-emerald-950 truncate">${v.title}</span><span class="bg-emerald-900 text-white px-2.5 py-1 rounded text-[10px] font-bold flex-shrink-0">Watch</span></a>`).join('')
+                    : `<p class="text-xs text-stone-400 text-center py-6">अभी कोई प्लेसमेंट वीडियो उपलब्ध नहीं है।</p>`;
+            }
+
+            // Sliding Photo Banner
+            const container = document.getElementById('placementSlidesContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            loadedPlacementSlides = [];
+            if (placementInterval) { clearInterval(placementInterval); placementInterval = null; }
+
+            if (!photos.length) {
+                container.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center text-emerald-200/70"><i class="fas fa-handshake text-5xl mb-2 text-amber-400/70"></i><p class="text-xs">Placement &amp; Campus Drive Photos</p></div>`;
+                return;
+            }
+            photos.forEach((ph, idx) => {
+                const img = document.createElement('img');
+                img.src = ph.file; img.alt = ph.title || 'Placement';
+                img.className = 'banner-slide absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none';
+                img.onload = function() {
+                    loadedPlacementSlides.push({ el: img, title: ph.title || 'Campus Drive Highlight', idx });
+                    loadedPlacementSlides.sort((a, b) => a.idx - b.idx);
+                    if (loadedPlacementSlides.length === 1) showPlacementSlide(0);
+                    updatePlacementDots();
+                    if (loadedPlacementSlides.length > 1 && !placementInterval) {
+                        placementInterval = setInterval(() => changePlacementSlide(1), 4000);
+                    }
+                };
+                container.appendChild(img);
+            });
+        }
+        function updatePlacementDots() {
+            const dots = document.getElementById('placementDots');
+            if (!dots) return;
+            if (loadedPlacementSlides.length <= 1) { dots.innerHTML = ''; return; }
+            dots.innerHTML = loadedPlacementSlides.map((s, i) => `<button onclick="showPlacementSlide(${i})" class="h-2 rounded-full transition-all ${i === currentPlacementIdx ? 'w-5 bg-amber-400' : 'w-2 bg-white/60'}"></button>`).join('');
+        }
+        function showPlacementSlide(index) {
+            if (!loadedPlacementSlides.length) return;
+            currentPlacementIdx = (index + loadedPlacementSlides.length) % loadedPlacementSlides.length;
+            loadedPlacementSlides.forEach((s, i) => { s.el.style.opacity = (i === currentPlacementIdx) ? '1' : '0'; });
+            const cap = document.getElementById('placementSlideCaption');
+            if (cap) cap.innerHTML = `<span class="inline-block bg-amber-500 text-emerald-950 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full mb-1">Campus Drive Highlight</span><h3 class="text-lg sm:text-xl font-extrabold">${loadedPlacementSlides[currentPlacementIdx].title}</h3>`;
+            updatePlacementDots();
+        }
+        function changePlacementSlide(step) {
+            if (loadedPlacementSlides.length <= 1) return;
+            showPlacementSlide(currentPlacementIdx + step);
+            if (placementInterval) { clearInterval(placementInterval); placementInterval = setInterval(() => changePlacementSlide(1), 4000); }
+        }
+
         window.addEventListener('DOMContentLoaded', renderSite);
     </script>
 </body>

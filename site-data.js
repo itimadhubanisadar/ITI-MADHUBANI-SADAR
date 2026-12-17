@@ -1,5 +1,5 @@
 // =========================================================================
-// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v18)
+// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v21)
 // =========================================================================
 // [FOR WEBSITE BUILDER / ADMIN ONLY — Website par ye comments nahi dikhte]
 //
@@ -140,6 +140,18 @@ const SITE_DATA = {
         { name: "IoT & Smart Manufacturing", duration: "Short-Term", icon: "fa-wifi", shortDesc: "Industry 4.0 sensors & smart factory monitoring.", videos: [], pdfs: [], photos: [], notices: [] },
         { name: "Mechatronics & Hydraulics", duration: "Short-Term", icon: "fa-tools", shortDesc: "Pneumatic/hydraulic circuits & maintenance.", videos: [], pdfs: [], photos: [], notices: [] }
     ],
+
+    placements: {
+        records: [
+            { month: "Nov 2026", company: "Indian Railways (ALP / Technician)", trade: "Fitter / Electrician", selected: 12, package: "Level-2 Pay Matrix" },
+            { month: "Oct 2026", company: "Tata Motors Campus Drive", trade: "All Trades", selected: 18, package: "₹18,500 / month" }
+        ],
+        photos: [
+            { title: "Campus Placement Drive 2026", file: "media/placements/1.jpg" },
+            { title: "Selected Trainees Group Photo", file: "media/placements/2.jpg" }
+        ],
+        videos: []
+    },
 
     activities: [
         { title: "Republic Day 2026", date: "26 Jan 2026", icon: "fa-flag", cover: "media/activities/republic-day/photos/1.jpg", description: "Flag hoisting, parade and cultural program.", photos: [{ title: "Flag Hoisting", file: "media/activities/republic-day/photos/1.jpg" }], videos: [] },
