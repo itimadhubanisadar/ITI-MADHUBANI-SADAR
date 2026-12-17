@@ -415,6 +415,9 @@
         const STORAGE_TATA_LOGINS = 'iti_madhubani_tata_logins_v14';
         const STORAGE_ADMIN_LOGINS = 'iti_madhubani_admin_logins_v19';
         const STORAGE_TRADE_LOGINS = 'iti_madhubani_trade_logins_v19';
+        const STORAGE_MESSAGES = 'iti_madhubani_messages_v22';
+        function getAllMessages() { try { return JSON.parse(localStorage.getItem(STORAGE_MESSAGES) || '[]'); } catch { return []; } }
+        function saveAllMessages(m) { localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(m)); }
         function getCustomAdminLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_ADMIN_LOGINS) || 'null'); } catch { return null; } }
         function saveCustomAdminLogins(l) { localStorage.setItem(STORAGE_ADMIN_LOGINS, JSON.stringify(l)); }
         function getCustomTradeLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_TRADE_LOGINS) || 'null'); } catch { return null; } }
@@ -982,13 +985,15 @@ ${msg}`)}`;
                 tabsBar.innerHTML = `
                     <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950">Overview</button>
                     <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Notices</button>
-                    <button onclick="switchLeadershipTab('plans')" id="ltab-plans" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Plans PDF</button>
+                    <button onclick="switchLeadershipTab('messages')" id="ltab-messages" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-comments mr-1 text-emerald-700"></i> Messages</button>
+                    ${isAdmin ? `<button onclick="switchLeadershipTab('plans')" id="ltab-plans" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Plans PDF</button>` : ''}
                     ${isAdmin ? `
                         <button onclick="switchLeadershipTab('siteinfo')" id="ltab-siteinfo" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Site & Banner</button>
                         <button onclick="switchLeadershipTab('marquee')" id="ltab-marquee" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Ticker & Quotes</button>
                         <button onclick="switchLeadershipTab('people')" id="ltab-people" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Admin & Faculty</button>
                         <button onclick="switchLeadershipTab('activities')" id="ltab-activities" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Activities</button>
                         <button onclick="switchLeadershipTab('placements')" id="ltab-placements" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-briefcase mr-1 text-emerald-700"></i> Placements</button>
+                        <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>
                         <button onclick="switchLeadershipTab('emails')" id="ltab-emails" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-envelope mr-1 text-emerald-700"></i> Emails</button>
                         <button onclick="switchLeadershipTab('tatalogins')" id="ltab-tatalogins" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-key mr-1 text-amber-600"></i> ID &amp; Passwords</button>
                         <button onclick="switchLeadershipTab('sync')" id="ltab-sync" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Data Export</button>
@@ -999,10 +1004,10 @@ ${msg}`)}`;
                 document.getElementById('dashTitle').innerHTML = `<i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> ${activeSession.tradeName}`;
                 document.getElementById('dashSubtitle').innerText = `${isTata ? 'TATA Course' : 'Trade'} Instructor: ${activeSession.username}`;
                 if (isTata) {
-                    tabsBar.innerHTML = `<button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button>`;
+                    tabsBar.innerHTML = `<button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button><button onclick="switchDashTab('messages')" id="dtab-messages" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-comments mr-1 text-emerald-700"></i> Messages</button>`;
                     document.getElementById('dashboardModal').classList.remove('hidden'); switchDashTab('media');
                 } else {
-                    tabsBar.innerHTML = `<button onclick="switchDashTab('att')" id="dtab-att" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-user-check mr-1"></i> Attendance</button><button onclick="switchDashTab('results')" id="dtab-results" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-trophy mr-1 text-amber-600"></i> Monthly Test (100)</button><button onclick="switchDashTab('reports')" id="dtab-reports" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-green-700"></i> Excel Reports</button><button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('students')" id="dtab-students" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-users mr-1"></i> Students</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button>`;
+                    tabsBar.innerHTML = `<button onclick="switchDashTab('att')" id="dtab-att" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-user-check mr-1"></i> Attendance</button><button onclick="switchDashTab('results')" id="dtab-results" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-trophy mr-1 text-amber-600"></i> Monthly Test (100)</button><button onclick="switchDashTab('reports')" id="dtab-reports" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-green-700"></i> Excel Reports</button><button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('students')" id="dtab-students" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-users mr-1"></i> Students</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button><button onclick="switchDashTab('messages')" id="dtab-messages" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-comments mr-1 text-emerald-700"></i> Messages</button>`;
                     document.getElementById('dashboardModal').classList.remove('hidden'); switchDashTab('att');
                 }
             }
@@ -1010,13 +1015,15 @@ ${msg}`)}`;
         function logoutPortal() { activeSession = null; document.getElementById('dashboardModal').classList.add('hidden'); renderSite(); }
 
         function switchLeadershipTab(tab) {
-            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'emails', 'tatalogins', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['overview', 'notices', 'messages', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'letters', 'emails', 'tatalogins', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody');
             if (tab === 'overview') {
                 const buildRows = (arr, source) => arr.map((t, idx) => { const rows = computeStudentAttendance(source, idx); const total = rows.length; const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length; const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0; return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`; }).join('');
                 body.innerHTML = `<div class="overflow-x-auto border rounded-lg"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">NCVT Trade</th><th class="px-3 py-2 text-center">Students</th><th class="px-3 py-2 text-center">80%+ Eligible</th><th class="px-3 py-2 text-center">Below 80%</th><th class="px-3 py-2 text-center">Avg %</th></tr></thead><tbody class="divide-y">${buildRows(SITE_DATA.trades, 'trade')}</tbody></table></div>`;
             } else if (tab === 'notices') {
                 body.innerHTML = `<form onsubmit="addMasterNotice(event)" class="bg-stone-50 border rounded-xl p-4 space-y-3 text-xs"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="mnTitle" required placeholder="सूचना का शीर्षक (Notice Title)" class="border rounded-lg px-3 py-2 bg-white"><select id="mnCat" class="border rounded-lg px-3 py-2 bg-white font-semibold"><option value="exam">Exam</option><option value="admission">Admission</option><option value="event">Event</option><option value="apprenticeship">Apprenticeship</option></select></div><input id="mnSummary" placeholder="संक्षिप्त विवरण (Short summary)" class="w-full border rounded-lg px-3 py-2 bg-white"><textarea id="mnDetails" required rows="3" placeholder="पूर्ण सूचना विवरण..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea><button type="submit" class="bg-emerald-900 text-white font-bold px-5 py-2 rounded-lg">सूचना प्रकाशित करें</button><p id="mnFeedback" class="hidden text-emerald-700 font-bold"></p></form>`;
+            } else if (tab === 'messages') {
+                body.innerHTML = renderMessagingUI();
             } else if (tab === 'plans') {
                 body.innerHTML = renderPlanGeneratorHTML('Welder', activeSession.label || 'Instructor');
             } else if (tab === 'siteinfo') {
@@ -1185,6 +1192,86 @@ ${msg}`)}`;
                         </form>
                         <div class="space-y-1 max-h-36 overflow-y-auto border rounded-lg p-2">
                             ${vids.map((v,i)=>`<div class="flex justify-between items-center p-2 bg-white border rounded"><span class="truncate"><strong>${v.title}</strong> — <code class="text-[10px]">${v.file}</code></span><button onclick="deleteAdminPlacement('videos',${i})" class="text-red-600 font-bold hover:underline">Delete</button></div>`).join('') || '<div class="text-stone-400 text-center py-2">No videos yet.</div>'}
+                        </div>
+                    </div>`;
+            } else if (tab === 'letters') {
+                const today = new Date();
+                const dd = String(today.getDate()).padStart(2, '0');
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const yyyy = today.getFullYear();
+                const todayStr = `${dd}/${mm}/${yyyy}`;
+                body.innerHTML = `
+                    <div class="space-y-4 text-xs">
+                        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg">
+                            <div class="font-extrabold text-emerald-950 text-sm"><i class="fas fa-file-signature text-amber-600 mr-1.5"></i> कार्यालय आदेश एवं स्पष्टीकरण पत्र जनरेटर (हिन्दी)</div>
+                            <p class="text-[11px] text-stone-600 mt-0.5">केवल नाम, पत्रांक, मुख्य विवरण (Body) और प्रतिलिपि भरें — <strong>Word (.doc)</strong> और <strong>PDF (A4 Print)</strong> दोनों में बिल्कुल सरकारी फॉर्मेट में तैयार हो जाएगा।</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-stone-50 border border-stone-200 rounded-xl p-4">
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">पत्र का प्रकार (Letter Type)</label>
+                                <select id="ltrType" onchange="updateLetterDefaults()" class="w-full border rounded-lg px-2.5 py-2 bg-white font-bold text-emerald-950">
+                                    <option value="order">कार्यालय आदेश (Office Order)</option>
+                                    <option value="showcause">स्पष्टीकरण (Show Cause)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">विभाग (Department)</label>
+                                <select id="ltrDept" class="w-full border rounded-lg px-2.5 py-2 bg-white font-semibold">
+                                    <option value="युवा, रोजगार एवं कौशल विकास विभाग">युवा, रोजगार एवं कौशल विकास विभाग</option>
+                                    <option value="श्रम संसाधन विभाग">श्रम संसाधन विभाग</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">पत्रांक / आदेश / स्पष्टीकरण सं.</label>
+                                <input id="ltrNo" placeholder="उदाहरण: 565" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">दिनांक (Date)</label>
+                                <input id="ltrDate" value="" placeholder="खाली छोड़ें (प्रिंट के बाद भरने हेतु)" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">ज्ञापांक सं. (Memo No.)</label>
+                                <input id="ltrMemoNo" value="" placeholder="खाली छोड़ें (प्रिंट के बाद भरने हेतु)" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">ज्ञापांक दिनांक</label>
+                                <input id="ltrMemoDate" value="" placeholder="खाली छोड़ें (प्रिंट के बाद भरने हेतु)" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="font-bold block mb-1 text-stone-700">किसके नाम से पत्र निकलेगा / किसे भेजा जा रहा है (Name &amp; Designation)</label>
+                                <input id="ltrTo" placeholder="उदाहरण: श्री राजा बाबु, वेल्डर अनुदेशक, राजकीय औद्योगिक प्रशिक्षण संस्थान, मधुबनी सदर" class="w-full border border-emerald-400 rounded-lg px-3 py-2 bg-white font-semibold">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="font-bold block mb-1 text-stone-700">मुख्य विवरण / Body (हिन्दी में)</label>
+                                <textarea id="ltrBody" rows="4" placeholder="पत्र का मुख्य विवरण यहाँ लिखें..." class="w-full border border-emerald-400 rounded-lg px-3 py-2 bg-white"></textarea>
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="inline-flex items-center gap-2 font-bold text-stone-700 cursor-pointer">
+                                    <input type="checkbox" id="ltrUseTable" onchange="document.getElementById('ltrTableWrap').classList.toggle('hidden', !this.checked)">
+                                    तालिका (Table) जोड़ें — मुख्यतः कार्यालय आदेश के लिए
+                                </label>
+                                <div id="ltrTableWrap" class="hidden mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 bg-white p-3 border rounded-lg">
+                                    <input id="ltrTblName" placeholder="Employee Name &amp; Designation" class="border rounded px-2 py-1.5">
+                                    <input id="ltrTblDomain" placeholder="Training Domain / Subject" class="border rounded px-2 py-1.5">
+                                    <input id="ltrTblDatePlace" placeholder="Date &amp; Place" class="border rounded px-2 py-1.5">
+                                    <input id="ltrTblRemark" placeholder="Remark (वैकल्पिक)" class="border rounded px-2 py-1.5">
+                                </div>
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="font-bold block mb-1 text-stone-700">प्रतिलिपि (हर लाइन में एक नाम/पद लिखें — नंबर अपने आप लग जाएंगे)</label>
+                                <textarea id="ltrCopyTo" rows="3" placeholder="श्री राजा बाबु, वेल्डर अनुदेशक, राजकीय औद्योगिक प्रशिक्षण संस्थान, मधुबनी सदर को सूचनार्थ एवं अनुपालनार्थ प्रेषित।
+प्राचार्य, महिला औद्योगिक प्रशिक्षण संस्थान, नालंदा को सूचनार्थ एवं आवश्यक कार्यार्थ प्रेषित।" class="w-full border rounded-lg px-3 py-2 bg-white"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" onclick="downloadOfficialLetter('pdf')" class="flex-1 min-w-[180px] bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-lg text-sm shadow flex items-center justify-center gap-2">
+                                <i class="fas fa-file-pdf"></i> Download PDF (A4 Print)
+                            </button>
+                            <button type="button" onclick="downloadOfficialLetter('word')" class="flex-1 min-w-[180px] bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 px-4 rounded-lg text-sm shadow flex items-center justify-center gap-2">
+                                <i class="fas fa-file-word"></i> Download Word (.doc)
+                            </button>
                         </div>
                     </div>`;
             } else if (tab === 'emails') {
@@ -1471,7 +1558,7 @@ ${msg}`)}`;
         function addMasterNotice(e) { e.preventDefault(); const n = getCustomNotices(); n.unshift({ title: document.getElementById('mnTitle').value.trim(), date: new Date().toISOString().split('T')[0], category: document.getElementById('mnCat').value, isNew: true, summary: document.getElementById('mnSummary').value.trim(), details: document.getElementById('mnDetails').value.trim(), pdfFile: '' }); saveCustomNotices(n); const fb = document.getElementById('mnFeedback'); fb.innerText = '✓ सूचना मुख्य सूचना पट्ट पर जोड़ दी गई है।'; fb.classList.remove('hidden'); e.target.reset(); }
 
         function switchDashTab(tab) {
-            ['att', 'results', 'reports', 'media', 'students', 'plans'].forEach(t => { const b = document.getElementById('dtab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['att', 'results', 'reports', 'media', 'students', 'plans', 'messages'].forEach(t => { const b = document.getElementById('dtab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody'), { source, index, tradeKey, tradeName } = activeSession;
             const shortTrade = tradeName.split(' (')[0];
 
@@ -1508,14 +1595,49 @@ ${msg}`)}`;
                 const today = new Date().toISOString().split('T')[0], month = today.slice(0, 7);
                 body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Daily Excel Report</div><input type="date" id="repDailyDate" value="${today}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('daily')" class="w-full bg-emerald-800 text-white font-bold py-2 rounded-lg text-xs">Download Daily .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Weekly Report (Last 7 Days)</div><p class="text-[11px] text-stone-500">पिछले 7 दिनों का सारांश।</p><button onclick="downloadExcelReport('weekly')" class="w-full bg-amber-600 text-white font-bold py-2 rounded-lg text-xs">Download Weekly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Monthly Excel Report</div><input type="month" id="repMonth" value="${month}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('monthly')" class="w-full bg-teal-800 text-white font-bold py-2 rounded-lg text-xs">Download Monthly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Overall Summary Report</div><p class="text-[11px] text-stone-500">संपूर्ण उपस्थिति एवं प्रतिशत।</p><button onclick="downloadExcelReport('overall')" class="w-full bg-stone-800 text-white font-bold py-2 rounded-lg text-xs">Download Overall .xlsx</button></div></div>`;
             } else if (tab === 'media') {
-                body.innerHTML = `<form onsubmit="addInstructorContent(event)" class="space-y-3 border rounded-xl p-4 bg-stone-50 text-xs"><div><label class="font-bold block mb-1">Content Type</label><select id="mcType" onchange="toggleMcFields()" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold"><option value="notice">Notice</option><option value="video">Video Lecture</option><option value="pdf">PDF Notes</option><option value="photo">Photo</option></select></div><div><label class="font-bold block mb-1">Title</label><input id="mcTitle" required type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div><div id="mcFileWrap" class="hidden"><label class="font-bold block mb-1">File Link / URL</label><input id="mcFile" type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div><div id="mcDetailsWrap"><label class="font-bold block mb-1">Notice Details</label><textarea id="mcDetails" rows="3" class="w-full border rounded-lg px-3 py-2 bg-white"></textarea></div><button type="submit" class="w-full bg-emerald-900 text-white font-bold py-2.5 rounded-lg">पोर्टल पर जोड़ें</button><p id="mcFeedback" class="hidden text-emerald-700 font-bold text-center"></p></form>`;
+                const m = getMergedMedia(source, index);
+                const listBlock = (label, icon, kind, arr) => `
+                    <div class="border border-stone-200 rounded-lg p-3 bg-white space-y-2">
+                        <div class="font-bold text-emerald-950 text-xs flex items-center gap-1.5"><i class="fas ${icon} text-amber-600"></i> ${label} (${arr.length})</div>
+                        ${arr.length ? arr.map((it, i) => `
+                            <div class="flex flex-wrap items-center justify-between gap-2 p-2 bg-stone-50 border rounded text-xs">
+                                <div class="min-w-0 flex-1 truncate">
+                                    <strong>${it.title}</strong>
+                                    ${it.date ? `<span class="text-[10px] text-stone-500 ml-1">(${it.date})</span>` : ''}
+                                    ${it.file ? `<div class="text-[10px] text-stone-500 truncate">${it.file}</div>` : ''}
+                                </div>
+                                <div class="flex gap-1.5 flex-shrink-0">
+                                    <button type="button" onclick="editInstructorMediaItem('${kind}', ${i})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2.5 py-1 rounded text-[11px]"><i class="fas fa-edit"></i> Edit</button>
+                                    <button type="button" onclick="deleteInstructorMediaItem('${kind}', ${i})" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2.5 py-1 rounded text-[11px]"><i class="fas fa-trash"></i> Delete</button>
+                                </div>
+                            </div>
+                        `).join('') : '<div class="text-[11px] text-stone-400 italic">कोई रिकॉर्ड नहीं है।</div>'}
+                    </div>`;
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <form onsubmit="addInstructorContent(event)" class="space-y-3 border rounded-xl p-4 bg-stone-50 text-xs">
+                            <div class="font-bold text-emerald-950">नया Notice / Video / PDF / Photo जोड़ें</div>
+                            <div><label class="font-bold block mb-1">Content Type</label><select id="mcType" onchange="toggleMcFields()" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold"><option value="notice">Notice</option><option value="video">Video Lecture</option><option value="pdf">PDF Notes</option><option value="photo">Photo</option></select></div>
+                            <div><label class="font-bold block mb-1">Title</label><input id="mcTitle" required type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div>
+                            <div id="mcFileWrap" class="hidden"><label class="font-bold block mb-1">File Link / URL</label><input id="mcFile" type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div>
+                            <div id="mcDetailsWrap"><label class="font-bold block mb-1">Notice Details</label><textarea id="mcDetails" rows="3" class="w-full border rounded-lg px-3 py-2 bg-white"></textarea></div>
+                            <button type="submit" class="w-full bg-emerald-900 text-white font-bold py-2.5 rounded-lg">पोर्टल पर जोड़ें</button>
+                            <p id="mcFeedback" class="hidden text-emerald-700 font-bold text-center"></p>
+                        </form>
+                        <div class="space-y-3">
+                            ${listBlock('Notices', 'fa-bullhorn', 'notices', m.notices)}
+                            ${listBlock('Videos', 'fa-video', 'videos', m.videos)}
+                            ${listBlock('PDF Notes', 'fa-file-pdf', 'pdfs', m.pdfs)}
+                            ${listBlock('Photos', 'fa-images', 'photos', m.photos)}
+                        </div>
+                    </div>`;
             } else if (tab === 'plans') {
                 const defaultTrade = activeSession.tradeName || 'Welder';
                 const defaultInst = activeSession.username || 'Instructor';
                 body.innerHTML = renderPlanGeneratorHTML(defaultTrade, defaultInst);
             } else {
                 const students = getMergedStudents(source, index);
-                body.innerHTML = `<div class="space-y-4"><form onsubmit="addStudentToTrade(event)" class="flex flex-wrap gap-2 bg-stone-50 border p-3 rounded-lg text-xs"><input id="newStuRoll" required placeholder="रोल नंबर (Roll No)" class="border rounded px-3 py-2 flex-1 bg-white"><input id="newStuName" required placeholder="छात्र का पूरा नाम" class="border rounded px-3 py-2 flex-1 bg-white"><button type="submit" class="bg-emerald-900 text-white font-bold px-4 py-2 rounded-lg">जोड़ें</button></form><div class="border rounded-lg overflow-hidden"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th></tr></thead><tbody class="divide-y">${students.map(s => `<tr><td class="px-3 py-2 font-semibold">${s.rollNo}</td><td class="px-3 py-2">${s.name}</td></tr>`).join('')}</tbody></table></div></div>`;
+                body.innerHTML = `<div class="space-y-4"><form onsubmit="addStudentToTrade(event)" class="flex flex-wrap gap-2 bg-stone-50 border p-3 rounded-lg text-xs"><input id="newStuRoll" required placeholder="रोल नंबर (Roll No)" class="border rounded px-3 py-2 flex-1 bg-white"><input id="newStuName" required placeholder="छात्र का पूरा नाम" class="border rounded px-3 py-2 flex-1 bg-white"><button type="submit" class="bg-emerald-900 text-white font-bold px-4 py-2 rounded-lg">जोड़ें</button></form><div class="border rounded-lg overflow-hidden"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th><th class="px-3 py-2 text-right">Action</th></tr></thead><tbody class="divide-y">${students.map((s, i) => `<tr><td class="px-3 py-2 font-semibold">${s.rollNo}</td><td class="px-3 py-2">${s.name}</td><td class="px-3 py-2 text-right whitespace-nowrap"><button type="button" onclick="editStudentInTrade(${i})" class="text-amber-700 hover:underline font-bold mr-2"><i class="fas fa-edit"></i> Edit</button><button type="button" onclick="deleteStudentInTrade(${i})" class="text-red-600 hover:underline font-bold"><i class="fas fa-trash"></i> Delete</button></td></tr>`).join('')}</tbody></table></div></div>`;
             }
         }
 
@@ -1909,6 +2031,284 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<\/script>
             </body></html>`);
             win.document.close();
+        }
+
+        
+        // ===== INTERNAL PERSONAL MESSAGING (Instructors <-> VP <-> Principal <-> Admin) =====
+        function getAllStaffRecipients() {
+            const list = [];
+            getAllAdminLogins().forEach(a => list.push({ id: a.username, label: `${a.label || a.role} (${a.username})` }));
+            getAllInstructorLogins().forEach(i => {
+                const t = getTradeObj(i.source, i.index);
+                list.push({ id: i.username, label: `${t ? t.name : i.username} (${i.username})` });
+            });
+            return list;
+        }
+        function renderMessagingUI() {
+            const me = activeSession.username;
+            const recipients = getAllStaffRecipients().filter(r => r.id.toLowerCase() !== me.toLowerCase());
+            const allMsgs = getAllMessages();
+            const myMsgs = allMsgs.filter(m => m.to.toLowerCase() === me.toLowerCase() || m.from.toLowerCase() === me.toLowerCase() || m.to === 'ALL');
+            return `
+                <div class="space-y-4 text-xs">
+                    <form onsubmit="sendInternalMessage(event)" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2.5">
+                        <div class="font-bold text-emerald-950 text-sm"><i class="fas fa-paper-plane mr-1.5 text-emerald-700"></i> नया संदेश भेजें (Personal / Broadcast)</div>
+                        <div>
+                            <label class="font-semibold block mb-1">To (प्राप्तकर्ता)</label>
+                            <select id="msgTo" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold">
+                                <option value="ALL">All Staff (सभी को संदेश)</option>
+                                ${recipients.map(r => `<option value="${r.id}">${r.label}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1">Message (संदेश)</label>
+                            <textarea id="msgText" required rows="2" placeholder="अपना संदेश यहाँ लिखें..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea>
+                        </div>
+                        <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-paper-plane mr-1"></i> Send Message</button>
+                    </form>
+                    <div class="space-y-2 max-h-72 overflow-y-auto border border-stone-200 rounded-xl p-3 bg-white">
+                        <div class="font-bold text-stone-700 border-b pb-1.5">Inbox / Sent Messages (${myMsgs.length})</div>
+                        ${myMsgs.length ? myMsgs.map((m, idx) => `
+                            <div class="p-2.5 rounded-lg border ${m.from.toLowerCase() === me.toLowerCase() ? 'bg-amber-50/70 border-amber-200' : 'bg-stone-50 border-stone-200'}">
+                                <div class="flex justify-between items-center gap-2 mb-1">
+                                    <span class="font-bold text-emerald-950">${m.from} → ${m.to}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] text-stone-500">${m.time}</span>
+                                        ${m.from.toLowerCase() === me.to.toLowerCase() || activeSession.role === 'admin' ? `<button type="button" onclick="deleteInternalMessage('${m.id}')" class="text-red-600 font-bold text-[10px] hover:underline">Delete</button>` : ''}
+                                    </div>
+                                </div>
+                                <div class="text-stone-800 whitespace-pre-wrap">${m.text}</div>
+                            </div>
+                        `).join('') : '<div class="text-center text-stone-400 py-6">अभी कोई संदेश नहीं है।</div>'}
+                    </div>
+                </div>`;
+        }
+        function sendInternalMessage(e) {
+            e.preventDefault();
+            const to = document.getElementById('msgTo').value;
+            const text = document.getElementById('msgText').value.trim();
+            if (!text) return;
+            const msgs = getAllMessages();
+            msgs.unshift({ id: String(Date.now()), from: activeSession.username, to, text, time: new Date().toLocaleString('en-IN') });
+            saveAllMessages(msgs);
+            if (activeSession.role === 'instructor') switchDashTab('messages');
+            else switchLeadershipTab('messages');
+        }
+        function deleteInternalMessage(id) {
+            saveAllMessages(getAllMessages().filter(m => m.id !== id));
+            if (activeSession.role === 'instructor') switchDashTab('messages');
+            else switchLeadershipTab('messages');
+        }
+
+        // ===== EDIT & DELETE INSTRUCTOR MEDIA / NOTICES =====
+        function ensureMergedContentInStore(source, index) {
+            const key = getTradeKey(source, index);
+            const store = getCustomContent();
+            const merged = getMergedMedia(source, index);
+            store[key] = merged;
+            // Clear base array in memory so edits/deletes stick immediately
+            const obj = getTradeObj(source, index);
+            obj.videos = []; obj.pdfs = []; obj.photos = []; obj.notices = [];
+            saveCustomContent(store);
+            return store;
+        }
+        function editInstructorMediaItem(kind, idx) {
+            const { source, index, tradeKey } = activeSession;
+            const store = ensureMergedContentInStore(source, index);
+            const item = store[tradeKey][kind][idx];
+            if (!item) return;
+            const newTitle = prompt('नया शीर्षक (Title) लिखें:', item.title || '');
+            if (newTitle === null) return;
+            item.title = newTitle.trim() || item.title;
+            if (kind === 'notices') {
+                const newDet = prompt('नया विवरण (Details) लिखें:', item.details || '');
+                if (newDet !== null) item.details = newDet.trim();
+            } else {
+                const newFile = prompt('नया लिंक / फ़ाइल पथ (File / URL) लिखें:', item.file || '');
+                if (newFile !== null) item.file = newFile.trim();
+            }
+            saveCustomContent(store);
+            switchDashTab('media');
+        }
+        function deleteInstructorMediaItem(kind, idx) {
+            if (!confirm('क्या आप वाकई इसे हटाना चाहते हैं?')) return;
+            const { source, index, tradeKey } = activeSession;
+            const store = ensureMergedContentInStore(source, index);
+            store[tradeKey][kind].splice(idx, 1);
+            saveCustomContent(store);
+            switchDashTab('media');
+        }
+
+        // ===== EDIT & DELETE STUDENTS IN TRADE =====
+        function ensureMergedStudentsInStore(source, index) {
+            const key = getTradeKey(source, index);
+            const merged = getMergedStudents(source, index);
+            const cs = getCustomStudents();
+            cs[key] = merged.map(s => ({ rollNo: s.rollNo, name: s.name }));
+            const obj = getTradeObj(source, index);
+            obj.attendanceData = [];
+            saveCustomStudents(cs);
+            return cs;
+        }
+        function editStudentInTrade(idx) {
+            const { source, index, tradeKey } = activeSession;
+            const cs = ensureMergedStudentsInStore(source, index);
+            const s = cs[tradeKey][idx];
+            if (!s) return;
+            const nr = prompt('नया रोल नंबर (Roll No):', s.rollNo);
+            if (nr === null) return;
+            const nn = prompt('नया छात्र नाम (Student Name):', s.name);
+            if (nn === null) return;
+            s.rollNo = nr.trim().toUpperCase() || s.rollNo;
+            s.name = nn.trim() || s.name;
+            saveCustomStudents(cs);
+            switchDashTab('students');
+        }
+        function deleteStudentInTrade(idx) {
+            if (!confirm('क्या आप वाकई इस छात्र को हटाना चाहते हैं?')) return;
+            const { source, index, tradeKey } = activeSession;
+            const cs = ensureMergedStudentsInStore(source, index);
+            cs[tradeKey].splice(idx, 1);
+            saveCustomStudents(cs);
+            switchDashTab('students');
+        }
+
+        
+        // ===== OFFICIAL HINDI LETTER GENERATOR (कार्यालय आदेश / स्पष्टीकरण) — WORD & PDF =====
+        function updateLetterDefaults() {
+            const tp = document.getElementById('ltrType').value;
+            const bodyEl = document.getElementById('ltrBody');
+            if (tp === 'showcause' && !bodyEl.value.trim()) {
+                bodyEl.value = 'द्वारा दैनिक कार्यों में लापरवाही बरती जा रही है, जो अपने कार्य के प्रति लापरवाही एवं अनुशासनहीनता का द्योतक है। अतः पत्र प्राप्ति के 24 घंटे के भीतर स्पष्ट करें कि क्यों नहीं आपके ऊपर अनुशासनात्मक कार्रवाई की जाए।';
+            }
+        }
+        function buildOfficialLetterHTML() {
+            const tp = document.getElementById('ltrType').value;
+            const dept = document.getElementById('ltrDept').value;
+            const no = document.getElementById('ltrNo').value.trim() || '....................';
+            const dt = document.getElementById('ltrDate').value.trim() || '....................';
+            const memoNo = document.getElementById('ltrMemoNo').value.trim() || '....................';
+            const memoDt = document.getElementById('ltrMemoDate').value.trim() || '....................';
+            const toWho = document.getElementById('ltrTo').value.trim();
+            const rawBody = document.getElementById('ltrBody').value.trim();
+            const copyLines = document.getElementById('ltrCopyTo').value.split('\n').map(s => s.trim()).filter(Boolean);
+            const useTbl = document.getElementById('ltrUseTable').checked;
+
+            const title = tp === 'order' ? 'कार्यालय आदेश' : 'स्पष्टीकरण';
+            const noLabel = tp === 'order' ? 'आदेश सं0' : 'स्पष्टीकरण सं0';
+
+            const fullBody = (toWho ? `${toWho} ` : '') + rawBody;
+            const tblHtml = useTbl ? `
+                <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:12pt;">
+                    <thead>
+                        <tr>
+                            <th style="border:1px solid #000; padding:6px; text-align:center; width:8%;">Sl. No.</th>
+                            <th style="border:1px solid #000; padding:6px; text-align:left; width:30%;">Name of Employee &amp; Designation</th>
+                            <th style="border:1px solid #000; padding:6px; text-align:left; width:20%;">Training Domain / Subject</th>
+                            <th style="border:1px solid #000; padding:6px; text-align:left; width:26%;">Date &amp; Place</th>
+                            <th style="border:1px solid #000; padding:6px; text-align:left; width:16%;">Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="border:1px solid #000; padding:6px; text-align:center;">01</td>
+                            <td style="border:1px solid #000; padding:6px;">${(document.getElementById('ltrTblName').value || '').replace(/\n/g, '<br>')}</td>
+                            <td style="border:1px solid #000; padding:6px;">${document.getElementById('ltrTblDomain').value || ''}</td>
+                            <td style="border:1px solid #000; padding:6px;">${(document.getElementById('ltrTblDatePlace').value || '').replace(/\n/g, '<br>')}</td>
+                            <td style="border:1px solid #000; padding:6px;">${document.getElementById('ltrTblRemark').value || ''}</td>
+                        </tr>
+                    </tbody>
+                </table>` : '';
+
+            const copyHtml = copyLines.length
+                ? copyLines.map((ln, i) => `<div style="margin:2px 0 2px ${i === 0 ? '0' : '48px'};">${i === 0 ? `<strong>प्रतिलिपि–</strong> ${copyLines.length > 1 ? '1. ' : ''}` : `" " ${i + 1} – `}${ln}</div>`).join('')
+                : `<div><strong>प्रतिलिपि–</strong> ${toWho || 'संबंधित'} को सूचनार्थ एवं अनुपालनार्थ प्रेषित।</div>`;
+
+            return `<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>${title} - Govt ITI Madhubani Sadar</title>
+<style>
+    @page { size: A4 portrait; margin: 18mm 18mm 16mm 18mm; }
+    body { font-family: 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', Arial, sans-serif; color: #000; font-size: 12.5pt; line-height: 1.6; margin: 0; padding: 0; }
+    .hdr { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+    .hdr .l1 { font-size: 16pt; font-weight: bold; }
+    .hdr .l2 { font-size: 15pt; font-weight: bold; margin-top: 2px; }
+    .hdr .l3 { font-size: 15.5pt; font-weight: bold; margin-top: 2px; }
+    .row-lr { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 12pt; }
+    .row-lr td { border: none; padding: 2px 0; }
+    .doc-title { text-align: center; font-size: 16pt; font-weight: bold; text-decoration: underline; margin: 10px 0 14px; }
+    .body-text { text-align: justify; text-indent: 42px; margin: 8px 0 12px; white-space: pre-wrap; }
+    .sig { width: 250px; margin-left: auto; text-align: center; margin-top: 46px; font-size: 12pt; line-height: 1.4; }
+    .memo-sec { margin-top: 26px; font-size: 11.5pt; }
+    @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+    <div class="no-print" style="background:#fef3c7;padding:8px;text-align:center;border-bottom:1px solid #f59e0b;margin-bottom:12px;font-family:Arial,sans-serif;font-size:12px;">
+        <strong>PDF Save करने के लिए Print डायलॉग में "Save as PDF" चुनें।</strong>
+        <button onclick="window.print()" style="margin-left:10px;padding:4px 12px;background:#063729;color:#fff;border:none;border-radius:4px;cursor:pointer;">Print / Save PDF</button>
+    </div>
+
+    <div class="hdr">
+        <div class="l1">बिहार सरकार</div>
+        <div class="l2">${dept}</div>
+        <div class="l3">राजकीय औद्योगिक प्रशिक्षण संस्थान, मधुबनी सदर।</div>
+    </div>
+
+    <table class="row-lr">
+        <tr>
+            <td style="text-align:left;"><strong>${noLabel}</strong> ${no} /</td>
+            <td style="text-align:right;"><strong>मधुबनी सदर, दिनांक</strong> ${dt} /</td>
+        </tr>
+    </table>
+
+    <div class="doc-title">${title}</div>
+
+    <div class="body-text">${fullBody}</div>
+    ${tblHtml}
+
+    <div class="sig">
+        <strong>प्राचार्य,</strong><br>
+        राजकीय औद्योगिक प्रशिक्षण संस्थान,<br>
+        मधुबनी सदर।
+    </div>
+
+    <div class="memo-sec">
+        <table class="row-lr">
+            <tr>
+                <td style="text-align:left;"><strong>ज्ञापांक</strong> ${memoNo} /</td>
+                <td style="text-align:right;"><strong>मधुबनी सदर, दिनांक</strong> ${memoDt} /</td>
+            </tr>
+        </table>
+        <div style="margin-top:6px;">${copyHtml}</div>
+    </div>
+
+    <div class="sig" style="margin-top:42px;">
+        <strong>प्राचार्य,</strong><br>
+        राजकीय औद्योगिक प्रशिक्षण संस्थान,<br>
+        मधुबनी सदर।
+    </div>
+</body>
+</html>`;
+        }
+        function downloadOfficialLetter(format) {
+            const tp = document.getElementById('ltrType').value;
+            const no = (document.getElementById('ltrNo').value.trim() || 'letter').replace(/[^a-zA-Z0-9_-]/g, '');
+            const content = buildOfficialLetterHTML();
+            if (format === 'word') {
+                const blob = new Blob(['\ufeff', content], { type: 'application/msword;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `${tp === 'order' ? 'Karyalay_Aadesh' : 'Spashtikaran'}_${no}.doc`;
+                a.click();
+            } else {
+                const win = window.open('', '_blank', 'width=900,height=700');
+                if (!win) { alert('Popup ब्लॉक है — कृपया ब्राउज़र में popup की अनुमति दें।'); return; }
+                win.document.write(content + `<script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<\/script>`);
+                win.document.close();
+            }
         }
 
         function closeModal() { document.getElementById('infoModal').classList.add('hidden'); }
