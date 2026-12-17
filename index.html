@@ -43,6 +43,9 @@
                               linear-gradient(135deg, #063729 0%, #0d5c43 52%, #1c2e28 100%);
             background-size: 24px 24px, 100% 100%;
         }
+        .banner-slide {
+            transition: opacity 0.8s ease-in-out;
+        }
     </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
@@ -118,8 +121,8 @@
                     <div class="relative dropdown">
                         <a href="#trades" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition flex items-center gap-1 whitespace-nowrap">Trades & Academics <i class="fas fa-chevron-down text-[10px]"></i></a>
                         <div class="dropdown-menu hidden absolute left-0 mt-0 w-56 bg-white text-stone-800 rounded-b-md shadow-xl border border-stone-200 z-50">
-                            <a href="#trades" class="block px-4 py-2 text-xs hover:bg-emerald-50 border-b border-stone-100">Engineering Trades (1 & 2 Year)</a>
-                            <a href="#trades" class="block px-4 py-2 text-xs hover:bg-emerald-50 border-b border-stone-100">CTS Curriculum & Syllabus</a>
+                            <a href="#trades" class="block px-4 py-2 text-xs hover:bg-emerald-50 border-b border-stone-100">Engineering Trades & Notes</a>
+                            <a href="#trades" class="block px-4 py-2 text-xs hover:bg-emerald-50 border-b border-stone-100">PDFs & Instruction Videos</a>
                             <a href="#notices" class="block px-4 py-2 text-xs hover:bg-emerald-50">AITT CBT Exam Schedule</a>
                         </div>
                     </div>
@@ -148,16 +151,29 @@
         </div>
     </div>
 
-    <!-- Hero Banner Section -->
-    <section id="home" class="relative hero-pattern text-white py-14 md:py-20 px-4 overflow-hidden">
-        <img id="campusBannerImg" src="media/campus-banner.jpg" alt="Campus Banner" class="hidden absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" onload="this.classList.remove('hidden'); document.getElementById('viewBannerBtn').classList.remove('hidden');">
-        <button id="viewBannerBtn" onclick="openImageViewer('media/campus-banner.jpg', 'Government ITI Madhubani Sadar Campus', 'Main Campus View - Govt. ITI Madhubani Sadar, Bihar')" class="hidden absolute bottom-4 right-4 z-20 bg-black/60 hover:bg-amber-500 hover:text-emerald-950 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30 transition backdrop-blur-xs">
-            <i class="fas fa-expand-alt mr-1"></i> View Campus Photo
+    <!-- Hero Banner Section with Auto-Sliding 3–4 Photo Carousel -->
+    <section id="home" class="relative hero-pattern text-white py-14 md:py-20 px-4 overflow-hidden min-h-[420px] flex items-center">
+        <!-- Dynamic Slides Container -->
+        <div id="bannerSlidesContainer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+        <!-- Dark Emerald Readability Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-950/65 to-emerald-950/50 pointer-events-none"></div>
+
+        <!-- Slider Controls (Shown when 2+ banner photos are loaded) -->
+        <button id="bannerPrevBtn" onclick="changeBannerSlide(-1)" aria-label="Previous Slide" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition">
+            <i class="fas fa-chevron-left text-xs"></i>
+        </button>
+        <button id="bannerNextBtn" onclick="changeBannerSlide(1)" aria-label="Next Slide" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition">
+            <i class="fas fa-chevron-right text-xs"></i>
+        </button>
+        <div id="bannerDots" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
+
+        <button id="viewBannerBtn" onclick="viewCurrentBannerSlide()" class="hidden absolute bottom-4 right-4 z-20 bg-black/60 hover:bg-amber-500 hover:text-emerald-950 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30 transition backdrop-blur-xs">
+            <i class="fas fa-expand-alt mr-1"></i> View Banner Photo
         </button>
 
-        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10 w-full">
             <div class="lg:col-span-7 space-y-5">
-                <div class="inline-flex items-center gap-2 bg-emerald-900/80 border border-amber-400/50 px-3.5 py-1 rounded-full text-xs text-amber-300 font-semibold shadow-sm">
+                <div class="inline-flex items-center gap-2 bg-emerald-900/85 border border-amber-400/50 px-3.5 py-1 rounded-full text-xs text-amber-300 font-semibold shadow-sm">
                     <i class="fas fa-award"></i> Premier Vocational & Technical Training Institute in Mithila Region
                 </div>
                 <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">
@@ -168,7 +184,7 @@
                 </p>
                 <div class="flex flex-wrap gap-3 pt-2">
                     <a href="#trades" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
-                        Explore NCVT Trades <i class="fas fa-arrow-right ml-1"></i>
+                        Explore Trades & Notes <i class="fas fa-arrow-right ml-1"></i>
                     </a>
                     <a href="#notices" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-5 py-2.5 rounded transition text-sm">
                         View Notice Board
@@ -257,12 +273,12 @@
         </div>
     </section>
 
-    <!-- Trades & Academics Section -->
+    <!-- Trades & Academics Section (Now Includes PDFs, Lecture Notes & Instruction Videos) -->
     <section id="trades" class="max-w-7xl mx-auto px-4 py-12">
         <div class="text-center max-w-2xl mx-auto mb-10">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-700">NCVT / DGT Craftsmen Training Scheme</span>
-            <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">Trades Offered at Govt. ITI Madhubani Sadar</h2>
-            <p class="text-xs md:text-sm text-stone-600 mt-2">Click on any trade below to inspect duration, eligibility criteria, NSQF level, and core workshop competencies.</p>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">Trades, Lecture Notes & Instruction Videos</h2>
+            <p class="text-xs md:text-sm text-stone-600 mt-2">Click on any trade below to view syllabus, download PDF lecture notes, and watch practical instruction videos.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tradesGrid"></div>
     </section>
@@ -372,7 +388,7 @@
 
     <!-- Universal Lightbox & Details Modal -->
     <div id="infoModal" onclick="if(event.target === this) closeModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-lg max-w-2xl w-full shadow-2xl border border-stone-200 overflow-hidden">
+        <div class="bg-white rounded-lg max-w-3xl w-full shadow-2xl border border-stone-200 overflow-hidden">
             <div class="theme-emerald-nav text-white px-5 py-3.5 flex justify-between items-center">
                 <h4 id="modalTitle" class="font-bold text-sm md:text-base">Details</h4>
                 <button onclick="closeModal()" class="text-emerald-200 hover:text-white text-xl leading-none">&times;</button>
@@ -397,6 +413,83 @@
 
     <!-- Render Engine -->
     <script>
+        // ===== BANNER SLIDER STATE =====
+        let loadedBanners = [];
+        let currentBannerIdx = 0;
+        let bannerInterval = null;
+
+        function initBannerSlider() {
+            const container = document.getElementById('bannerSlidesContainer');
+            const slidesList = (typeof SITE_DATA !== 'undefined' && Array.isArray(SITE_DATA.bannerSlides) && SITE_DATA.bannerSlides.length > 0)
+                ? SITE_DATA.bannerSlides
+                : [{ file: 'media/campus-banner.jpg', title: 'Government ITI Madhubani Sadar Campus' }];
+
+            container.innerHTML = '';
+            loadedBanners = [];
+
+            slidesList.forEach((slide, idx) => {
+                const img = document.createElement('img');
+                img.src = slide.file;
+                img.alt = slide.title || 'Campus Banner';
+                img.className = 'banner-slide absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none';
+                img.onload = function() {
+                    loadedBanners.push({ el: img, file: slide.file, title: slide.title || 'Campus Banner', idx: idx });
+                    loadedBanners.sort((a, b) => a.idx - b.idx);
+                    updateBannerControls();
+                    if (loadedBanners.length === 1) {
+                        showBannerSlide(0);
+                    }
+                    if (loadedBanners.length > 1 && !bannerInterval) {
+                        bannerInterval = setInterval(() => changeBannerSlide(1), 4500);
+                    }
+                };
+                container.appendChild(img);
+            });
+        }
+
+        function updateBannerControls() {
+            const viewBtn = document.getElementById('viewBannerBtn');
+            const prevBtn = document.getElementById('bannerPrevBtn');
+            const nextBtn = document.getElementById('bannerNextBtn');
+            const dotsEl = document.getElementById('bannerDots');
+
+            if (loadedBanners.length >= 1) {
+                viewBtn.classList.remove('hidden');
+            }
+            if (loadedBanners.length > 1) {
+                prevBtn.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+                dotsEl.classList.remove('hidden');
+                dotsEl.innerHTML = loadedBanners.map((b, i) => `
+                    <button onclick="showBannerSlide(${i})" aria-label="Slide ${i + 1}" class="h-2.5 rounded-full transition-all ${i === currentBannerIdx ? 'w-6 bg-amber-400' : 'w-2.5 bg-white/50 hover:bg-white'}"></button>
+                `).join('');
+            }
+        }
+
+        function showBannerSlide(index) {
+            if (loadedBanners.length === 0) return;
+            currentBannerIdx = (index + loadedBanners.length) % loadedBanners.length;
+            loadedBanners.forEach((b, i) => {
+                b.el.style.opacity = (i === currentBannerIdx) ? '0.42' : '0';
+            });
+            updateBannerControls();
+        }
+
+        function changeBannerSlide(step) {
+            if (loadedBanners.length <= 1) return;
+            showBannerSlide(currentBannerIdx + step);
+            if (bannerInterval) {
+                clearInterval(bannerInterval);
+                bannerInterval = setInterval(() => changeBannerSlide(1), 4500);
+            }
+        }
+
+        function viewCurrentBannerSlide() {
+            if (loadedBanners.length === 0) return;
+            const active = loadedBanners[currentBannerIdx];
+            openImageViewer(active.file, active.title, 'Main Campus View - Govt. ITI Madhubani Sadar, Bihar');
+        }
+
         function getInitials(name) {
             const cleaned = name.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Er\.|Md\.?)\s+/i, '');
             const parts = cleaned.trim().split(/\s+/);
@@ -405,6 +498,8 @@
         }
 
         function renderSite() {
+            initBannerSlider();
+
             if (typeof SITE_DATA === 'undefined') {
                 console.error("site-data.js not loaded! Ensure site-data.js is in the same folder as index.html.");
                 return;
@@ -483,8 +578,11 @@
             `).join('');
             document.getElementById('adminContainer').innerHTML = adminHtml;
 
-            // 5. Trades Grid
-            const tradesHtml = SITE_DATA.trades.map((t, idx) => `
+            // 5. Trades Grid (With Resource Count Badges for PDFs & Videos)
+            const tradesHtml = SITE_DATA.trades.map((t, idx) => {
+                const pdfCount = Array.isArray(t.pdfs) ? t.pdfs.length : 0;
+                const vidCount = Array.isArray(t.videos) ? t.videos.length : 0;
+                return `
                 <div class="trade-card bg-white rounded-lg shadow-sm border border-stone-200 p-5 hover:shadow-md hover:border-emerald-500 transition flex flex-col justify-between">
                     <div>
                         <div class="flex justify-between items-start mb-3">
@@ -493,15 +591,23 @@
                         </div>
                         <h3 class="text-lg font-bold text-emerald-950">${t.name}</h3>
                         <p class="text-xs text-stone-600 mt-2 leading-relaxed">${t.shortDesc}</p>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded">
+                                <i class="fas fa-file-pdf text-red-600"></i> ${pdfCount} PDF Notes
+                            </span>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-0.5 rounded">
+                                <i class="fas fa-video text-emerald-700"></i> ${vidCount} Videos
+                            </span>
+                        </div>
                     </div>
-                    <button onclick="openTradeModal(${idx})" class="mt-4 w-full text-xs font-bold text-emerald-900 bg-stone-100 hover:bg-emerald-950 hover:text-white py-2 rounded transition">
-                        View Trade Syllabus & Scope
+                    <button onclick="openTradeModal(${idx})" class="mt-4 w-full text-xs font-bold text-emerald-900 bg-stone-100 hover:bg-emerald-950 hover:text-white py-2.5 rounded transition">
+                        Open Syllabus, Notes & Videos <i class="fas fa-folder-open ml-1"></i>
                     </button>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
             document.getElementById('tradesGrid').innerHTML = tradesHtml;
 
-            // 6. Faculty Directory (Emerald + Teal + Warm Amber/Terracotta Avatar Themes)
+            // 6. Faculty Directory
             const badgeThemes = [
                 'bg-emerald-950 text-amber-400 border-amber-500',
                 'bg-teal-900 text-white border-teal-400',
@@ -536,7 +642,7 @@
             }).join('');
             document.getElementById('facultyGrid').innerHTML = facultyHtml;
 
-            // 7. Photo & Video Gallery (Emerald + Teal + Forest Slate Gradient Cards)
+            // 7. Photo & Video Gallery
             const cardGradients = [
                 'from-emerald-900 to-stone-800',
                 'from-stone-800 to-emerald-950',
@@ -723,10 +829,77 @@
             document.getElementById('infoModal').classList.remove('hidden');
         }
 
+        // Trade Modal with Syllabus + Lecture Notes (PDFs) + Instruction Videos
         function openTradeModal(idx) {
             const t = SITE_DATA.trades[idx];
             document.getElementById('modalTitle').innerText = `${t.name} (${t.duration})`;
-            document.getElementById('modalContent').innerText = t.details;
+
+            const pdfs = Array.isArray(t.pdfs) ? t.pdfs : [];
+            const videos = Array.isArray(t.videos) ? t.videos : [];
+
+            const pdfSection = pdfs.length > 0
+                ? pdfs.map(p => `
+                    <a href="${p.file}" target="_blank" class="flex items-center justify-between p-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fas fa-file-pdf text-red-600 text-lg flex-shrink-0"></i>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-stone-800 truncate">${p.title}</div>
+                                <div class="text-[10px] text-stone-500 truncate">${p.file}</div>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-emerald-900 bg-white border border-emerald-200 px-2.5 py-1 rounded flex-shrink-0">Open PDF</span>
+                    </a>
+                `).join('')
+                : `<p class="text-xs text-stone-500 italic bg-stone-50 p-3 rounded border border-dashed border-stone-300">No PDF lecture notes added yet for this trade.</p>`;
+
+            const videoSection = videos.length > 0
+                ? videos.map(v => {
+                    const isLocalMp4 = v.file.toLowerCase().endsWith('.mp4') || v.file.toLowerCase().endsWith('.webm');
+                    if (isLocalMp4) {
+                        return `
+                        <div class="bg-stone-50 border border-stone-200 rounded-lg p-3">
+                            <div class="text-xs font-bold text-emerald-950 mb-2"><i class="fas fa-video text-amber-600 mr-1.5"></i> ${v.title}</div>
+                            <video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-56"></video>
+                            <div class="text-[10px] text-stone-500 mt-1">File: <code>${v.file}</code></div>
+                        </div>`;
+                    } else {
+                        return `
+                        <a href="${v.file}" target="_blank" class="flex items-center justify-between p-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <i class="fab fa-youtube text-red-600 text-lg flex-shrink-0"></i>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-emerald-950 truncate">${v.title}</div>
+                                    <div class="text-[10px] text-stone-500 truncate">${v.file}</div>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-bold text-white bg-emerald-900 px-2.5 py-1 rounded flex-shrink-0">Watch</span>
+                        </a>`;
+                    }
+                }).join('')
+                : `<p class="text-xs text-stone-500 italic bg-stone-50 p-3 rounded border border-dashed border-stone-300">No instruction videos added yet for this trade.</p>`;
+
+            document.getElementById('modalContent').innerHTML = `
+                <div class="space-y-5">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 text-xs md:text-sm text-stone-700 leading-relaxed">
+                        <div class="font-bold text-emerald-950 mb-1"><i class="fas fa-info-circle text-amber-600 mr-1"></i> Trade Overview & Scope (${t.nsqf})</div>
+                        ${t.details}
+                    </div>
+
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-emerald-950 mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-book-open text-amber-600"></i> Lecture Notes & PDFs
+                        </h5>
+                        <div class="space-y-2">${pdfSection}</div>
+                    </div>
+
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-emerald-950 mb-2 flex items-center gap-1.5">
+                            <i class="fas fa-play-circle text-emerald-700"></i> Instruction & Practical Videos
+                        </h5>
+                        <div class="space-y-3">${videoSection}</div>
+                    </div>
+                </div>
+            `;
             document.getElementById('modalDownloadBtn').classList.add('hidden');
             document.getElementById('infoModal').classList.remove('hidden');
         }
