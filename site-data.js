@@ -1,5 +1,29 @@
 // =========================================================================
-// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & LOGIN CONTROL FILE (v9)
+// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v12)
+// =========================================================================
+// [FOR WEBSITE BUILDER / ADMIN ONLY — Website par ye comments nahi dikhte]
+//
+// 1. DEFAULT LOGINS (Upload karne se pehle password zaroor badal lein):
+//    - Admin (GitHub sync / Download site-data.js): admin / admin@2026
+//    - Principal:      principal / principal@2026
+//    - Vice-Principal: vp / vp@2026
+//    - Instructors:    fitter, electrician, electronics, ictsm, diesel, welder (PIN: 1234)
+//    - TATA Courses:   tata1 se tata8 tak (PIN: 1234)
+//
+// 2. GITHUB SYNC KAISE KAREIN:
+//    - Instructors / Principal / VP apne dashboard se attendance, monthly test marks,
+//      notices aur media add kar sakte hain.
+//    - Admin login karke upar 'Download site-data.js' button dabayein aur us file ko
+//      GitHub repository me replace karke Commit changes kar dein.
+//
+// 3. MEDIA FOLDER PATHS:
+//    - Logo:           media/logo.png
+//    - Hero Banner:    media/campus-banner.jpg, campus-banner-2.jpg, ...
+//    - Administration: media/principal.jpg, media/vice-principal.jpg
+//    - Faculty:        media/faculty-1.jpg ... media/faculty-14.jpg
+//    - Trade Media:    media/trades/<trade>/{videos,pdfs,photos}/
+//    - TATA Courses:   media/tata-courses/course-<1..8>/{videos,pdfs,photos}/
+//    - Activities:     media/activities/<event>/{photos,videos}/
 // =========================================================================
 
 const SITE_DATA = {
@@ -10,11 +34,34 @@ const SITE_DATA = {
         email: "principal.itimadhubani@bihar.gov.in",
         phone: "Academic & Admission Cell, Govt. ITI Madhubani Sadar",
         officeHours: "Monday – Saturday: 10:00 AM to 5:00 PM",
-        heroSubtitle: "Government ITI Madhubani Sadar offers 6 NCVT regular trades and 8 TATA-affiliated short-term courses with mobile Instructor Login, auto Excel reports, and student attendance charts.",
+        heroSubtitle: "Government ITI Madhubani Sadar offers 6 NCVT regular trades and 8 TATA-affiliated short-term courses with Combined Monthly Test Results (1-2-3 Toppers), daily motivational quotes, attendance charts, and email doubt support.",
         principalQuote: "Our mission at Government ITI Madhubani Sadar is to bridge the gap between rural youth potential and modern industrial demand through disciplined workshop training and technical excellence."
     },
 
-    // Har trade/course instructor ka alag login ID & password (apne hisaab se badal lein)
+    motivationalQuotes: [
+        { text: "कौशल ही असली शक्ति है — हर दिन कुछ नया सीखो और अभ्यास करते रहो।", author: "Govt. ITI Madhubani Sadar" },
+        { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+        { text: "सपने वो नहीं जो हम नींद में देखते हैं, सपने वो हैं जो हमें नींद नहीं आने देते।", author: "Dr. A.P.J. Abdul Kalam" },
+        { text: "Hard work beats talent when talent doesn't work hard.", author: "Tim Notke" },
+        { text: "मंज़िल उन्हीं को मिलती है, जिनके सपनों में जान होती है।", author: "Motivational Thought" }
+    ],
+
+    monthlyResults: [
+        { rollNo: "ICT-26-01", name: "Priya Kumari",  trade: "ICTSM",               month: "Dec 2026", marks: 92 },
+        { rollNo: "ELC-26-01", name: "Suresh Prasad", trade: "Electrician",         month: "Dec 2026", marks: 88 },
+        { rollNo: "FIT-26-01", name: "Rahul Kumar",   trade: "Fitter",              month: "Dec 2026", marks: 85 },
+        { rollNo: "WLD-26-01", name: "Vikash Yadav",  trade: "Welder",              month: "Dec 2026", marks: 79 },
+        { rollNo: "ELM-26-01", name: "Ankit Jha",     trade: "Electronic Mechanic", month: "Dec 2026", marks: 76 },
+        { rollNo: "DSL-26-01", name: "Rakesh Kumar",  trade: "Mechanic Diesel",     month: "Dec 2026", marks: 72 },
+        { rollNo: "FIT-26-02", name: "Amit Kumar",    trade: "Fitter",              month: "Dec 2026", marks: 68 }
+    ],
+
+    adminLogins: [
+        { username: "admin",     password: "admin@2026",     role: "admin",     label: "Website Admin" },
+        { username: "principal", password: "principal@2026", role: "principal", label: "Principal" },
+        { username: "vp",        password: "vp@2026",        role: "vp",        label: "Vice-Principal" }
+    ],
+
     instructorLogins: [
         { username: "fitter",      password: "1234", source: "trade", index: 0 },
         { username: "electrician", password: "1234", source: "trade", index: 1 },
@@ -40,9 +87,9 @@ const SITE_DATA = {
     ],
 
     marqueeUpdates: [
-        "Instructors can now login from mobile to mark daily attendance and export Daily, Weekly, Monthly & Overall Excel reports.",
-        "Students can view their trade-wise Attendance Pie Chart (80% mandatory) and ask doubts directly on WhatsApp.",
-        "Admissions open for TATA-affiliated 8 Short-Term Industry 4.0 Courses."
+        "मासिक वस्तुनिष्ठ परीक्षा (100 अंक) के परिणाम एवं संयुक्त कॉलेज टॉपर्स (प्रथम, द्वितीय, तृतीय) घोषित!",
+        "बैनर के नीचे प्रतिदिन नया प्रेरक विचार (Thought of the Day) उपलब्ध है।",
+        "छात्र अपने ट्रेड पोर्टल में उपस्थिति पाई चार्ट (80% अनिवार्य) देख सकते हैं और ईमेल से प्रश्न पूछ सकते हैं।"
     ],
 
     notices: [
@@ -74,23 +121,23 @@ const SITE_DATA = {
     ],
 
     trades: [
-        { name: "Fitter (फिटर)", duration: "2 Years", icon: "fa-wrench", shortDesc: "Benchwork, lathe machining, pipe fitting, hydraulics & maintenance.", instructorName: "Fitter Trade Instructor", whatsapp: "919876543210", attendanceData: [{ rollNo: "FIT-26-01", name: "Rahul Kumar", present: 22, total: 24 }, { rollNo: "FIT-26-02", name: "Amit Kumar", present: 18, total: 24 }, { rollNo: "FIT-26-03", name: "Sohan Das", present: 20, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Electrician (इलेक्ट्रीशियन)", duration: "2 Years", icon: "fa-bolt", shortDesc: "Wiring, motors, transformers, switchgear & solar PV.", instructorName: "Electrician Trade Instructor", whatsapp: "919876543210", attendanceData: [{ rollNo: "ELC-26-01", name: "Suresh Prasad", present: 23, total: 24 }, { rollNo: "ELC-26-02", name: "Deepak Kumar", present: 17, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Electronic Mechanic (इलेक्ट्रॉनिक मैकेनिक)", duration: "2 Years", icon: "fa-microchip", shortDesc: "Analog/digital electronics, SMD soldering, PCB & automation.", instructorName: "Electronic Mechanic Instructor", whatsapp: "919876543210", attendanceData: [{ rollNo: "ELM-26-01", name: "Ankit Jha", present: 21, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "ICTSM (आईसीटीएसएम)", duration: "2 Years", icon: "fa-network-wired", shortDesc: "PC hardware, OS administration, LAN/WAN networking & servers.", instructorName: "ICTSM Trade Instructor", whatsapp: "919876543210", attendanceData: [{ rollNo: "ICT-26-01", name: "Priya Kumari", present: 24, total: 24 }, { rollNo: "ICT-26-02", name: "Neha Bharti", present: 19, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Mechanic Diesel (मैकेनिक डीजल)", duration: "1 Year", icon: "fa-truck-monster", shortDesc: "Diesel engine overhauling, CRDI fuel injection & turbochargers.", instructorName: "Mechanic Diesel Instructor", whatsapp: "919876543210", attendanceData: [{ rollNo: "DSL-26-01", name: "Rakesh Kumar", present: 20, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Welder (वेल्डर)", duration: "1 Year", icon: "fa-fire", shortDesc: "SMAW arc, gas, MIG/MAG, TIG welding & fabrication.", instructorName: "Welder Trade Instructor", whatsapp: "919876543210", attendanceData: [{ rollNo: "WLD-26-01", name: "Vikash Yadav", present: 20, total: 24 }, { rollNo: "WLD-26-02", name: "Manish Mahto", present: 16, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] }
+        { name: "Fitter (फिटर)", duration: "2 Years", icon: "fa-wrench", shortDesc: "Benchwork, lathe machining, pipe fitting, hydraulics & maintenance.", instructorName: "Fitter Trade Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [{ rollNo: "FIT-26-01", name: "Rahul Kumar", present: 22, total: 24 }, { rollNo: "FIT-26-02", name: "Amit Kumar", present: 18, total: 24 }, { rollNo: "FIT-26-03", name: "Sohan Das", present: 20, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Electrician (इलेक्ट्रीशियन)", duration: "2 Years", icon: "fa-bolt", shortDesc: "Wiring, motors, transformers, switchgear & solar PV.", instructorName: "Electrician Trade Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [{ rollNo: "ELC-26-01", name: "Suresh Prasad", present: 23, total: 24 }, { rollNo: "ELC-26-02", name: "Deepak Kumar", present: 17, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Electronic Mechanic (इलेक्ट्रॉनिक मैकेनिक)", duration: "2 Years", icon: "fa-microchip", shortDesc: "Analog/digital electronics, SMD soldering, PCB & automation.", instructorName: "Electronic Mechanic Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [{ rollNo: "ELM-26-01", name: "Ankit Jha", present: 21, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "ICTSM (आईसीटीएसएम)", duration: "2 Years", icon: "fa-network-wired", shortDesc: "PC hardware, OS administration, LAN/WAN networking & servers.", instructorName: "ICTSM Trade Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [{ rollNo: "ICT-26-01", name: "Priya Kumari", present: 24, total: 24 }, { rollNo: "ICT-26-02", name: "Neha Bharti", present: 19, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Mechanic Diesel (मैकेनिक डीजल)", duration: "1 Year", icon: "fa-truck-monster", shortDesc: "Diesel engine overhauling, CRDI fuel injection & turbochargers.", instructorName: "Mechanic Diesel Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [{ rollNo: "DSL-26-01", name: "Rakesh Kumar", present: 20, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Welder (वेल्डर)", duration: "1 Year", icon: "fa-fire", shortDesc: "SMAW arc, gas, MIG/MAG, TIG welding & fabrication.", instructorName: "Welder Trade Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [{ rollNo: "WLD-26-01", name: "Vikash Yadav", present: 20, total: 24 }, { rollNo: "WLD-26-02", name: "Manish Mahto", present: 16, total: 24 }], videos: [], pdfs: [], photos: [], notices: [] }
     ],
 
     tataCourses: [
-        { name: "Industrial Robotics & Automation", duration: "Short-Term", icon: "fa-robot", shortDesc: "Robotic arm operation, sensors, actuators & automation.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "CNC Programming & Machining", duration: "Short-Term", icon: "fa-cogs", shortDesc: "G-code/M-code programming, CNC turning & milling.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Advanced Welding (TIG / MIG / Robotic)", duration: "Short-Term", icon: "fa-fire-alt", shortDesc: "Modern industrial TIG, MIG & automated welding.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Electric Vehicle (EV) Technician", duration: "Short-Term", icon: "fa-charging-station", shortDesc: "EV BMS, motors, controllers & diagnostics.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Industrial Electrical & PLC", duration: "Short-Term", icon: "fa-bolt", shortDesc: "PLC ladder logic, VFD drives, SCADA & control panels.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "CAD / CAM & 3D Modeling", duration: "Short-Term", icon: "fa-cube", shortDesc: "3D product design, drafting & CNC toolpaths.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "IoT & Smart Manufacturing", duration: "Short-Term", icon: "fa-wifi", shortDesc: "Industry 4.0 sensors & smart factory monitoring.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
-        { name: "Mechatronics & Hydraulics", duration: "Short-Term", icon: "fa-tools", shortDesc: "Pneumatic/hydraulic circuits & maintenance.", instructorName: "TATA Lab Instructor", whatsapp: "919876543210", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] }
+        { name: "Industrial Robotics & Automation", duration: "Short-Term", icon: "fa-robot", shortDesc: "Robotic arm operation, sensors, actuators & automation.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "CNC Programming & Machining", duration: "Short-Term", icon: "fa-cogs", shortDesc: "G-code/M-code programming, CNC turning & milling.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Advanced Welding (TIG / MIG / Robotic)", duration: "Short-Term", icon: "fa-fire-alt", shortDesc: "Modern industrial TIG, MIG & automated welding.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Electric Vehicle (EV) Technician", duration: "Short-Term", icon: "fa-charging-station", shortDesc: "EV BMS, motors, controllers & diagnostics.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Industrial Electrical & PLC", duration: "Short-Term", icon: "fa-bolt", shortDesc: "PLC ladder logic, VFD drives, SCADA & control panels.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "CAD / CAM & 3D Modeling", duration: "Short-Term", icon: "fa-cube", shortDesc: "3D product design, drafting & CNC toolpaths.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "IoT & Smart Manufacturing", duration: "Short-Term", icon: "fa-wifi", shortDesc: "Industry 4.0 sensors & smart factory monitoring.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] },
+        { name: "Mechatronics & Hydraulics", duration: "Short-Term", icon: "fa-tools", shortDesc: "Pneumatic/hydraulic circuits & maintenance.", instructorName: "TATA Lab Instructor", email: "principal.itimadhubani@bihar.gov.in", attendanceData: [], videos: [], pdfs: [], photos: [], notices: [] }
     ],
 
     activities: [

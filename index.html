@@ -39,9 +39,9 @@
                 <a href="https://www.apprenticeshipindia.gov.in/" target="_blank" class="hover:text-amber-300 transition">Apprenticeship India</a>
                 <a href="https://bharatskills.gov.in/" target="_blank" class="hover:text-amber-300 transition">Bharat Skills</a>
             </div>
-            <div class="flex items-center gap-2.5">
-                <button onclick="openInstructorLogin()" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-[11px] px-3 py-1 rounded transition flex items-center gap-1.5">
-                    <i class="fas fa-user-lock"></i> Instructor Login
+            <div class="flex items-center gap-2">
+                <button onclick="openLoginModal()" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold text-[11px] px-3 py-1 rounded transition flex items-center gap-1.5">
+                    <i class="fas fa-user-lock"></i> Portal Login
                 </button>
                 <div class="relative hidden sm:block">
                     <input type="text" id="quickSearch" onkeyup="filterPortal()" placeholder="Search portal..." class="bg-emerald-950 text-white placeholder-emerald-300/60 text-xs rounded px-2.5 py-1 border border-emerald-800 focus:outline-none focus:border-amber-400 w-36 md:w-44">
@@ -82,13 +82,14 @@
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center space-x-1 md:space-x-2 text-sm font-medium overflow-x-auto py-1">
                 <a href="#home" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap bg-emerald-950/70"><i class="fas fa-home mr-1 text-amber-400"></i> Home</a>
+                <a href="#results" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold"><i class="fas fa-trophy mr-1"></i> Monthly Results</a>
                 <a href="#notices" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Notices</a>
                 <a href="#trades" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">NCVT Trades</a>
-                <a href="#tata-courses" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold"><i class="fas fa-industry mr-1"></i> TATA Courses (8)</a>
+                <a href="#tata-courses" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">TATA Courses (8)</a>
                 <a href="#faculty" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Faculty</a>
                 <a href="#activities" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Activities</a>
-                <button onclick="openInstructorLogin()" class="ml-auto px-3 py-2 rounded bg-amber-500 hover:bg-amber-400 text-emerald-950 text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
-                    <i class="fas fa-sign-in-alt"></i> Instructor Panel
+                <button onclick="openLoginModal()" class="ml-auto px-3 py-2 rounded bg-amber-500 hover:bg-amber-400 text-emerald-950 text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5">
+                    <i class="fas fa-sign-in-alt"></i> Admin / Staff Login
                 </button>
             </div>
         </div>
@@ -105,7 +106,7 @@
     </div>
 
     <!-- Hero Banner Section -->
-    <section id="home" class="relative hero-pattern text-white py-14 md:py-20 px-4 overflow-hidden min-h-[400px] flex items-center">
+    <section id="home" class="relative hero-pattern text-white py-14 md:py-20 px-4 overflow-hidden min-h-[380px] flex items-center">
         <div id="bannerSlidesContainer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-950/65 to-emerald-950/50 pointer-events-none"></div>
         <button id="bannerPrevBtn" onclick="changeBannerSlide(-1)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition"><i class="fas fa-chevron-left text-xs"></i></button>
@@ -122,12 +123,12 @@
                 </h2>
                 <p id="heroSubtitle" class="text-emerald-100 text-sm md:text-base leading-relaxed max-w-2xl"></p>
                 <div class="flex flex-wrap gap-3 pt-2">
-                    <a href="#trades" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
+                    <a href="#results" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
+                        <i class="fas fa-trophy mr-1"></i> Monthly Toppers & Results
+                    </a>
+                    <a href="#trades" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-5 py-2.5 rounded transition text-sm">
                         <i class="fas fa-chart-pie mr-1"></i> Student Trade Portal
                     </a>
-                    <button onclick="openInstructorLogin()" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-5 py-2.5 rounded transition text-sm">
-                        <i class="fas fa-user-lock mr-1"></i> Instructor Login (Mobile Entry)
-                    </button>
                 </div>
             </div>
             <div class="lg:col-span-5 grid grid-cols-2 gap-4">
@@ -142,21 +143,84 @@
                     <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">TATA Short-Term Courses</div>
                 </div>
                 <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
-                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-file-excel"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">Auto</div>
-                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Daily/Weekly/Monthly Excel</div>
+                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-trophy"></i></div>
+                    <div class="text-2xl md:text-3xl font-extrabold">100</div>
+                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Monthly MCQ Test Marks</div>
                 </div>
                 <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
-                    <div class="text-amber-400 text-2xl mb-2"><i class="fab fa-whatsapp"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">Direct</div>
+                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-envelope-open-text"></i></div>
+                    <div class="text-2xl md:text-3xl font-extrabold">Email</div>
                     <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Ask Doubt Support</div>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- DAILY MOTIVATIONAL QUOTE STRIP -->
+    <section class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-white border-b-4 border-amber-500">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-start md:items-center gap-3.5">
+                <div class="w-10 h-10 rounded-full bg-amber-500 text-emerald-950 flex items-center justify-center text-lg flex-shrink-0 shadow">
+                    <i class="fas fa-quote-left"></i>
+                </div>
+                <div>
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-amber-300 flex items-center gap-2">
+                        <span>आज का विचार • Thought of the Day</span>
+                        <span id="quoteSourceBadge" class="bg-white/15 text-emerald-100 px-2 py-0.5 rounded-full text-[9px] font-medium">Daily Inspiration</span>
+                    </div>
+                    <p id="dailyQuoteText" class="text-sm md:text-base font-medium italic text-white mt-0.5 leading-snug">आज का विचार लोड हो रहा है...</p>
+                    <p id="dailyQuoteAuthor" class="text-xs text-amber-200 font-semibold mt-0.5"></p>
+                </div>
+            </div>
+            <button onclick="loadDailyQuote(true)" class="flex-shrink-0 text-[11px] bg-white/10 hover:bg-amber-500 hover:text-emerald-950 border border-white/25 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                <i class="fas fa-sync-alt"></i> New Quote
+            </button>
+        </div>
+    </section>
+
+    <!-- MONTHLY OBJECTIVE TEST RESULTS & COMBINED 1-2-3 TOPPERS PODIUM -->
+    <section id="results" class="max-w-7xl mx-auto px-4 py-12">
+        <div class="text-center max-w-3xl mx-auto mb-8">
+            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                <i class="fas fa-trophy text-amber-600"></i> Monthly Objective Test • Out of 100 Marks
+            </span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-2">Monthly Exam Results & College Toppers</h2>
+            <p class="text-xs md:text-sm text-stone-600 mt-1">सभी ट्रेड्स के अंक मिलाकर प्रथम, द्वितीय एवं तृतीय स्थान (1st, 2nd &amp; 3rd Rank) तथा संपूर्ण परिणाम सूची।</p>
+        </div>
+
+        <div id="toppersPodium" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end mb-8 max-w-4xl mx-auto"></div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+            <div class="theme-emerald-nav text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-3">
+                <h3 class="font-bold text-sm md:text-base flex items-center gap-2"><i class="fas fa-list-ol text-amber-400"></i> All Students Monthly Result (Marks / 100)</h3>
+                <div class="flex flex-wrap gap-2">
+                    <select id="resFilterTrade" onchange="renderPublicResults()" class="text-xs bg-emerald-950 text-white border border-emerald-700 rounded-lg px-2.5 py-1.5 focus:outline-none">
+                        <option value="all">All Trades & Courses</option>
+                    </select>
+                    <input type="text" id="resSearchBox" onkeyup="renderPublicResults()" placeholder="रोल नं. या नाम खोजें..." class="text-xs bg-emerald-950 text-white placeholder-emerald-300/60 border border-emerald-700 rounded-lg px-3 py-1.5 w-44 focus:outline-none focus:border-amber-400">
+                </div>
+            </div>
+            <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+                <table class="w-full text-xs md:text-sm text-left">
+                    <thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0 border-b border-emerald-200">
+                        <tr>
+                            <th class="px-4 py-2.5 text-center">Rank</th>
+                            <th class="px-4 py-2.5">Roll No</th>
+                            <th class="px-4 py-2.5">Student Name</th>
+                            <th class="px-4 py-2.5">Trade / Course</th>
+                            <th class="px-4 py-2.5 text-center">Marks (/100)</th>
+                            <th class="px-4 py-2.5 text-center">Status</th>
+                            <th class="px-4 py-2.5 text-center">Marksheet</th>
+                        </tr>
+                    </thead>
+                    <tbody id="publicResultsBody" class="divide-y divide-stone-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
     <!-- Notice Board & Administration -->
-    <section id="notices" class="max-w-7xl mx-auto px-4 py-12">
+    <section id="notices" class="max-w-7xl mx-auto px-4 pb-12">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div class="lg:col-span-7 bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden">
                 <div class="theme-emerald-nav text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-2">
@@ -187,7 +251,7 @@
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-700">NCVT / DGT Craftsmen Training Scheme</span>
                 <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">Regular Engineering Trades (6)</h2>
-                <p class="text-xs md:text-sm text-stone-600 mt-2">Students apna <strong>Attendance Pie Chart (80%)</strong>, <strong>Ask Doubt (WhatsApp)</strong>, <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong> & <strong>Notices</strong> yahan dekh sakte hain.</p>
+                <p class="text-xs md:text-sm text-stone-600 mt-2">छात्र अपने ट्रेड पोर्टल में <strong>उपस्थिति पाई चार्ट (80%)</strong>, <strong>संदेह पूछें (ईमेल)</strong>, <strong>वीडियो</strong>, <strong>PDF नोट्स</strong>, <strong>फोटो</strong> एवं <strong>सूचनाएँ</strong> देख सकते हैं।</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tradesGrid"></div>
         </div>
@@ -200,7 +264,7 @@
                 <i class="fas fa-industry"></i> TATA Technologies Partnership • Industry 4.0
             </span>
             <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-2">TATA-Affiliated Short-Term Courses (8)</h2>
-            <p class="text-xs md:text-sm text-stone-600 mt-2">Har course ka alag Attendance Chart, Ask Doubt, PDF, Video aur Notice portal.</p>
+            <p class="text-xs md:text-sm text-stone-600 mt-2">प्रत्येक कोर्स के लिए अलग उपस्थिति चार्ट, ईमेल सहायता, PDF नोट्स, वीडियो और सूचनाएँ।</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="tataCoursesGrid"></div>
     </section>
@@ -263,7 +327,7 @@
         </div>
     </footer>
 
-    <!-- STUDENT-FACING MODAL (Trade Portal / Activity / Lightbox) -->
+    <!-- STUDENT-FACING MODAL -->
     <div id="infoModal" onclick="if(event.target === this) closeModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
         <div class="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-stone-200 overflow-hidden">
             <div class="theme-emerald-nav text-white px-5 py-3.5 flex justify-between items-center">
@@ -279,91 +343,86 @@
         </div>
     </div>
 
-    <!-- INSTRUCTOR LOGIN MODAL -->
+    <!-- UNIFIED LOGIN MODAL (Clean — No builder credentials shown publicly) -->
     <div id="loginModal" onclick="if(event.target === this) closeLoginModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-xl max-w-md w-full shadow-2xl border border-stone-200 overflow-hidden">
             <div class="theme-deep-green text-white px-5 py-4 flex justify-between items-center">
-                <h4 class="font-bold text-sm md:text-base flex items-center gap-2"><i class="fas fa-user-shield text-amber-400"></i> Instructor Login</h4>
+                <h4 class="font-bold text-sm md:text-base flex items-center gap-2"><i class="fas fa-user-shield text-amber-400"></i> Admin / Staff Login</h4>
                 <button onclick="closeLoginModal()" class="text-emerald-200 hover:text-white text-2xl leading-none">&times;</button>
             </div>
-            <form onsubmit="handleInstructorLogin(event)" class="p-5 space-y-4 text-xs">
+            <form onsubmit="handleLogin(event)" class="p-5 space-y-4 text-xs">
                 <div>
-                    <label class="font-bold text-stone-700 block mb-1">Username / Trade ID</label>
-                    <input type="text" id="loginUser" required placeholder="e.g., fitter, electrician, welder..." class="w-full border border-stone-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-emerald-700 text-sm">
+                    <label class="font-bold text-stone-700 block mb-1">Username / ID</label>
+                    <input type="text" id="loginUser" required placeholder="यूज़रनेम या आईडी दर्ज करें" class="w-full border border-stone-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-emerald-700 text-sm">
                 </div>
                 <div>
                     <label class="font-bold text-stone-700 block mb-1">Password / PIN</label>
-                    <input type="password" id="loginPass" required placeholder="Enter PIN" class="w-full border border-stone-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-emerald-700 text-sm">
+                    <input type="password" id="loginPass" required placeholder="पासवर्ड दर्ज करें" class="w-full border border-stone-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-emerald-700 text-sm">
                 </div>
                 <p id="loginError" class="hidden text-red-600 font-semibold"></p>
                 <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-sm transition">
                     <i class="fas fa-sign-in-alt mr-1"></i> Login to Dashboard
                 </button>
-                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-[11px] text-stone-700 leading-relaxed">
-                    <strong>Demo Logins</strong> (<code>site-data.js</code> me badal sakte hain):<br>
-                    <code>fitter</code> / <code>1234</code> &nbsp;|&nbsp; <code>electrician</code> / <code>1234</code> &nbsp;|&nbsp; <code>welder</code> / <code>1234</code><br>
-                    <code>ictsm</code> / <code>1234</code> &nbsp;|&nbsp; <code>electronics</code> / <code>1234</code> &nbsp;|&nbsp; <code>diesel</code> / <code>1234</code><br>
-                    <code>tata1</code>..<code>tata8</code> / <code>1234</code>
-                </div>
+                <p class="text-[11px] text-stone-500 text-center">लॉगिन आईडी या पासवर्ड के लिए संस्थान के व्यवस्थापक (Admin) से संपर्क करें।</p>
             </form>
         </div>
     </div>
 
-    <!-- INSTRUCTOR DASHBOARD MODAL (Mobile-Friendly Daily Attendance + Excel Reports + Media/Notice Feed) -->
+    <!-- ROLE-BASED DASHBOARD MODAL -->
     <div id="dashboardModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
         <div class="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]">
             <div class="theme-deep-green text-white px-5 py-3.5 flex justify-between items-center gap-2 flex-shrink-0">
                 <div class="min-w-0">
-                    <h4 id="dashTitle" class="font-bold text-sm md:text-base truncate"><i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> Instructor Dashboard</h4>
+                    <h4 id="dashTitle" class="font-bold text-sm md:text-base truncate"><i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> Dashboard</h4>
                     <p id="dashSubtitle" class="text-[11px] text-emerald-200 truncate"></p>
                 </div>
-                <button onclick="logoutInstructor()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex-shrink-0">
-                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
-                </button>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button id="adminOnlyDownloadBtn" onclick="exportUpdatedSiteData()" class="hidden bg-amber-500 hover:bg-amber-400 text-emerald-950 text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+                        <i class="fas fa-download"></i> Download site-data.js
+                    </button>
+                    <button onclick="logoutPortal()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                    </button>
+                </div>
             </div>
-            <div class="flex flex-wrap gap-1 px-4 pt-3 border-b border-stone-200 bg-stone-50 flex-shrink-0">
-                <button onclick="switchDashTab('att')" id="dtab-att" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-user-check mr-1 text-emerald-700"></i> Daily Attendance</button>
-                <button onclick="switchDashTab('reports')" id="dtab-reports" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600 hover:bg-stone-100"><i class="fas fa-file-excel mr-1 text-green-700"></i> Excel Reports</button>
-                <button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600 hover:bg-stone-100"><i class="fas fa-plus-circle mr-1 text-amber-600"></i> Add Media / Notice</button>
-                <button onclick="switchDashTab('students')" id="dtab-students" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600 hover:bg-stone-100"><i class="fas fa-users mr-1 text-blue-700"></i> Students</button>
-            </div>
+            <div id="dashTabsBar" class="flex flex-wrap gap-1 px-4 pt-3 border-b border-stone-200 bg-stone-50 flex-shrink-0"></div>
             <div id="dashBody" class="p-4 sm:p-5 overflow-y-auto flex-1 text-xs sm:text-sm"></div>
         </div>
     </div>
 
     <script src="site-data.js"></script>
     <script>
-        const STORAGE_ATT_LOG = 'iti_madhubani_att_logs_v9';
-        const STORAGE_CUSTOM_CONTENT = 'iti_madhubani_custom_content_v9';
-        const STORAGE_CUSTOM_STUDENTS = 'iti_madhubani_custom_students_v9';
+        const STORAGE_ATT_LOG = 'iti_madhubani_att_logs_v12';
+        const STORAGE_CUSTOM_CONTENT = 'iti_madhubani_custom_content_v12';
+        const STORAGE_CUSTOM_STUDENTS = 'iti_madhubani_custom_students_v12';
+        const STORAGE_CUSTOM_NOTICES = 'iti_madhubani_custom_notices_v12';
+        const STORAGE_MONTHLY_RESULTS = 'iti_madhubani_monthly_results_v12';
 
-        let activeInstructor = null; // { username, source, index, tradeKey, tradeName }
+        let activeSession = null;
         let loadedBanners = [], currentBannerIdx = 0, bannerInterval = null;
         let currentAttChart = null, currentCourseAttendanceRows = [];
 
-        // ===== STORAGE HELPERS =====
         function getAttLogs() { try { return JSON.parse(localStorage.getItem(STORAGE_ATT_LOG) || '{}'); } catch { return {}; } }
         function saveAttLogs(logs) { localStorage.setItem(STORAGE_ATT_LOG, JSON.stringify(logs)); }
         function getCustomContent() { try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_CONTENT) || '{}'); } catch { return {}; } }
         function saveCustomContent(c) { localStorage.setItem(STORAGE_CUSTOM_CONTENT, JSON.stringify(c)); }
         function getCustomStudents() { try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_STUDENTS) || '{}'); } catch { return {}; } }
         function saveCustomStudents(s) { localStorage.setItem(STORAGE_CUSTOM_STUDENTS, JSON.stringify(s)); }
+        function getCustomNotices() { try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_NOTICES) || '[]'); } catch { return []; } }
+        function saveCustomNotices(n) { localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(n)); }
+        function getCustomResults() { try { return JSON.parse(localStorage.getItem(STORAGE_MONTHLY_RESULTS) || '{}'); } catch { return {}; } }
+        function saveCustomResults(r) { localStorage.setItem(STORAGE_MONTHLY_RESULTS, JSON.stringify(r)); }
 
         function getTradeKey(source, idx) { return `${source}-${idx}`; }
-        function getTradeObj(source, idx) {
-            const list = source === 'tata' ? SITE_DATA.tataCourses : SITE_DATA.trades;
-            return list[idx];
-        }
+        function getTradeObj(source, idx) { return (source === 'tata' ? SITE_DATA.tataCourses : SITE_DATA.trades)[idx]; }
         function getMergedStudents(source, idx) {
-            const key = getTradeKey(source, idx);
-            const t = getTradeObj(source, idx);
+            const key = getTradeKey(source, idx), t = getTradeObj(source, idx);
             const custom = getCustomStudents()[key] || [];
             const base = (t.attendanceData || []).map(s => ({ rollNo: s.rollNo, name: s.name, basePresent: s.present || 0, baseTotal: s.total || 0 }));
             return [...base, ...custom.map(s => ({ rollNo: s.rollNo, name: s.name, basePresent: 0, baseTotal: 0 }))];
         }
         function getMergedMedia(source, idx) {
-            const key = getTradeKey(source, idx);
-            const t = getTradeObj(source, idx);
+            const key = getTradeKey(source, idx), t = getTradeObj(source, idx);
             const extra = getCustomContent()[key] || { videos: [], pdfs: [], photos: [], notices: [] };
             return {
                 videos: [...(extra.videos || []), ...(t.videos || [])],
@@ -372,33 +431,180 @@
                 notices: [...(extra.notices || []), ...(t.notices || [])]
             };
         }
-
-        // Compute attendance totals combining base + daily logs from instructor panel
+        function getMergedNotices() { return [...getCustomNotices(), ...(SITE_DATA.notices || [])]; }
         function computeStudentAttendance(source, idx) {
-            const key = getTradeKey(source, idx);
-            const logs = getAttLogs()[key] || {}; // { '2026-12-17': { 'FIT-26-01': 'P' | 'A' } }
-            const dates = Object.keys(logs);
-            const students = getMergedStudents(source, idx);
-            return students.map(s => {
+            const key = getTradeKey(source, idx), logs = getAttLogs()[key] || {}, dates = Object.keys(logs);
+            return getMergedStudents(source, idx).map(s => {
                 let p = s.basePresent, tot = s.baseTotal;
-                dates.forEach(d => {
-                    const st = logs[d][s.rollNo];
-                    if (st === 'P') { p++; tot++; }
-                    else if (st === 'A') { tot++; }
-                });
+                dates.forEach(d => { const st = logs[d][s.rollNo]; if (st === 'P') { p++; tot++; } else if (st === 'A') { tot++; } });
                 return { rollNo: s.rollNo, name: s.name, present: p, total: tot };
             });
         }
 
-        // ===== BANNER SLIDER =====
+        function getAllCombinedResults() {
+            const base = Array.isArray(SITE_DATA.monthlyResults) ? SITE_DATA.monthlyResults : [];
+            const customMap = getCustomResults();
+            const map = new Map();
+            base.forEach(r => map.set(`${r.trade}|${r.rollNo}`, { ...r, marks: Number(r.marks) || 0 }));
+            Object.values(customMap).forEach(arr => {
+                (arr || []).forEach(r => map.set(`${r.trade}|${r.rollNo}`, { ...r, marks: Number(r.marks) || 0 }));
+            });
+            const list = Array.from(map.values()).sort((a, b) => b.marks - a.marks);
+            let currentRank = 0, lastMarks = null;
+            list.forEach((item, idx) => {
+                if (item.marks !== lastMarks) { currentRank = idx + 1; lastMarks = item.marks; }
+                item.rank = currentRank;
+            });
+            return list;
+        }
+
+        function renderPublicResults() {
+            const all = getAllCombinedResults();
+            const tradeSel = document.getElementById('resFilterTrade');
+            const selected = tradeSel.value;
+
+            if (tradeSel.options.length <= 1) {
+                const tradesSet = new Set(all.map(r => r.trade));
+                SITE_DATA.trades.forEach(t => tradesSet.add(t.name.split(' (')[0]));
+                (SITE_DATA.tataCourses || []).forEach(c => tradesSet.add(c.name.split(' (')[0]));
+                tradesSet.forEach(tr => {
+                    const opt = document.createElement('option'); opt.value = tr; opt.textContent = tr;
+                    tradeSel.appendChild(opt);
+                });
+            }
+
+            const podiumEl = document.getElementById('toppersPodium');
+            const top3 = all.slice(0, 3);
+            if (!top3.length) {
+                podiumEl.innerHTML = `<div class="col-span-3 text-center text-xs text-stone-500 bg-white p-6 rounded-xl border border-dashed border-stone-300">अभी तक कोई मासिक परीक्षा परिणाम अपलोड नहीं किया गया है।</div>`;
+            } else {
+                const order = [top3[1], top3[0], top3[2]];
+                const styles = [
+                    { label: '2nd Rank', medal: '🥈', ring: 'border-slate-300 bg-white', badge: 'bg-slate-200 text-slate-800', h: 'md:mt-6' },
+                    { label: '1st Rank • Topper', medal: '🥇', ring: 'border-amber-400 bg-gradient-to-b from-amber-50 to-white shadow-lg', badge: 'bg-amber-400 text-emerald-950', h: '' },
+                    { label: '3rd Rank', medal: '🥉', ring: 'border-orange-300 bg-white', badge: 'bg-orange-200 text-orange-900', h: 'md:mt-8' }
+                ];
+                podiumEl.innerHTML = order.map((st, i) => {
+                    if (!st) return `<div class="hidden md:block"></div>`;
+                    const s = styles[i];
+                    return `
+                    <div class="rounded-2xl border-2 ${s.ring} ${s.h} p-5 text-center transition hover:-translate-y-1">
+                        <div class="text-4xl mb-1">${s.medal}</div>
+                        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${s.badge}">${s.label}</span>
+                        <h4 class="text-base font-extrabold text-emerald-950 mt-2 truncate">${st.name}</h4>
+                        <p class="text-[11px] font-semibold text-amber-700 truncate">${st.trade}</p>
+                        <p class="text-[10px] text-stone-500">${st.rollNo}</p>
+                        <div class="mt-3 pt-3 border-t border-stone-200">
+                            <span class="text-2xl font-black text-emerald-900">${st.marks}</span><span class="text-xs font-bold text-stone-500"> / 100</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            const q = (document.getElementById('resSearchBox').value || '').toLowerCase();
+            const filtered = all.filter(r =>
+                (selected === 'all' || r.trade === selected) &&
+                (String(r.rollNo).toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q))
+            );
+            const tbody = document.getElementById('publicResultsBody');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-stone-400">कोई परिणाम नहीं मिला।</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(r => {
+                const medal = r.rank === 1 ? '🥇 1' : (r.rank === 2 ? '🥈 2' : (r.rank === 3 ? '🥉 3' : `#${r.rank}`));
+                const status = r.marks >= 75 ? { t: 'Distinction', c: 'bg-emerald-100 text-emerald-800' }
+                             : r.marks >= 40 ? { t: 'Pass', c: 'bg-amber-100 text-amber-900' }
+                             : { t: 'Needs Focus', c: 'bg-red-100 text-red-800' };
+                const enc = encodeURIComponent(JSON.stringify(r));
+                return `<tr class="hover:bg-stone-50">
+                    <td class="px-4 py-2.5 text-center font-extrabold text-emerald-950">${medal}</td>
+                    <td class="px-4 py-2.5 font-semibold">${r.rollNo}</td>
+                    <td class="px-4 py-2.5 font-bold text-stone-800">${r.name}</td>
+                    <td class="px-4 py-2.5 text-stone-600">${r.trade}</td>
+                    <td class="px-4 py-2.5 text-center font-extrabold text-emerald-900">${r.marks} / 100</td>
+                    <td class="px-4 py-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${status.c}">${status.t}</span></td>
+                    <td class="px-4 py-2.5 text-center"><button onclick="openResultCard('${enc}')" class="text-[11px] font-bold bg-emerald-50 hover:bg-emerald-900 hover:text-white text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded transition">View Card</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openResultCard(encoded) {
+            const r = JSON.parse(decodeURIComponent(encoded));
+            const statusText = r.marks >= 75 ? 'DISTINCTION' : (r.marks >= 40 ? 'PASS' : 'NEEDS IMPROVEMENT');
+            const statusCls = r.marks >= 75 ? 'bg-emerald-600 text-white' : (r.marks >= 40 ? 'bg-amber-500 text-emerald-950' : 'bg-red-600 text-white');
+            document.getElementById('modalTitle').innerHTML = `<i class="fas fa-award text-amber-400"></i> Monthly Objective Test Result Card`;
+            document.getElementById('modalDownloadBtn').classList.add('hidden');
+            document.getElementById('modalContent').innerHTML = `
+                <div class="border-2 border-emerald-900 rounded-xl p-6 bg-stone-50 max-w-lg mx-auto space-y-4">
+                    <div class="text-center border-b-2 border-amber-500 pb-3">
+                        <h3 class="text-lg font-extrabold text-emerald-950">GOVERNMENT ITI MADHUBANI SADAR</h3>
+                        <p class="text-xs text-stone-600 font-semibold">Monthly Objective Test (MCQ) • ${r.month || 'Latest Month'}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div><span class="text-stone-500 block">Student Name</span><strong class="text-sm text-emerald-950">${r.name}</strong></div>
+                        <div><span class="text-stone-500 block">Roll Number</span><strong class="text-sm text-emerald-950">${r.rollNo}</strong></div>
+                        <div><span class="text-stone-500 block">Trade / Course</span><strong class="text-sm text-emerald-950">${r.trade}</strong></div>
+                        <div><span class="text-stone-500 block">Combined College Rank</span><strong class="text-sm text-amber-700">#${r.rank}</strong></div>
+                    </div>
+                    <div class="bg-white border border-stone-200 rounded-lg p-4 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-stone-500 font-semibold">Objective Test Score</div>
+                            <div class="text-3xl font-black text-emerald-950">${r.marks} <span class="text-base font-bold text-stone-400">/ 100</span></div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-full text-xs font-extrabold ${statusCls}">${statusText}</span>
+                    </div>
+                    <p class="text-[10px] text-center text-stone-400">प्रिंट बटन से इस अंकपत्र को PDF या प्रिंट के रूप में सुरक्षित करें।</p>
+                </div>`;
+            document.getElementById('infoModal').classList.remove('hidden');
+        }
+
+        async function loadDailyQuote(forceRandom = false) {
+            const textEl = document.getElementById('dailyQuoteText');
+            const authEl = document.getElementById('dailyQuoteAuthor');
+            const badgeEl = document.getElementById('quoteSourceBadge');
+            const fallbacks = (SITE_DATA && Array.isArray(SITE_DATA.motivationalQuotes) && SITE_DATA.motivationalQuotes.length)
+                ? SITE_DATA.motivationalQuotes
+                : [
+                    { text: "कौशल ही असली शक्ति है — हर दिन कुछ नया सीखो।", author: "Govt. ITI Madhubani Sadar" },
+                    { text: "Success is the sum of small efforts repeated day in and day out.", author: "Robert Collier" }
+                ];
+
+            const setFallback = () => {
+                const idx = forceRandom ? Math.floor(Math.random() * fallbacks.length) : (new Date().getDate() % fallbacks.length);
+                const q = fallbacks[idx];
+                textEl.innerText = `"${q.text}"`;
+                authEl.innerText = `— ${q.author}`;
+                badgeEl.innerText = 'Daily Inspiration';
+            };
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 3500);
+                const res = await fetch('https://dummyjson.com/quotes/random', { signal: controller.signal });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.quote) {
+                        textEl.innerText = `"${data.quote}"`;
+                        authEl.innerText = `— ${data.author || 'Unknown'}`;
+                        badgeEl.innerText = 'Live Online Quote';
+                        return;
+                    }
+                }
+                setFallback();
+            } catch (e) {
+                setFallback();
+            }
+        }
+
         function initBannerSlider() {
             const container = document.getElementById('bannerSlidesContainer');
             const slidesList = (typeof SITE_DATA !== 'undefined' && Array.isArray(SITE_DATA.bannerSlides) && SITE_DATA.bannerSlides.length > 0)
                 ? SITE_DATA.bannerSlides : [{ file: 'media/campus-banner.jpg', title: 'Government ITI Madhubani Sadar Campus' }];
             container.innerHTML = ''; loadedBanners = [];
             slidesList.forEach((slide, idx) => {
-                const img = document.createElement('img');
-                img.src = slide.file; img.alt = slide.title || 'Banner';
+                const img = document.createElement('img'); img.src = slide.file; img.alt = slide.title || 'Banner';
                 img.className = 'banner-slide absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none';
                 img.onload = function() {
                     loadedBanners.push({ el: img, file: slide.file, title: slide.title || 'Banner', idx });
@@ -429,15 +635,14 @@
             showBannerSlide(currentBannerIdx + step);
             if (bannerInterval) { clearInterval(bannerInterval); bannerInterval = setInterval(() => changeBannerSlide(1), 4500); }
         }
-
         function getInitials(name) {
             const parts = name.replace(/^(Mr\.|Mrs\.|Ms\.|Dr\.|Er\.|Md\.?)\s+/i, '').trim().split(/\s+/);
             return parts.length === 1 ? parts[0].substring(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
         }
 
-        // ===== RENDER PUBLIC SITE =====
         function renderSite() {
             initBannerSlider();
+            loadDailyQuote(false);
             if (typeof SITE_DATA === 'undefined') return;
             const info = SITE_DATA.institute;
             document.getElementById('instNameEn').innerText = info.nameEn;
@@ -455,8 +660,11 @@
                 `<span class="mx-6"><i class="fas fa-bullhorn text-amber-600 mr-1.5"></i> ${item}</span>`
             ).join('');
 
+            renderPublicResults();
+
+            const notices = getMergedNotices();
             const badgeColors = { event: 'bg-emerald-100 text-emerald-800', exam: 'bg-amber-100 text-amber-900', admission: 'bg-teal-100 text-teal-800', apprenticeship: 'bg-orange-100 text-orange-800' };
-            document.getElementById('noticeList').innerHTML = SITE_DATA.notices.map((n, idx) => `
+            document.getElementById('noticeList').innerHTML = notices.map((n, idx) => `
                 <div class="notice-item p-4 hover:bg-stone-50 transition flex items-start justify-between gap-4" data-category="${n.category}">
                     <div>
                         <div class="flex items-center gap-2 mb-1">
@@ -465,7 +673,7 @@
                             ${n.isNew ? '<span class="bg-red-100 text-red-700 text-[10px] font-bold px-1.5 py-0.5 rounded">NEW</span>' : ''}
                         </div>
                         <h4 class="text-sm font-semibold text-emerald-950">${n.title}</h4>
-                        <p class="text-xs text-stone-600 mt-1">${n.summary}</p>
+                        <p class="text-xs text-stone-600 mt-1">${n.summary || ''}</p>
                     </div>
                     <button onclick="openNoticeModal(${idx})" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold px-3 py-1.5 rounded border border-emerald-200 flex-shrink-0">View</button>
                 </div>
@@ -547,7 +755,7 @@
                     <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${item.shortDesc}</p>
                     <div class="grid grid-cols-2 gap-1.5 mt-3 text-[10px] font-semibold">
                         <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-1 rounded"><i class="fas fa-chart-pie text-emerald-700 mr-1"></i> Attendance</span>
-                        <span class="bg-green-50 text-green-900 border border-green-200 px-2 py-1 rounded"><i class="fab fa-whatsapp text-green-600 mr-1"></i> Ask Doubt</span>
+                        <span class="bg-blue-50 text-blue-900 border border-blue-200 px-2 py-1 rounded"><i class="fas fa-envelope text-blue-700 mr-1"></i> Ask Doubt</span>
                         <span class="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-1 rounded"><i class="fas fa-file-pdf text-red-500 mr-1"></i> PDF (${m.pdfs.length})</span>
                         <span class="bg-teal-50 text-teal-900 border border-teal-200 px-2 py-1 rounded"><i class="fas fa-video text-teal-600 mr-1"></i> Video (${m.videos.length})</span>
                     </div>
@@ -558,430 +766,261 @@
             </div>`;
         }
 
-        // ===== STUDENT-FACING TRADE MODAL =====
         function openCourseFolderModal(source, idx, activeTab = 'attendance') {
-            const t = getTradeObj(source, idx);
-            const m = getMergedMedia(source, idx);
+            const t = getTradeObj(source, idx), m = getMergedMedia(source, idx);
             document.getElementById('modalTitle').innerHTML = `<i class="fas fa-folder-open text-amber-400"></i> ${t.name} — Trade Portal`;
             document.getElementById('modalDownloadBtn').classList.add('hidden');
             const tabBtn = (id, label, icon) => `<button onclick="openCourseFolderModal('${source}', ${idx}, '${id}')" class="px-2.5 py-2 text-[11px] font-bold rounded-t-lg border-b-2 transition flex items-center gap-1 ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent hover:bg-stone-100'}"><i class="fas ${icon}"></i> ${label}</button>`;
             let bodyHtml = '';
 
             if (activeTab === 'attendance') {
-                const rows = computeStudentAttendance(source, idx);
-                currentCourseAttendanceRows = rows;
-                const totalStudents = rows.length;
+                const rows = computeStudentAttendance(source, idx); currentCourseAttendanceRows = rows;
                 let eligible = 0, short = 0, pctSum = 0;
                 rows.forEach(r => { const pct = r.total ? (r.present / r.total) * 100 : 0; pctSum += pct; if (pct >= 80) eligible++; else short++; });
-                const avg = totalStudents ? Math.round(pctSum / totalStudents) : 0;
-
+                const avg = rows.length ? Math.round(pctSum / rows.length) : 0;
                 bodyHtml = `
                     <div class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-stone-50 border border-stone-200 rounded-xl p-4">
                             <div class="md:col-span-5 flex flex-col items-center">
                                 <div class="w-44 h-44 relative"><canvas id="attPieChart"></canvas></div>
-                                <p class="text-[10px] text-stone-500 mt-2 font-semibold">80% Attendance Mandatory (NCVT Rule)</p>
+                                <p class="text-[10px] text-stone-500 mt-2 font-semibold">80% उपस्थिति अनिवार्य (NCVT नियम)</p>
                             </div>
                             <div class="md:col-span-7 grid grid-cols-2 gap-3 text-center">
-                                <div class="bg-white border border-stone-200 rounded-lg p-3"><div class="text-xl font-extrabold text-emerald-950">${totalStudents}</div><div class="text-[10px] text-stone-500 uppercase">Total Trainees</div></div>
+                                <div class="bg-white border border-stone-200 rounded-lg p-3"><div class="text-xl font-extrabold text-emerald-950">${rows.length}</div><div class="text-[10px] text-stone-500 uppercase">Total Trainees</div></div>
                                 <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div class="text-xl font-extrabold text-emerald-700">${eligible}</div><div class="text-[10px] text-emerald-800 uppercase">80%+ Eligible</div></div>
                                 <div class="bg-red-50 border border-red-200 rounded-lg p-3"><div class="text-xl font-extrabold text-red-700">${short}</div><div class="text-[10px] text-red-800 uppercase">Below 80%</div></div>
                                 <div class="bg-amber-50 border border-amber-200 rounded-lg p-3"><div class="text-xl font-extrabold text-amber-800">${avg}%</div><div class="text-[10px] text-amber-900 uppercase">Trade Avg</div></div>
                             </div>
                         </div>
-                        <input type="text" id="tradeAttSearch" onkeyup="filterTradeAttendanceTable()" placeholder="Apna Roll No ya Name search karein..." class="text-xs border border-stone-300 rounded-lg px-3 py-1.5 w-full sm:w-72 focus:outline-none focus:border-emerald-700">
+                        <input type="text" id="tradeAttSearch" onkeyup="filterTradeAttendanceTable()" placeholder="अपना रोल नं. या नाम खोजें..." class="text-xs border border-stone-300 rounded-lg px-3 py-1.5 w-full sm:w-72">
                         <div class="overflow-x-auto max-h-60 overflow-y-auto border border-stone-200 rounded-lg">
-                            <table class="w-full text-xs text-left">
-                                <thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0">
-                                    <tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th><th class="px-3 py-2 text-center">Present / Total</th><th class="px-3 py-2 text-center">%</th><th class="px-3 py-2 text-center">Status</th></tr>
-                                </thead>
-                                <tbody id="tradeAttTableBody" class="divide-y divide-stone-100"></tbody>
-                            </table>
+                            <table class="w-full text-xs text-left"><thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0"><tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th><th class="px-3 py-2 text-center">Present / Total</th><th class="px-3 py-2 text-center">%</th><th class="px-3 py-2 text-center">Status</th></tr></thead><tbody id="tradeAttTableBody" class="divide-y divide-stone-100"></tbody></table>
                         </div>
                     </div>`;
             } else if (activeTab === 'doubt') {
-                const phone = (t.whatsapp || '').replace(/\D/g, '');
+                const email = (t.email || SITE_DATA.institute.email || '').trim();
                 bodyHtml = `
-                    <div class="bg-green-50 border border-green-200 rounded-xl p-5 space-y-4">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5 space-y-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-full bg-green-600 text-white flex items-center justify-center text-2xl"><i class="fab fa-whatsapp"></i></div>
-                            <div><h5 class="text-sm font-bold text-emerald-950">Ask a Question — ${t.name}</h5><p class="text-xs text-stone-600">Instructor: <strong>${t.instructorName || 'Trade Instructor'}</strong></p></div>
+                            <div class="w-12 h-12 rounded-full bg-emerald-900 text-amber-400 flex items-center justify-center text-xl"><i class="fas fa-envelope-open-text"></i></div>
+                            <div><h5 class="text-sm font-bold text-emerald-950">Ask a Question via Email — ${t.name}</h5><p class="text-xs text-stone-600">Instructor: <strong>${t.instructorName || 'Trade Instructor'}</strong> | <code>${email}</code></p></div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                            <div><label class="font-semibold block mb-1">Aapka Naam</label><input id="doubtName" type="text" placeholder="e.g., Rahul Kumar" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></div>
-                            <div><label class="font-semibold block mb-1">Roll No</label><input id="doubtRoll" type="text" placeholder="e.g., FIT-26-01" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></div>
+                            <div><label class="font-semibold block mb-1">आपका नाम (Student Name)</label><input id="doubtName" type="text" placeholder="उदाहरण: राहुल कुमार" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></div>
+                            <div><label class="font-semibold block mb-1">रोल नंबर (Roll No)</label><input id="doubtRoll" type="text" placeholder="उदाहरण: FIT-26-01" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></div>
                         </div>
-                        <div class="text-xs"><label class="font-semibold block mb-1">Apna Sawaal / Doubt Likhein</label><textarea id="doubtMsg" rows="3" placeholder="Topic ya practical ke baare me doubt likhein..." class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></textarea></div>
-                        <button onclick="sendWhatsAppDoubt('${phone}', '${t.name.replace(/'/g, "\'")}')" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg flex items-center justify-center gap-2"><i class="fab fa-whatsapp text-base"></i> Send Question on WhatsApp</button>
+                        <div class="text-xs"><label class="font-semibold block mb-1">विषय / टॉपिक (Subject)</label><input id="doubtSubject" type="text" placeholder="उदाहरण: लेथ टर्निंग प्रैक्टिकल से संबंधित प्रश्न" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></div>
+                        <div class="text-xs"><label class="font-semibold block mb-1">अपना सवाल / संदेह लिखें (Question)</label><textarea id="doubtMsg" rows="3" placeholder="यहाँ अपना प्रश्न विस्तार से लिखें..." class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></textarea></div>
+                        <button onclick="sendEmailDoubt('${email}', '${t.name.replace(/'/g, "\'")}')" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold text-xs px-5 py-2.5 rounded-lg flex items-center gap-2"><i class="fas fa-paper-plane"></i> ईमेल द्वारा प्रश्न भेजें</button>
                     </div>`;
             } else if (activeTab === 'videos') {
                 bodyHtml = m.videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + m.videos.map(v => /\.(mp4|webm|ogg)$/i.test(v.file)
-                    ? `<div class="bg-stone-50 border border-stone-200 rounded-lg p-3"><div class="text-xs font-bold text-emerald-950 mb-2">${v.title}</div><video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-48"></video></div>`
-                    : `<a href="${v.file}" target="_blank" class="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-lg"><span class="text-xs font-bold text-emerald-950 truncate">${v.title}</span><span class="text-[11px] font-bold text-white bg-emerald-900 px-2.5 py-1 rounded">Watch</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No videos added yet.</p>`;
+                    ? `<div class="bg-stone-50 border border-stone-200 rounded-lg p-3"><div class="text-xs font-bold mb-2">${v.title}</div><video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-48"></video></div>`
+                    : `<a href="${v.file}" target="_blank" class="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-lg"><span class="text-xs font-bold truncate">${v.title}</span><span class="text-[11px] font-bold text-white bg-emerald-900 px-2.5 py-1 rounded">Watch</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">अभी कोई वीडियो उपलब्ध नहीं है।</p>`;
             } else if (activeTab === 'pdfs') {
-                bodyHtml = m.pdfs.length ? `<div class="space-y-2">` + m.pdfs.map(p => `<a href="${p.file}" target="_blank" class="flex items-center justify-between p-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg"><div class="min-w-0"><div class="text-xs font-bold text-stone-900 truncate"><i class="fas fa-file-pdf text-red-600 mr-1.5"></i>${p.title}</div><div class="text-[10px] text-stone-500 truncate">${p.file}</div></div><span class="text-[11px] font-bold text-emerald-950 bg-white border border-emerald-300 px-3 py-1 rounded">Open PDF</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No PDF notes added yet.</p>`;
+                bodyHtml = m.pdfs.length ? `<div class="space-y-2">` + m.pdfs.map(p => `<a href="${p.file}" target="_blank" class="flex items-center justify-between p-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg"><div class="min-w-0"><div class="text-xs font-bold truncate"><i class="fas fa-file-pdf text-red-600 mr-1.5"></i>${p.title}</div></div><span class="text-[11px] font-bold text-emerald-950 bg-white border border-emerald-300 px-3 py-1 rounded">Open PDF</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">अभी कोई PDF नोट्स उपलब्ध नहीं हैं।</p>`;
             } else if (activeTab === 'photos') {
-                bodyHtml = m.photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + m.photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${t.name}')" class="cursor-pointer bg-stone-50 border border-stone-200 rounded-lg overflow-hidden"><div class="h-36 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-image text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No photos added yet.</p>`;
+                bodyHtml = m.photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + m.photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${t.name}')" class="cursor-pointer bg-stone-50 border rounded-lg overflow-hidden"><div class="h-36 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-image text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">अभी कोई फोटो उपलब्ध नहीं है।</p>`;
             } else {
-                bodyHtml = m.notices.length ? `<div class="space-y-3">` + m.notices.map(nt => `<div class="bg-orange-50 border-l-4 border-orange-600 p-3.5 rounded-r-lg"><div class="flex justify-between mb-1"><h5 class="text-xs font-bold text-emerald-950">${nt.title}</h5><span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-orange-200">${nt.date}</span></div><p class="text-xs text-stone-700">${nt.details}</p>${nt.pdfFile ? `<a href="${nt.pdfFile}" target="_blank" class="inline-block mt-1.5 text-[11px] font-bold text-emerald-900 underline">Open Attachment</a>` : ''}</div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No notices for this trade yet.</p>`;
+                bodyHtml = m.notices.length ? `<div class="space-y-3">` + m.notices.map(nt => `<div class="bg-orange-50 border-l-4 border-orange-600 p-3.5 rounded-r-lg"><div class="flex justify-between mb-1"><h5 class="text-xs font-bold text-emerald-950">${nt.title}</h5><span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-orange-200">${nt.date}</span></div><p class="text-xs text-stone-700">${nt.details}</p></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">इस ट्रेड के लिए अभी कोई सूचना नहीं है।</p>`;
             }
 
-            document.getElementById('modalContent').innerHTML = `
-                <div class="space-y-4">
-                    <div class="flex flex-wrap gap-1 border-b border-stone-200">
-                        ${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}
-                        ${tabBtn('doubt', 'Ask Doubt', 'fa-whatsapp')}
-                        ${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}
-                        ${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}
-                        ${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}
-                        ${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}
-                    </div>
-                    <div>${bodyHtml}</div>
-                </div>`;
+            document.getElementById('modalContent').innerHTML = `<div class="space-y-4"><div class="flex flex-wrap gap-1 border-b border-stone-200">${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}${tabBtn('doubt', 'Ask Doubt (Email)', 'fa-envelope')}${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}</div><div>${bodyHtml}</div></div>`;
             document.getElementById('infoModal').classList.remove('hidden');
 
             if (activeTab === 'attendance') {
                 const rows = currentCourseAttendanceRows;
-                let eligible = 0, short = 0;
-                rows.forEach(r => { if ((r.total ? (r.present / r.total) * 100 : 0) >= 80) eligible++; else short++; });
+                let eligible = 0, short = 0; rows.forEach(r => { if ((r.total ? (r.present / r.total) * 100 : 0) >= 80) eligible++; else short++; });
                 const ctx = document.getElementById('attPieChart').getContext('2d');
                 if (currentAttChart) currentAttChart.destroy();
-                currentAttChart = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: { labels: ['80%+ Eligible', 'Below 80%'], datasets: [{ data: [eligible, short], backgroundColor: ['#059669', '#dc2626'], borderColor: '#fff', borderWidth: 3 }] },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }, cutout: '58%' }
-                });
+                currentAttChart = new Chart(ctx, { type: 'doughnut', data: { labels: ['80%+ Eligible', 'Below 80%'], datasets: [{ data: [eligible, short], backgroundColor: ['#059669', '#dc2626'], borderColor: '#fff', borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }, cutout: '58%' } });
                 renderTradeAttendanceRows(rows);
             }
         }
-
         function renderTradeAttendanceRows(rows) {
             const tbody = document.getElementById('tradeAttTableBody');
-            if (!rows.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">No student attendance records yet.</td></tr>`; return; }
-            tbody.innerHTML = rows.map(r => {
-                const pct = r.total ? Math.round((r.present / r.total) * 100) : 0;
-                const ok = pct >= 80;
-                return `<tr class="hover:bg-stone-50"><td class="px-3 py-2 font-semibold">${r.rollNo}</td><td class="px-3 py-2">${r.name}</td><td class="px-3 py-2 text-center">${r.present} / ${r.total}</td><td class="px-3 py-2 text-center font-bold ${ok ? 'text-emerald-700' : 'text-red-700'}">${pct}%</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${ok ? 'Eligible' : 'Low'}</span></td></tr>`;
-            }).join('');
+            if (!rows.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">अभी कोई उपस्थिति रिकॉर्ड नहीं है।</td></tr>`; return; }
+            tbody.innerHTML = rows.map(r => { const pct = r.total ? Math.round((r.present / r.total) * 100) : 0; const ok = pct >= 80; return `<tr class="hover:bg-stone-50"><td class="px-3 py-2 font-semibold">${r.rollNo}</td><td class="px-3 py-2">${r.name}</td><td class="px-3 py-2 text-center">${r.present} / ${r.total}</td><td class="px-3 py-2 text-center font-bold ${ok ? 'text-emerald-700' : 'text-red-700'}">${pct}%</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${ok ? 'Eligible' : 'Low'}</span></td></tr>`; }).join('');
         }
-        function filterTradeAttendanceTable() {
-            const q = document.getElementById('tradeAttSearch').value.toLowerCase();
-            renderTradeAttendanceRows(currentCourseAttendanceRows.filter(r => String(r.rollNo).toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q)));
-        }
-        function sendWhatsAppDoubt(phone, tradeName) {
-            const name = document.getElementById('doubtName').value.trim();
-            const roll = document.getElementById('doubtRoll').value.trim();
-            const msg = document.getElementById('doubtMsg').value.trim();
-            if (!name || !msg) { alert('Please apna naam aur doubt zaroor likhein.'); return; }
-            if (!phone) { alert('Is trade ka WhatsApp number set nahi hai.'); return; }
-            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello Sir, I am ${name} (${roll || 'N/A'}) from ${tradeName} at Govt. ITI Madhubani Sadar.
+        function filterTradeAttendanceTable() { const q = document.getElementById('tradeAttSearch').value.toLowerCase(); renderTradeAttendanceRows(currentCourseAttendanceRows.filter(r => String(r.rollNo).toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q))); }
+        function sendEmailDoubt(email, tradeName) {
+            const name = document.getElementById('doubtName').value.trim(), roll = document.getElementById('doubtRoll').value.trim(), subj = document.getElementById('doubtSubject').value.trim() || `Doubt - ${tradeName}`, msg = document.getElementById('doubtMsg').value.trim();
+            if (!name || !msg) { alert('कृपया अपना नाम और सवाल अवश्य लिखें।'); return; }
+            window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(`Respected Sir,
 
-My Question:
-${msg}`)}`, '_blank');
+Name: ${name}
+Roll No: ${roll || 'N/A'}
+Trade: ${tradeName}
+
+Question:
+${msg}`)}`;
         }
 
-        // ===== INSTRUCTOR LOGIN & DASHBOARD =====
-        function openInstructorLogin() {
-            document.getElementById('loginError').classList.add('hidden');
-            document.getElementById('loginModal').classList.remove('hidden');
-        }
+        // ===== UNIFIED LOGIN =====
+        function openLoginModal() { document.getElementById('loginError').classList.add('hidden'); document.getElementById('loginModal').classList.remove('hidden'); }
         function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
-
-        function handleInstructorLogin(e) {
+        function handleLogin(e) {
             e.preventDefault();
-            const u = document.getElementById('loginUser').value.trim().toLowerCase();
-            const p = document.getElementById('loginPass').value.trim();
-            const creds = (SITE_DATA.instructorLogins || []).find(x => x.username.toLowerCase() === u && x.password === p);
-            if (!creds) {
-                const err = document.getElementById('loginError');
-                err.innerText = 'Galat Username ya Password! Kripya dobara try karein.';
-                err.classList.remove('hidden');
-                return;
+            const u = document.getElementById('loginUser').value.trim().toLowerCase(), p = document.getElementById('loginPass').value.trim();
+            const matchedAdmin = (SITE_DATA.adminLogins || []).find(x => x.username.toLowerCase() === u && x.password === p);
+            if (matchedAdmin) { activeSession = { role: matchedAdmin.role, username: matchedAdmin.username, label: matchedAdmin.label || matchedAdmin.role.toUpperCase() }; closeLoginModal(); openDashboard(); return; }
+            const matchedInst = (SITE_DATA.instructorLogins || []).find(x => x.username.toLowerCase() === u && x.password === p);
+            if (matchedInst) { const t = getTradeObj(matchedInst.source, matchedInst.index); activeSession = { role: 'instructor', username: matchedInst.username, source: matchedInst.source, index: matchedInst.index, tradeKey: getTradeKey(matchedInst.source, matchedInst.index), tradeName: t.name }; closeLoginModal(); openDashboard(); return; }
+            const err = document.getElementById('loginError'); err.innerText = 'गलत यूज़रनेम या पासवर्ड! कृपया दोबारा जाँच करें।'; err.classList.remove('hidden');
+        }
+        function openDashboard() {
+            const isAdmin = activeSession.role === 'admin', isLeadership = isAdmin || activeSession.role === 'principal' || activeSession.role === 'vp';
+            document.getElementById('adminOnlyDownloadBtn').classList.toggle('hidden', !isAdmin);
+            const tabsBar = document.getElementById('dashTabsBar');
+            if (isLeadership) {
+                document.getElementById('dashTitle').innerHTML = `<i class="fas fa-user-shield text-amber-400 mr-1.5"></i> ${activeSession.label} Dashboard`;
+                document.getElementById('dashSubtitle').innerText = isAdmin ? 'Full Admin Access' : 'Leadership View • Overview & Notices';
+                tabsBar.innerHTML = `<button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950">All Trades Overview</button><button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Master Notices</button>${isAdmin ? `<button onclick="switchLeadershipTab('sync')" id="ltab-sync" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Data Export</button>` : ''}`;
+                document.getElementById('dashboardModal').classList.remove('hidden'); switchLeadershipTab('overview');
+            } else {
+                document.getElementById('dashTitle').innerHTML = `<i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> ${activeSession.tradeName}`;
+                document.getElementById('dashSubtitle').innerText = `Instructor: ${activeSession.username}`;
+                tabsBar.innerHTML = `<button onclick="switchDashTab('att')" id="dtab-att" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-user-check mr-1"></i> Attendance</button><button onclick="switchDashTab('results')" id="dtab-results" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-trophy mr-1 text-amber-600"></i> Monthly Test (100)</button><button onclick="switchDashTab('reports')" id="dtab-reports" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-green-700"></i> Excel Reports</button><button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('students')" id="dtab-students" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-users mr-1"></i> Students</button>`;
+                document.getElementById('dashboardModal').classList.remove('hidden'); switchDashTab('att');
             }
-            const t = getTradeObj(creds.source, creds.index);
-            activeInstructor = { username: creds.username, source: creds.source, index: creds.index, tradeKey: getTradeKey(creds.source, creds.index), tradeName: t.name };
-            closeLoginModal();
-            document.getElementById('dashTitle').innerHTML = `<i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> ${t.name}`;
-            document.getElementById('dashSubtitle').innerText = `Logged in as: ${creds.username} • Mobile-Friendly Instructor Portal`;
-            document.getElementById('dashboardModal').classList.remove('hidden');
-            switchDashTab('att');
         }
+        function logoutPortal() { activeSession = null; document.getElementById('dashboardModal').classList.add('hidden'); renderSite(); }
 
-        function logoutInstructor() {
-            activeInstructor = null;
-            document.getElementById('dashboardModal').classList.add('hidden');
-            renderSite();
+        function switchLeadershipTab(tab) {
+            ['overview', 'notices', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            const body = document.getElementById('dashBody');
+            if (tab === 'overview') {
+                const buildRows = (arr, source) => arr.map((t, idx) => { const rows = computeStudentAttendance(source, idx); const total = rows.length; const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length; const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0; return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${source === 'tata' ? 'TATA' : 'NCVT'}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`; }).join('');
+                body.innerHTML = `<div class="overflow-x-auto border rounded-lg"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">Trade / Course</th><th class="px-3 py-2 text-center">Type</th><th class="px-3 py-2 text-center">Students</th><th class="px-3 py-2 text-center">80%+ Eligible</th><th class="px-3 py-2 text-center">Below 80%</th><th class="px-3 py-2 text-center">Avg %</th></tr></thead><tbody class="divide-y">${buildRows(SITE_DATA.trades, 'trade')}${buildRows(SITE_DATA.tataCourses || [], 'tata')}</tbody></table></div>`;
+            } else if (tab === 'notices') {
+                body.innerHTML = `<form onsubmit="addMasterNotice(event)" class="bg-stone-50 border rounded-xl p-4 space-y-3 text-xs"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="mnTitle" required placeholder="सूचना का शीर्षक (Notice Title)" class="border rounded-lg px-3 py-2 bg-white"><select id="mnCat" class="border rounded-lg px-3 py-2 bg-white font-semibold"><option value="exam">Exam</option><option value="admission">Admission</option><option value="event">Event</option><option value="apprenticeship">Apprenticeship</option></select></div><input id="mnSummary" placeholder="संक्षिप्त विवरण (Short summary)" class="w-full border rounded-lg px-3 py-2 bg-white"><textarea id="mnDetails" required rows="3" placeholder="पूर्ण सूचना विवरण..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea><button type="submit" class="bg-emerald-900 text-white font-bold px-5 py-2 rounded-lg">सूचना प्रकाशित करें</button><p id="mnFeedback" class="hidden text-emerald-700 font-bold"></p></form>`;
+            } else {
+                body.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-4 text-xs"><h5 class="font-bold text-sm">Admin Data Export</h5><p>सभी ट्रेड्स की उपस्थिति, मासिक परीक्षा परिणाम (100 अंक), सूचनाएँ एवं मीडिया अपडेट को सुरक्षित रूप से डाउनलोड करें।</p><button onclick="exportUpdatedSiteData()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-3 rounded-lg text-sm shadow"><i class="fas fa-download mr-1.5"></i> Download Updated site-data.js</button></div>`;
+            }
         }
+        function addMasterNotice(e) { e.preventDefault(); const n = getCustomNotices(); n.unshift({ title: document.getElementById('mnTitle').value.trim(), date: new Date().toISOString().split('T')[0], category: document.getElementById('mnCat').value, isNew: true, summary: document.getElementById('mnSummary').value.trim(), details: document.getElementById('mnDetails').value.trim(), pdfFile: '' }); saveCustomNotices(n); const fb = document.getElementById('mnFeedback'); fb.innerText = '✓ सूचना मुख्य सूचना पट्ट पर जोड़ दी गई है।'; fb.classList.remove('hidden'); e.target.reset(); }
 
         function switchDashTab(tab) {
-            ['att', 'reports', 'media', 'students'].forEach(t => {
-                const btn = document.getElementById('dtab-' + t);
-                if (t === tab) { btn.className = 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950'; }
-                else { btn.className = 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600 hover:bg-stone-100'; }
-            });
-            const body = document.getElementById('dashBody');
-            const { source, index, tradeKey } = activeInstructor;
+            ['att', 'results', 'reports', 'media', 'students'].forEach(t => { const b = document.getElementById('dtab-' + t); b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            const body = document.getElementById('dashBody'), { source, index, tradeKey, tradeName } = activeSession;
+            const shortTrade = tradeName.split(' (')[0];
 
             if (tab === 'att') {
                 const today = new Date().toISOString().split('T')[0];
-                body.innerHTML = `
-                    <div class="space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 p-3 rounded-lg">
-                            <div class="flex items-center gap-2">
-                                <label class="font-bold text-emerald-950 text-xs">Date:</label>
-                                <input type="date" id="attEntryDate" value="${today}" onchange="renderDashAttendanceList()" class="border border-stone-300 rounded px-2.5 py-1.5 text-xs bg-white font-semibold">
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="markAllDash('P')" class="text-[11px] bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded">All Present</button>
-                                <button onclick="markAllDash('A')" class="text-[11px] bg-red-600 text-white font-bold px-2.5 py-1.5 rounded">All Absent</button>
-                            </div>
-                        </div>
-                        <div id="dashAttList" class="space-y-2"></div>
-                        <button onclick="saveDashDailyAttendance()" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg text-sm transition shadow">
-                            <i class="fas fa-save mr-1"></i> Save Today's Attendance
-                        </button>
-                        <p id="dashAttSavedMsg" class="hidden text-center text-emerald-700 font-bold text-xs"></p>
-                    </div>`;
+                body.innerHTML = `<div class="space-y-4"><div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 p-3 rounded-lg"><div class="flex items-center gap-2"><label class="font-bold text-xs">Date:</label><input type="date" id="attEntryDate" value="${today}" onchange="renderDashAttendanceList()" class="border rounded px-2.5 py-1.5 text-xs bg-white font-semibold"></div><div class="flex gap-2"><button onclick="markAllDash('P')" class="text-[11px] bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded">All Present</button><button onclick="markAllDash('A')" class="text-[11px] bg-red-600 text-white font-bold px-2.5 py-1.5 rounded">All Absent</button></div></div><div id="dashAttList" class="space-y-2"></div><button onclick="saveDashDailyAttendance()" class="w-full bg-emerald-900 text-white font-bold py-3 rounded-lg text-sm">उपस्थिति सुरक्षित करें (Save)</button><p id="dashAttSavedMsg" class="hidden text-center text-emerald-700 font-bold text-xs"></p></div>`;
                 renderDashAttendanceList();
-            } else if (tab === 'reports') {
-                const today = new Date().toISOString().split('T')[0];
-                const month = today.slice(0, 7);
-                body.innerHTML = `
-                    <div class="space-y-4">
-                        <p class="text-xs text-stone-600 bg-amber-50 border border-amber-200 p-3 rounded-lg">
-                            <i class="fas fa-info-circle text-amber-600 mr-1"></i> Neeche diye buttons se aap is trade ka <strong>Daily, Weekly, Monthly aur Overall Excel (.xlsx)</strong> report seedhe download kar sakte hain.
-                        </p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div class="border border-stone-200 rounded-xl p-4 bg-stone-50 space-y-2">
-                                <div class="font-bold text-emerald-950 text-xs"><i class="fas fa-calendar-day text-emerald-700 mr-1"></i> Daily Excel Report</div>
-                                <input type="date" id="repDailyDate" value="${today}" class="w-full border rounded px-2 py-1.5 text-xs bg-white">
-                                <button onclick="downloadExcelReport('daily')" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg text-xs"><i class="fas fa-download mr-1"></i> Download Daily .xlsx</button>
-                            </div>
-                            <div class="border border-stone-200 rounded-xl p-4 bg-stone-50 space-y-2">
-                                <div class="font-bold text-emerald-950 text-xs"><i class="fas fa-calendar-week text-amber-600 mr-1"></i> Weekly Report (Last 7 Days)</div>
-                                <p class="text-[11px] text-stone-500">Aaj tak ke pichhle 7 dino ka attendance summary.</p>
-                                <button onclick="downloadExcelReport('weekly')" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg text-xs"><i class="fas fa-download mr-1"></i> Download Weekly .xlsx</button>
-                            </div>
-                            <div class="border border-stone-200 rounded-xl p-4 bg-stone-50 space-y-2">
-                                <div class="font-bold text-emerald-950 text-xs"><i class="fas fa-calendar-alt text-teal-700 mr-1"></i> Monthly Excel Report</div>
-                                <input type="month" id="repMonth" value="${month}" class="w-full border rounded px-2 py-1.5 text-xs bg-white">
-                                <button onclick="downloadExcelReport('monthly')" class="w-full bg-teal-800 hover:bg-teal-700 text-white font-bold py-2 rounded-lg text-xs"><i class="fas fa-download mr-1"></i> Download Monthly .xlsx</button>
-                            </div>
-                            <div class="border border-stone-200 rounded-xl p-4 bg-stone-50 space-y-2">
-                                <div class="font-bold text-emerald-950 text-xs"><i class="fas fa-layer-group text-blue-700 mr-1"></i> Overall Summary Report</div>
-                                <p class="text-[11px] text-stone-500">Ab tak ki saari attendance, % aur 80% Eligibility status.</p>
-                                <button onclick="downloadExcelReport('overall')" class="w-full bg-stone-800 hover:bg-stone-700 text-white font-bold py-2 rounded-lg text-xs"><i class="fas fa-download mr-1"></i> Download Overall .xlsx</button>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (tab === 'media') {
-                body.innerHTML = `
-                    <div class="space-y-4">
-                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-stone-700 leading-relaxed">
-                            <strong>Kaise kaam karta hai:</strong> Yahan se aap Video (YouTube link/MP4 path), PDF link, Photo link ya Trade Notice add karenge toh wo turant website par dikhne lagega. <strong>Sabhi users ke liye GitHub par live karne</strong> ke liye neeche se updated <code>site-data.js</code> download karke GitHub par upload kar dein.
-                        </div>
-                        <form onsubmit="addInstructorContent(event)" class="space-y-3 border border-stone-200 rounded-xl p-4 bg-stone-50 text-xs">
-                            <div>
-                                <label class="font-bold block mb-1">Content Type</label>
-                                <select id="mcType" onchange="toggleMcFields()" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold">
-                                    <option value="notice">Trade Notice</option>
-                                    <option value="video">Video Lecture (YouTube / MP4 Link)</option>
-                                    <option value="pdf">PDF Notes (Drive / GitHub Link)</option>
-                                    <option value="photo">Photo (URL / media/ path)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="font-bold block mb-1">Title</label>
-                                <input id="mcTitle" required type="text" placeholder="e.g., Practical Exam Schedule / Lathe Notes PDF" class="w-full border rounded-lg px-3 py-2 bg-white">
-                            </div>
-                            <div id="mcFileWrap" class="hidden">
-                                <label class="font-bold block mb-1">File Link / URL (YouTube, Google Drive ya media/...)</label>
-                                <input id="mcFile" type="text" placeholder="https://... ya media/trades/..." class="w-full border rounded-lg px-3 py-2 bg-white">
-                            </div>
-                            <div id="mcDetailsWrap">
-                                <label class="font-bold block mb-1">Notice Details</label>
-                                <textarea id="mcDetails" rows="3" placeholder="Notice ka poora message likhein..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea>
-                            </div>
-                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg"><i class="fas fa-plus mr-1"></i> Publish to Trade Portal</button>
-                            <p id="mcFeedback" class="hidden text-emerald-700 font-bold text-center"></p>
-                        </form>
-                        <button onclick="exportUpdatedSiteData()" class="w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-2.5 rounded-lg text-xs">
-                            <i class="fas fa-download mr-1"></i> Download Updated site-data.js (For GitHub Live Sync)
-                        </button>
-                    </div>`;
-            } else if (tab === 'students') {
+            } else if (tab === 'results') {
                 const students = getMergedStudents(source, index);
+                const curMonth = new Date().toISOString().slice(0, 7);
+                const existing = (getCustomResults()[tradeKey] || []);
+                const existingMap = {}; existing.forEach(x => existingMap[x.rollNo] = x.marks);
+                (SITE_DATA.monthlyResults || []).filter(x => x.trade === shortTrade).forEach(x => { if (existingMap[x.rollNo] === undefined) existingMap[x.rollNo] = x.marks; });
                 body.innerHTML = `
-                    <div class="space-y-4">
-                        <form onsubmit="addStudentToTrade(event)" class="flex flex-wrap gap-2 bg-stone-50 border border-stone-200 p-3 rounded-lg text-xs">
-                            <input id="newStuRoll" required type="text" placeholder="Roll No (e.g. FIT-26-05)" class="border rounded px-3 py-2 flex-1 min-w-[130px] bg-white">
-                            <input id="newStuName" required type="text" placeholder="Student Full Name" class="border rounded px-3 py-2 flex-1 min-w-[160px] bg-white">
-                            <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-user-plus mr-1"></i> Add</button>
-                        </form>
-                        <div class="border border-stone-200 rounded-lg overflow-hidden">
-                            <table class="w-full text-xs text-left">
-                                <thead class="bg-emerald-50 text-emerald-950 font-bold"><tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th></tr></thead>
-                                <tbody class="divide-y divide-stone-100">${students.map(s => `<tr><td class="px-3 py-2 font-semibold">${s.rollNo}</td><td class="px-3 py-2">${s.name}</td></tr>`).join('')}</tbody>
-                            </table>
+                    <form onsubmit="saveDashMonthlyResults(event)" class="space-y-4">
+                        <div class="bg-amber-50 border border-amber-200 p-3 rounded-lg flex flex-wrap justify-between items-center gap-2 text-xs">
+                            <span><strong>मासिक वस्तुनिष्ठ परीक्षा अंक प्रविष्टि (100 अंक)</strong> — सुरक्षित करते ही संस्थान का संयुक्त 1-2-3 रैंक पोडियम अद्यतन हो जाएगा।</span>
+                            <input type="month" id="resEntryMonth" value="${curMonth}" class="border rounded px-2 py-1 bg-white font-semibold">
                         </div>
-                    </div>`;
+                        <div class="space-y-2">
+                            ${students.map(s => `
+                                <div class="flex items-center justify-between p-3 bg-white border rounded-lg gap-3">
+                                    <div><div class="font-bold text-emerald-950 text-xs sm:text-sm">${s.name}</div><div class="text-[11px] text-stone-500">${s.rollNo}</div></div>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="number" min="0" max="100" data-roll="${s.rollNo}" data-name="${s.name}" value="${existingMap[s.rollNo] !== undefined ? existingMap[s.rollNo] : ''}" placeholder="0-100" class="res-mark-input w-20 border border-stone-300 rounded-lg px-2.5 py-1.5 text-center font-bold text-sm focus:outline-none focus:border-emerald-700">
+                                        <span class="text-xs font-bold text-stone-400">/100</span>
+                                    </div>
+                                </div>`).join('')}
+                        </div>
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-3 rounded-lg text-sm shadow"><i class="fas fa-trophy mr-1"></i> अंक सुरक्षित करें (/100)</button>
+                        <p id="resSavedMsg" class="hidden text-center text-emerald-700 font-bold text-xs"></p>
+                    </form>`;
+            } else if (tab === 'reports') {
+                const today = new Date().toISOString().split('T')[0], month = today.slice(0, 7);
+                body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Daily Excel Report</div><input type="date" id="repDailyDate" value="${today}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('daily')" class="w-full bg-emerald-800 text-white font-bold py-2 rounded-lg text-xs">Download Daily .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Weekly Report (Last 7 Days)</div><p class="text-[11px] text-stone-500">पिछले 7 दिनों का सारांश।</p><button onclick="downloadExcelReport('weekly')" class="w-full bg-amber-600 text-white font-bold py-2 rounded-lg text-xs">Download Weekly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Monthly Excel Report</div><input type="month" id="repMonth" value="${month}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('monthly')" class="w-full bg-teal-800 text-white font-bold py-2 rounded-lg text-xs">Download Monthly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Overall Summary Report</div><p class="text-[11px] text-stone-500">संपूर्ण उपस्थिति एवं प्रतिशत।</p><button onclick="downloadExcelReport('overall')" class="w-full bg-stone-800 text-white font-bold py-2 rounded-lg text-xs">Download Overall .xlsx</button></div></div>`;
+            } else if (tab === 'media') {
+                body.innerHTML = `<form onsubmit="addInstructorContent(event)" class="space-y-3 border rounded-xl p-4 bg-stone-50 text-xs"><div><label class="font-bold block mb-1">Content Type</label><select id="mcType" onchange="toggleMcFields()" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold"><option value="notice">Trade Notice</option><option value="video">Video Lecture</option><option value="pdf">PDF Notes</option><option value="photo">Photo</option></select></div><div><label class="font-bold block mb-1">Title</label><input id="mcTitle" required type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div><div id="mcFileWrap" class="hidden"><label class="font-bold block mb-1">File Link / URL</label><input id="mcFile" type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div><div id="mcDetailsWrap"><label class="font-bold block mb-1">Notice Details</label><textarea id="mcDetails" rows="3" class="w-full border rounded-lg px-3 py-2 bg-white"></textarea></div><button type="submit" class="w-full bg-emerald-900 text-white font-bold py-2.5 rounded-lg">ट्रेड पोर्टल पर जोड़ें</button><p id="mcFeedback" class="hidden text-emerald-700 font-bold text-center"></p></form>`;
+            } else {
+                const students = getMergedStudents(source, index);
+                body.innerHTML = `<div class="space-y-4"><form onsubmit="addStudentToTrade(event)" class="flex flex-wrap gap-2 bg-stone-50 border p-3 rounded-lg text-xs"><input id="newStuRoll" required placeholder="रोल नंबर (Roll No)" class="border rounded px-3 py-2 flex-1 bg-white"><input id="newStuName" required placeholder="छात्र का पूरा नाम" class="border rounded px-3 py-2 flex-1 bg-white"><button type="submit" class="bg-emerald-900 text-white font-bold px-4 py-2 rounded-lg">जोड़ें</button></form><div class="border rounded-lg overflow-hidden"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th></tr></thead><tbody class="divide-y">${students.map(s => `<tr><td class="px-3 py-2 font-semibold">${s.rollNo}</td><td class="px-3 py-2">${s.name}</td></tr>`).join('')}</tbody></table></div></div>`;
             }
         }
 
+        function saveDashMonthlyResults(e) {
+            e.preventDefault();
+            const { tradeKey, tradeName } = activeSession;
+            const shortTrade = tradeName.split(' (')[0];
+            const month = document.getElementById('resEntryMonth').value;
+            const inputs = document.querySelectorAll('.res-mark-input');
+            const arr = [];
+            inputs.forEach(inp => {
+                if (inp.value !== '') {
+                    arr.push({ rollNo: inp.dataset.roll, name: inp.dataset.name, trade: shortTrade, month, marks: Math.min(100, Math.max(0, Number(inp.value) || 0)) });
+                }
+            });
+            const store = getCustomResults(); store[tradeKey] = arr; saveCustomResults(store);
+            const msg = document.getElementById('resSavedMsg');
+            msg.innerText = `✓ ${arr.length} छात्रों के अंक (/100) सुरक्षित हो गए हैं।`;
+            msg.classList.remove('hidden');
+        }
+
         function renderDashAttendanceList() {
-            const { source, index, tradeKey } = activeInstructor;
+            const { source, index, tradeKey } = activeSession;
             const date = document.getElementById('attEntryDate').value;
             const dayLog = (getAttLogs()[tradeKey] && getAttLogs()[tradeKey][date]) ? getAttLogs()[tradeKey][date] : {};
             const students = getMergedStudents(source, index);
-            document.getElementById('dashAttList').innerHTML = students.map(s => {
-                const st = dayLog[s.rollNo] || 'P';
-                return `
-                <div class="flex items-center justify-between p-3 bg-white border border-stone-200 rounded-lg gap-2">
-                    <div class="min-w-0">
-                        <div class="font-bold text-emerald-950 text-xs sm:text-sm truncate">${s.name}</div>
-                        <div class="text-[11px] text-stone-500">${s.rollNo}</div>
-                    </div>
-                    <div class="flex gap-1.5 flex-shrink-0">
-                        <button type="button" data-roll="${s.rollNo}" onclick="setStuStatus('${s.rollNo}', 'P')" id="btnP-${s.rollNo}" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'P' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-stone-100 text-stone-600 border-stone-300'}">P</button>
-                        <button type="button" data-roll="${s.rollNo}" onclick="setStuStatus('${s.rollNo}', 'A')" id="btnA-${s.rollNo}" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${st === 'A' ? 'bg-red-600 text-white border-red-600' : 'bg-stone-100 text-stone-600 border-stone-300'}">A</button>
-                    </div>
-                </div>`;
-            }).join('');
+            document.getElementById('dashAttList').innerHTML = students.map(s => { const st = dayLog[s.rollNo] || 'P'; return `<div class="flex items-center justify-between p-3 bg-white border rounded-lg gap-2"><div class="min-w-0"><div class="font-bold text-xs sm:text-sm truncate">${s.name}</div><div class="text-[11px] text-stone-500">${s.rollNo}</div></div><div class="flex gap-1.5"><button type="button" onclick="setStuStatus('${s.rollNo}', 'P')" id="btnP-${s.rollNo}" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${st === 'P' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-stone-100 text-stone-600'}">P</button><button type="button" onclick="setStuStatus('${s.rollNo}', 'A')" id="btnA-${s.rollNo}" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${st === 'A' ? 'bg-red-600 text-white border-red-600' : 'bg-stone-100 text-stone-600'}">A</button></div></div>`; }).join('');
         }
-
         window._tempDayStatus = {};
         function setStuStatus(roll, status) {
             window._tempDayStatus[roll] = status;
             const bp = document.getElementById('btnP-' + roll), ba = document.getElementById('btnA-' + roll);
-            if (status === 'P') {
-                bp.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-700 text-white border-emerald-700';
-                ba.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-stone-100 text-stone-600 border-stone-300';
-            } else {
-                ba.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-red-600 text-white border-red-600';
-                bp.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition bg-stone-100 text-stone-600 border-stone-300';
-            }
+            bp.className = status === 'P' ? 'px-3 py-1.5 rounded-lg text-xs font-bold border bg-emerald-700 text-white border-emerald-700' : 'px-3 py-1.5 rounded-lg text-xs font-bold border bg-stone-100 text-stone-600';
+            ba.className = status === 'A' ? 'px-3 py-1.5 rounded-lg text-xs font-bold border bg-red-600 text-white border-red-600' : 'px-3 py-1.5 rounded-lg text-xs font-bold border bg-stone-100 text-stone-600';
         }
-        function markAllDash(status) {
-            getMergedStudents(activeInstructor.source, activeInstructor.index).forEach(s => setStuStatus(s.rollNo, status));
-        }
+        function markAllDash(status) { getMergedStudents(activeSession.source, activeSession.index).forEach(s => setStuStatus(s.rollNo, status)); }
         function saveDashDailyAttendance() {
-            const { source, index, tradeKey } = activeInstructor;
-            const date = document.getElementById('attEntryDate').value;
-            const logs = getAttLogs();
-            if (!logs[tradeKey]) logs[tradeKey] = {};
+            const { source, index, tradeKey } = activeSession, date = document.getElementById('attEntryDate').value;
+            const logs = getAttLogs(); if (!logs[tradeKey]) logs[tradeKey] = {};
             const dayObj = logs[tradeKey][date] || {};
-            getMergedStudents(source, index).forEach(s => {
-                dayObj[s.rollNo] = window._tempDayStatus[s.rollNo] || dayObj[s.rollNo] || 'P';
-            });
-            logs[tradeKey][date] = dayObj;
-            saveAttLogs(logs);
-            window._tempDayStatus = {};
-            const msg = document.getElementById('dashAttSavedMsg');
-            msg.innerText = `✓ Attendance saved for ${date}! Students apna updated chart dekh sakte hain.`;
-            msg.classList.remove('hidden');
+            getMergedStudents(source, index).forEach(s => { dayObj[s.rollNo] = window._tempDayStatus[s.rollNo] || dayObj[s.rollNo] || 'P'; });
+            logs[tradeKey][date] = dayObj; saveAttLogs(logs); window._tempDayStatus = {};
+            const msg = document.getElementById('dashAttSavedMsg'); msg.innerText = `✓ ${date} की उपस्थिति सुरक्षित हो गई।`; msg.classList.remove('hidden');
         }
-
         function downloadExcelReport(type) {
-            const { source, index, tradeKey, tradeName } = activeInstructor;
-            const logs = getAttLogs()[tradeKey] || {};
-            const students = getMergedStudents(source, index);
-            const allDates = Object.keys(logs).sort();
-            let sheetRows = [];
-            let fileName = `${tradeKey}_${type}_attendance.xlsx`;
-
-            if (type === 'daily') {
-                const d = document.getElementById('repDailyDate').value;
-                const day = logs[d] || {};
-                sheetRows = students.map(s => ({ 'Date': d, 'Roll No': s.rollNo, 'Student Name': s.name, 'Status': day[s.rollNo] === 'A' ? 'Absent' : (day[s.rollNo] === 'P' ? 'Present' : 'Not Marked') }));
-                fileName = `${tradeKey}_daily_${d}.xlsx`;
-            } else if (type === 'weekly') {
-                const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6);
-                const cutStr = cutoff.toISOString().split('T')[0];
-                const weekDates = allDates.filter(d => d >= cutStr);
-                sheetRows = students.map(s => {
-                    let p = 0, t = 0; const row = { 'Roll No': s.rollNo, 'Student Name': s.name };
-                    weekDates.forEach(d => { const st = logs[d][s.rollNo]; row[d] = st || '-'; if (st === 'P') { p++; t++; } else if (st === 'A') t++; });
-                    row['Present'] = p; row['Total Days'] = t; row['%'] = t ? Math.round((p / t) * 100) + '%' : '0%';
-                    return row;
-                });
-                fileName = `${tradeKey}_weekly_report.xlsx`;
-            } else if (type === 'monthly') {
-                const m = document.getElementById('repMonth').value;
-                const mDates = allDates.filter(d => d.startsWith(m));
-                sheetRows = students.map(s => {
-                    let p = 0, t = 0; const row = { 'Roll No': s.rollNo, 'Student Name': s.name };
-                    mDates.forEach(d => { const st = logs[d][s.rollNo]; row[d] = st || '-'; if (st === 'P') { p++; t++; } else if (st === 'A') t++; });
-                    row['Present'] = p; row['Total Days'] = t; row['%'] = t ? Math.round((p / t) * 100) + '%' : '0%';
-                    return row;
-                });
-                fileName = `${tradeKey}_monthly_${m}.xlsx`;
-            } else {
-                const overall = computeStudentAttendance(source, index);
-                sheetRows = overall.map(r => {
-                    const pct = r.total ? Math.round((r.present / r.total) * 100) : 0;
-                    return { 'Roll No': r.rollNo, 'Student Name': r.name, 'Present': r.present, 'Total Classes': r.total, 'Percentage': pct + '%', 'Status (80% Rule)': pct >= 80 ? 'Eligible' : 'Short Attendance' };
-                });
-                fileName = `${tradeKey}_overall_report.xlsx`;
-            }
-
-            const ws = XLSX.utils.json_to_sheet(sheetRows.length ? sheetRows : [{ Info: 'No attendance entries recorded yet.' }]);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
-            XLSX.writeFile(wb, fileName);
+            const { source, index, tradeKey } = activeSession, logs = getAttLogs()[tradeKey] || {}, students = getMergedStudents(source, index), allDates = Object.keys(logs).sort();
+            let sheetRows = [], fileName = `${tradeKey}_${type}_attendance.xlsx`;
+            if (type === 'daily') { const d = document.getElementById('repDailyDate').value, day = logs[d] || {}; sheetRows = students.map(s => ({ 'Date': d, 'Roll No': s.rollNo, 'Student Name': s.name, 'Status': day[s.rollNo] === 'A' ? 'Absent' : (day[s.rollNo] === 'P' ? 'Present' : 'Not Marked') })); }
+            else if (type === 'weekly') { const cut = new Date(); cut.setDate(cut.getDate() - 6); const cutStr = cut.toISOString().split('T')[0]; const wDates = allDates.filter(d => d >= cutStr); sheetRows = students.map(s => { let p = 0, t = 0; const row = { 'Roll No': s.rollNo, 'Student Name': s.name }; wDates.forEach(d => { const st = logs[d][s.rollNo]; row[d] = st || '-'; if (st === 'P') { p++; t++; } else if (st === 'A') t++; }); row['Present'] = p; row['Total Days'] = t; row['%'] = t ? Math.round((p / t) * 100) + '%' : '0%'; return row; }); }
+            else if (type === 'monthly') { const m = document.getElementById('repMonth').value, mDates = allDates.filter(d => d.startsWith(m)); sheetRows = students.map(s => { let p = 0, t = 0; const row = { 'Roll No': s.rollNo, 'Student Name': s.name }; mDates.forEach(d => { const st = logs[d][s.rollNo]; row[d] = st || '-'; if (st === 'P') { p++; t++; } else if (st === 'A') t++; }); row['Present'] = p; row['Total Days'] = t; row['%'] = t ? Math.round((p / t) * 100) + '%' : '0%'; return row; }); }
+            else { sheetRows = computeStudentAttendance(source, index).map(r => { const pct = r.total ? Math.round((r.present / r.total) * 100) : 0; return { 'Roll No': r.rollNo, 'Student Name': r.name, 'Present': r.present, 'Total Classes': r.total, 'Percentage': pct + '%', 'Status': pct >= 80 ? 'Eligible' : 'Low' }; }); }
+            const ws = XLSX.utils.json_to_sheet(sheetRows.length ? sheetRows : [{ Info: 'No attendance entries yet.' }]);
+            const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Attendance'); XLSX.writeFile(wb, fileName);
         }
-
-        function toggleMcFields() {
-            const tp = document.getElementById('mcType').value;
-            document.getElementById('mcFileWrap').classList.toggle('hidden', tp === 'notice');
-            document.getElementById('mcDetailsWrap').classList.toggle('hidden', tp !== 'notice');
-        }
+        function toggleMcFields() { const tp = document.getElementById('mcType').value; document.getElementById('mcFileWrap').classList.toggle('hidden', tp === 'notice'); document.getElementById('mcDetailsWrap').classList.toggle('hidden', tp !== 'notice'); }
         function addInstructorContent(e) {
-            e.preventDefault();
-            const key = activeInstructor.tradeKey;
-            const tp = document.getElementById('mcType').value;
-            const title = document.getElementById('mcTitle').value.trim();
-            const file = document.getElementById('mcFile').value.trim();
-            const details = document.getElementById('mcDetails').value.trim();
-            const store = getCustomContent();
-            if (!store[key]) store[key] = { videos: [], pdfs: [], photos: [], notices: [] };
-            if (tp === 'notice') {
-                store[key].notices.unshift({ title, date: new Date().toISOString().split('T')[0], details, pdfFile: '' });
-            } else {
-                store[key][tp + 's'].unshift({ title, file: file || '#' });
-            }
-            saveCustomContent(store);
-            const fb = document.getElementById('mcFeedback');
-            fb.innerText = `✓ Added "${title}"! Trade portal me reflect ho gaya hai.`;
-            fb.classList.remove('hidden');
-            e.target.reset();
-            toggleMcFields();
+            e.preventDefault(); const key = activeSession.tradeKey, tp = document.getElementById('mcType').value, title = document.getElementById('mcTitle').value.trim(), file = document.getElementById('mcFile').value.trim(), details = document.getElementById('mcDetails').value.trim();
+            const store = getCustomContent(); if (!store[key]) store[key] = { videos: [], pdfs: [], photos: [], notices: [] };
+            if (tp === 'notice') store[key].notices.unshift({ title, date: new Date().toISOString().split('T')[0], details, pdfFile: '' });
+            else store[key][tp + 's'].unshift({ title, file: file || '#' });
+            saveCustomContent(store); const fb = document.getElementById('mcFeedback'); fb.innerText = `✓ "${title}" सफलतापूर्वक जोड़ दिया गया।`; fb.classList.remove('hidden'); e.target.reset(); toggleMcFields();
         }
-        function addStudentToTrade(e) {
-            e.preventDefault();
-            const roll = document.getElementById('newStuRoll').value.trim().toUpperCase();
-            const name = document.getElementById('newStuName').value.trim();
-            const s = getCustomStudents();
-            const k = activeInstructor.tradeKey;
-            if (!s[k]) s[k] = [];
-            s[k].push({ rollNo: roll, name });
-            saveCustomStudents(s);
-            switchDashTab('students');
-        }
+        function addStudentToTrade(e) { e.preventDefault(); const roll = document.getElementById('newStuRoll').value.trim().toUpperCase(), name = document.getElementById('newStuName').value.trim(); const s = getCustomStudents(), k = activeSession.tradeKey; if (!s[k]) s[k] = []; s[k].push({ rollNo: roll, name }); saveCustomStudents(s); switchDashTab('students'); }
+
         function exportUpdatedSiteData() {
+            if (!activeSession || activeSession.role !== 'admin') { alert('यह विकल्प केवल Admin के लिए उपलब्ध है।'); return; }
             const cloned = JSON.parse(JSON.stringify(SITE_DATA));
+            cloned.notices = getMergedNotices();
+            cloned.monthlyResults = getAllCombinedResults();
             const mergeInto = (arr, source) => arr.forEach((t, i) => {
-                const m = getMergedMedia(source, i);
-                t.videos = m.videos; t.pdfs = m.pdfs; t.photos = m.photos; t.notices = m.notices;
+                const m = getMergedMedia(source, i); t.videos = m.videos; t.pdfs = m.pdfs; t.photos = m.photos; t.notices = m.notices;
                 t.attendanceData = computeStudentAttendance(source, i);
             });
-            mergeInto(cloned.trades, 'trade');
-            mergeInto(cloned.tataCourses || [], 'tata');
-            const out = `// Updated site-data.js exported from Instructor Portal\nconst SITE_DATA = ${JSON.stringify(cloned, null, 2)};\n`;
+            mergeInto(cloned.trades, 'trade'); mergeInto(cloned.tataCourses || [], 'tata');
+            const out = `// Updated site-data.js exported by Admin\nconst SITE_DATA = ${JSON.stringify(cloned, null, 2)};\n`;
             const blob = new Blob([out], { type: 'application/javascript' });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'site-data.js'; a.click();
         }
 
-        // ===== ACTIVITY, NOTICES, LIGHTBOX =====
         function openActivityModal(actIdx, activeTab = 'photos') {
             const act = SITE_DATA.activities[actIdx];
             document.getElementById('modalTitle').innerHTML = `<i class="fas fa-folder-open text-amber-400"></i> ${act.title}`;
@@ -989,35 +1028,24 @@ ${msg}`)}`, '_blank');
             const photos = act.photos || [], videos = act.videos || [];
             const tabBtn = (id, label, icon, count) => `<button onclick="openActivityModal(${actIdx}, '${id}')" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 transition ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent'}"><i class="fas ${icon} mr-1"></i> ${label} (${count})</button>`;
             const bodyHtml = activeTab === 'photos'
-                ? (photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${act.title}')" class="cursor-pointer bg-stone-50 border rounded-lg overflow-hidden"><div class="h-40 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-camera text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">No photos yet.</p>`)
-                : (videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => `<div class="bg-stone-50 border rounded-lg p-3"><div class="text-xs font-bold mb-2">${v.title}</div><video src="${v.file}" controls class="w-full rounded bg-black max-h-48"></video></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">No videos yet.</p>`);
+                ? (photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${act.title}')" class="cursor-pointer bg-stone-50 border rounded-lg overflow-hidden"><div class="h-40 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-camera text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">अभी कोई फोटो उपलब्ध नहीं है।</p>`)
+                : (videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => `<div class="bg-stone-50 border rounded-lg p-3"><div class="text-xs font-bold mb-2">${v.title}</div><video src="${v.file}" controls class="w-full rounded bg-black max-h-48"></video></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">अभी कोई वीडियो उपलब्ध नहीं है।</p>`);
             document.getElementById('modalContent').innerHTML = `<div class="space-y-4"><p class="text-xs bg-emerald-50 border border-emerald-200 p-3 rounded-lg"><strong>${act.date || ''}:</strong> ${act.description}</p><div class="flex gap-1 border-b">${tabBtn('photos', 'Photos', 'fa-images', photos.length)}${tabBtn('videos', 'Videos', 'fa-video', videos.length)}</div><div>${bodyHtml}</div></div>`;
             document.getElementById('infoModal').classList.remove('hidden');
         }
-        function filterNotices(cat, btn) {
-            document.querySelectorAll('.notice-tab').forEach(t => { t.classList.remove('bg-amber-500', 'text-emerald-950', 'font-bold'); t.classList.add('bg-emerald-900', 'text-white'); });
-            btn.classList.remove('bg-emerald-900', 'text-white'); btn.classList.add('bg-amber-500', 'text-emerald-950', 'font-bold');
-            document.querySelectorAll('.notice-item').forEach(i => { i.style.display = (cat === 'all' || i.getAttribute('data-category') === cat) ? 'flex' : 'none'; });
-        }
-        function filterFaculty(dept, btn) {
-            document.querySelectorAll('.fac-tab').forEach(t => { t.classList.remove('bg-emerald-950', 'text-white', 'font-bold'); t.classList.add('bg-stone-100', 'text-stone-800'); });
-            btn.classList.remove('bg-stone-100', 'text-stone-800'); btn.classList.add('bg-emerald-950', 'text-white', 'font-bold');
-            document.querySelectorAll('.faculty-card').forEach(c => { c.style.display = (dept === 'all' || c.getAttribute('data-dept') === dept) ? 'flex' : 'none'; });
-        }
-        function filterPortal() {
-            const q = document.getElementById('quickSearch').value.toLowerCase();
-            document.querySelectorAll('.notice-item, .trade-card, .faculty-card, .activity-card').forEach(el => { el.style.display = el.innerText.toLowerCase().includes(q) ? '' : 'none'; });
-        }
+        function filterNotices(cat, btn) { document.querySelectorAll('.notice-tab').forEach(t => { t.classList.remove('bg-amber-500', 'text-emerald-950', 'font-bold'); t.classList.add('bg-emerald-900', 'text-white'); }); btn.classList.remove('bg-emerald-900', 'text-white'); btn.classList.add('bg-amber-500', 'text-emerald-950', 'font-bold'); document.querySelectorAll('.notice-item').forEach(i => { i.style.display = (cat === 'all' || i.getAttribute('data-category') === cat) ? 'flex' : 'none'; }); }
+        function filterFaculty(dept, btn) { document.querySelectorAll('.fac-tab').forEach(t => { t.classList.remove('bg-emerald-950', 'text-white', 'font-bold'); t.classList.add('bg-stone-100', 'text-stone-800'); }); btn.classList.remove('bg-stone-100', 'text-stone-800'); btn.classList.add('bg-emerald-950', 'text-white', 'font-bold'); document.querySelectorAll('.faculty-card').forEach(c => { c.style.display = (dept === 'all' || c.getAttribute('data-dept') === dept) ? 'flex' : 'none'; }); }
+        function filterPortal() { const q = document.getElementById('quickSearch').value.toLowerCase(); document.querySelectorAll('.notice-item, .trade-card, .faculty-card, .activity-card').forEach(el => { el.style.display = el.innerText.toLowerCase().includes(q) ? '' : 'none'; }); }
         function openImageViewer(photoPath, title, subtitle, fallbackInitials = '') {
             document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalContent').innerHTML = `<div class="flex flex-col items-center"><div id="modalFallbackAvatar" class="w-32 h-32 rounded-full bg-emerald-950 text-amber-400 border-4 border-amber-500 flex items-center justify-center text-3xl font-extrabold mb-3">${fallbackInitials || '<i class="fas fa-image"></i>'}</div><img src="${photoPath}" class="hidden w-full rounded-lg mb-3 max-h-[60vh] object-contain bg-stone-100 border" onload="this.classList.remove('hidden'); document.getElementById('modalFallbackAvatar').classList.add('hidden');"><p class="text-[11px] text-stone-400 mb-2">Path: <code>${photoPath}</code></p><p class="text-sm font-medium text-center">${subtitle}</p></div>`;
+            document.getElementById('modalContent').innerHTML = `<div class="flex flex-col items-center"><div id="modalFallbackAvatar" class="w-32 h-32 rounded-full bg-emerald-950 text-amber-400 border-4 border-amber-500 flex items-center justify-center text-3xl font-extrabold mb-3">${fallbackInitials || '<i class="fas fa-image"></i>'}</div><img src="${photoPath}" class="hidden w-full rounded-lg mb-3 max-h-[60vh] object-contain bg-stone-100 border" onload="this.classList.remove('hidden'); document.getElementById('modalFallbackAvatar').classList.add('hidden');"><p class="text-sm font-medium text-center">${subtitle}</p></div>`;
             const dl = document.getElementById('modalDownloadBtn'); dl.href = photoPath; dl.classList.remove('hidden');
             document.getElementById('infoModal').classList.remove('hidden');
         }
         function openAdminModal(i) { const p = SITE_DATA.administration[i]; openImageViewer(p.photo, `${p.name} (${p.role})`, p.subtitle, p.initials || getInitials(p.name)); }
         function openFacultyModal(i) { const f = SITE_DATA.faculty[i]; openImageViewer(f.photo, f.name, `${f.designation} | ${f.department}`, getInitials(f.name)); }
         function openNoticeModal(i) {
-            const n = SITE_DATA.notices[i];
+            const n = getMergedNotices()[i];
             document.getElementById('modalTitle').innerText = n.title;
             document.getElementById('modalContent').innerHTML = `<p class="text-xs text-stone-500 mb-3">Date: ${n.date}</p><p>${n.details}</p>`;
             const dl = document.getElementById('modalDownloadBtn');
