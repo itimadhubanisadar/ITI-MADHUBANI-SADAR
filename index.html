@@ -906,6 +906,7 @@ ${msg}`)}`;
                 tabsBar.innerHTML = `
                     <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950">Overview</button>
                     <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Notices</button>
+                    <button onclick="switchLeadershipTab('plans')" id="ltab-plans" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Plans PDF</button>
                     ${isAdmin ? `
                         <button onclick="switchLeadershipTab('siteinfo')" id="ltab-siteinfo" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Site & Banner</button>
                         <button onclick="switchLeadershipTab('marquee')" id="ltab-marquee" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Ticker & Quotes</button>
@@ -921,10 +922,10 @@ ${msg}`)}`;
                 document.getElementById('dashTitle').innerHTML = `<i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> ${activeSession.tradeName}`;
                 document.getElementById('dashSubtitle').innerText = `${isTata ? 'TATA Course' : 'Trade'} Instructor: ${activeSession.username}`;
                 if (isTata) {
-                    tabsBar.innerHTML = `<button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button>`;
+                    tabsBar.innerHTML = `<button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button>`;
                     document.getElementById('dashboardModal').classList.remove('hidden'); switchDashTab('media');
                 } else {
-                    tabsBar.innerHTML = `<button onclick="switchDashTab('att')" id="dtab-att" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-user-check mr-1"></i> Attendance</button><button onclick="switchDashTab('results')" id="dtab-results" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-trophy mr-1 text-amber-600"></i> Monthly Test (100)</button><button onclick="switchDashTab('reports')" id="dtab-reports" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-green-700"></i> Excel Reports</button><button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('students')" id="dtab-students" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-users mr-1"></i> Students</button>`;
+                    tabsBar.innerHTML = `<button onclick="switchDashTab('att')" id="dtab-att" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-user-check mr-1"></i> Attendance</button><button onclick="switchDashTab('results')" id="dtab-results" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-trophy mr-1 text-amber-600"></i> Monthly Test (100)</button><button onclick="switchDashTab('reports')" id="dtab-reports" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-green-700"></i> Excel Reports</button><button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('students')" id="dtab-students" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-users mr-1"></i> Students</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button>`;
                     document.getElementById('dashboardModal').classList.remove('hidden'); switchDashTab('att');
                 }
             }
@@ -932,13 +933,15 @@ ${msg}`)}`;
         function logoutPortal() { activeSession = null; document.getElementById('dashboardModal').classList.add('hidden'); renderSite(); }
 
         function switchLeadershipTab(tab) {
-            ['overview', 'notices', 'siteinfo', 'marquee', 'people', 'activities', 'emails', 'tatalogins', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'emails', 'tatalogins', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody');
             if (tab === 'overview') {
                 const buildRows = (arr, source) => arr.map((t, idx) => { const rows = computeStudentAttendance(source, idx); const total = rows.length; const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length; const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0; return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`; }).join('');
                 body.innerHTML = `<div class="overflow-x-auto border rounded-lg"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">NCVT Trade</th><th class="px-3 py-2 text-center">Students</th><th class="px-3 py-2 text-center">80%+ Eligible</th><th class="px-3 py-2 text-center">Below 80%</th><th class="px-3 py-2 text-center">Avg %</th></tr></thead><tbody class="divide-y">${buildRows(SITE_DATA.trades, 'trade')}</tbody></table></div>`;
             } else if (tab === 'notices') {
                 body.innerHTML = `<form onsubmit="addMasterNotice(event)" class="bg-stone-50 border rounded-xl p-4 space-y-3 text-xs"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="mnTitle" required placeholder="सूचना का शीर्षक (Notice Title)" class="border rounded-lg px-3 py-2 bg-white"><select id="mnCat" class="border rounded-lg px-3 py-2 bg-white font-semibold"><option value="exam">Exam</option><option value="admission">Admission</option><option value="event">Event</option><option value="apprenticeship">Apprenticeship</option></select></div><input id="mnSummary" placeholder="संक्षिप्त विवरण (Short summary)" class="w-full border rounded-lg px-3 py-2 bg-white"><textarea id="mnDetails" required rows="3" placeholder="पूर्ण सूचना विवरण..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea><button type="submit" class="bg-emerald-900 text-white font-bold px-5 py-2 rounded-lg">सूचना प्रकाशित करें</button><p id="mnFeedback" class="hidden text-emerald-700 font-bold"></p></form>`;
+            } else if (tab === 'plans') {
+                body.innerHTML = renderPlanGeneratorHTML('Welder', activeSession.label || 'Instructor');
             } else if (tab === 'siteinfo') {
                 const info = getEffectiveInstitute();
                 const slides = getEffectiveBannerSlides();
@@ -979,22 +982,70 @@ ${msg}`)}`;
                         <p id="mqSavedMsg" class="hidden text-center text-emerald-700 font-bold"></p>
                     </form>`;
             } else if (tab === 'people') {
+                const admins = getEffectiveAdmin();
                 const fac = getEffectiveFaculty();
                 body.innerHTML = `
-                    <div class="space-y-4 text-xs">
-                        <form onsubmit="addAdminFaculty(event)" class="bg-stone-50 border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div class="sm:col-span-2 font-bold text-emerald-950">नया फैकल्टी / प्रशिक्षक जोड़ें</div>
-                            <input id="afName" required placeholder="पूरा नाम" class="border rounded px-2.5 py-2 bg-white">
-                            <input id="afDesig" required placeholder="पद (e.g., Instructor Fitter)" class="border rounded px-2.5 py-2 bg-white">
-                            <input id="afDept" required placeholder="विभाग (e.g., Mechanical Workshop)" class="border rounded px-2.5 py-2 bg-white">
-                            <select id="afCat" class="border rounded px-2.5 py-2 bg-white"><option>Mechanical</option><option>Electrical</option><option>IT & Allied</option></select>
-                            <input id="afPhoto" placeholder="Photo path (e.g., media/faculty-15.jpg)" class="sm:col-span-2 border rounded px-2.5 py-2 bg-white font-mono">
-                            <button type="submit" class="sm:col-span-2 bg-emerald-900 text-white font-bold py-2 rounded-lg"><i class="fas fa-user-plus mr-1"></i> Add Faculty Member</button>
-                        </form>
-                        <div class="space-y-1.5 max-h-60 overflow-y-auto border rounded-lg p-2">
-                            ${fac.map((f,i)=>`<div class="flex items-center justify-between p-2 bg-white border rounded"><div class="truncate"><strong>${f.name}</strong> — <span class="text-stone-500">${f.designation}</span></div><button onclick="deleteAdminFaculty(${i})" class="text-red-600 hover:underline font-bold px-2">Delete</button></div>`).join('')}
+                    <form onsubmit="saveAllPeopleEdits(event)" class="space-y-5 text-xs">
+                        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg flex flex-wrap justify-between items-center gap-2">
+                            <span class="font-bold text-emerald-950">प्रिंसिपल, वाइस-प्रिंसिपल एवं सभी 14+ प्रशिक्षकों (All Staff) का नाम, पद, विभाग, ईमेल और फोटो यहाँ से सीधे एडिट करें।</span>
+                            <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-1.5 rounded-lg"><i class="fas fa-save mr-1"></i> Save All Changes</button>
                         </div>
-                    </div>`;
+
+                        <div class="space-y-2.5">
+                            <div class="font-bold text-sm text-emerald-950 border-b pb-1.5"><i class="fas fa-user-tie text-amber-600 mr-1.5"></i> Principal & Vice-Principal</div>
+                            ${admins.map((a, i) => `
+                                <div class="p-3 bg-amber-50/60 border border-amber-200 rounded-lg space-y-2">
+                                    <div class="font-bold text-amber-900">${a.role}</div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                        <div><label class="text-[10px] font-semibold text-stone-600">Name</label><input id="ed-adm-name-${i}" value="${a.name || ''}" required class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                        <div><label class="text-[10px] font-semibold text-stone-600">Subtitle</label><input id="ed-adm-sub-${i}" value="${a.subtitle || ''}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                        <div><label class="text-[10px] font-semibold text-stone-600">Email</label><input id="ed-adm-email-${i}" type="email" value="${a.email || ADMIN_EMAIL}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                        <div><label class="text-[10px] font-semibold text-stone-600">Photo Path</label><input id="ed-adm-photo-${i}" value="${a.photo || ''}" class="w-full border rounded px-2 py-1.5 bg-white font-mono"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <div class="font-bold text-sm text-emerald-950 border-b pb-1.5"><i class="fas fa-chalkboard-teacher text-emerald-700 mr-1.5"></i> All Faculty & Trade Instructors (${fac.length})</div>
+                            <div class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                                ${fac.map((f, i) => `
+                                    <div class="p-3 bg-stone-50 border border-stone-200 rounded-lg space-y-2">
+                                        <div class="flex justify-between items-center">
+                                            <span class="font-bold text-emerald-950">#${i + 1} — ${f.name || 'Instructor'}</span>
+                                            <button type="button" onclick="deleteAdminFaculty(${i})" class="text-red-600 hover:underline font-bold text-[11px]"><i class="fas fa-trash-alt mr-1"></i> Delete</button>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                                            <div><label class="text-[10px] font-semibold text-stone-600">Name</label><input id="ed-fac-name-${i}" value="${f.name || ''}" required class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                            <div><label class="text-[10px] font-semibold text-stone-600">Designation</label><input id="ed-fac-desig-${i}" value="${f.designation || ''}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                            <div><label class="text-[10px] font-semibold text-stone-600">Department</label><input id="ed-fac-dept-${i}" value="${f.department || ''}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                            <div><label class="text-[10px] font-semibold text-stone-600">Category</label>
+                                                <select id="ed-fac-cat-${i}" class="w-full border rounded px-2 py-1.5 bg-white">
+                                                    <option value="Mechanical" ${f.category === 'Mechanical' ? 'selected' : ''}>Mechanical</option>
+                                                    <option value="Electrical" ${f.category === 'Electrical' ? 'selected' : ''}>Electrical</option>
+                                                    <option value="IT & Allied" ${f.category === 'IT & Allied' ? 'selected' : ''}>IT & Allied</option>
+                                                </select>
+                                            </div>
+                                            <div><label class="text-[10px] font-semibold text-stone-600">Photo Path</label><input id="ed-fac-photo-${i}" value="${f.photo || ''}" class="w-full border rounded px-2 py-1.5 bg-white font-mono"></div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-sm shadow"><i class="fas fa-save mr-1"></i> Save All Staff, Principal & VP Changes</button>
+                        <p id="peopleSavedMsg" class="hidden text-center text-emerald-700 font-bold"></p>
+                    </form>
+
+                    <form onsubmit="addAdminFaculty(event)" class="mt-5 bg-stone-50 border border-dashed border-emerald-400 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="sm:col-span-2 font-bold text-emerald-950"><i class="fas fa-user-plus mr-1 text-emerald-700"></i> नया फैकल्टी / प्रशिक्षक जोड़ें</div>
+                        <input id="afName" required placeholder="पूरा नाम" class="border rounded px-2.5 py-2 bg-white">
+                        <input id="afDesig" required placeholder="पद (e.g., Instructor Fitter)" class="border rounded px-2.5 py-2 bg-white">
+                        <input id="afDept" required placeholder="विभाग (e.g., Mechanical Workshop)" class="border rounded px-2.5 py-2 bg-white">
+                        <select id="afCat" class="border rounded px-2.5 py-2 bg-white"><option>Mechanical</option><option>Electrical</option><option>IT & Allied</option></select>
+                        <input id="afPhoto" placeholder="Photo path (e.g., media/faculty-15.jpg)" class="sm:col-span-2 border rounded px-2.5 py-2 bg-white font-mono">
+                        <button type="submit" class="sm:col-span-2 bg-emerald-900 text-white font-bold py-2 rounded-lg"><i class="fas fa-user-plus mr-1"></i> Add Faculty Member</button>
+                    </form>`;
             } else if (tab === 'activities') {
                 const acts = getEffectiveActivities();
                 body.innerHTML = `
@@ -1102,6 +1153,29 @@ ${msg}`)}`;
             saveSiteOverrides(o);
             const m = document.getElementById('mqSavedMsg'); m.innerText = '✓ टिकर एवं हिन्दी विचार सुरक्षित हो गए।'; m.classList.remove('hidden');
         }
+        function saveAllPeopleEdits(e) {
+            e.preventDefault();
+            const o = getSiteOverrides();
+            o.administration = getEffectiveAdmin().map((a, i) => ({
+                ...a,
+                name: (document.getElementById(`ed-adm-name-${i}`)?.value || a.name).trim(),
+                subtitle: (document.getElementById(`ed-adm-sub-${i}`)?.value || a.subtitle || '').trim(),
+                email: (document.getElementById(`ed-adm-email-${i}`)?.value || a.email || ADMIN_EMAIL).trim(),
+                photo: (document.getElementById(`ed-adm-photo-${i}`)?.value || a.photo || '').trim()
+            }));
+            o.faculty = getEffectiveFaculty().map((f, i) => ({
+                ...f,
+                name: (document.getElementById(`ed-fac-name-${i}`)?.value || f.name).trim(),
+                designation: (document.getElementById(`ed-fac-desig-${i}`)?.value || f.designation || '').trim(),
+                department: (document.getElementById(`ed-fac-dept-${i}`)?.value || f.department || '').trim(),
+                category: (document.getElementById(`ed-fac-cat-${i}`)?.value || f.category || 'Mechanical'),
+                photo: (document.getElementById(`ed-fac-photo-${i}`)?.value || f.photo || '').trim()
+            }));
+            saveSiteOverrides(o);
+            const m = document.getElementById('peopleSavedMsg');
+            m.innerText = '✓ प्रिंसिपल, वाइस-प्रिंसिपल एवं सभी प्रशिक्षकों की जानकारी सुरक्षित हो गई है।';
+            m.classList.remove('hidden');
+        }
         function addAdminFaculty(e) {
             e.preventDefault();
             const o = getSiteOverrides();
@@ -1155,7 +1229,7 @@ ${msg}`)}`;
         function addMasterNotice(e) { e.preventDefault(); const n = getCustomNotices(); n.unshift({ title: document.getElementById('mnTitle').value.trim(), date: new Date().toISOString().split('T')[0], category: document.getElementById('mnCat').value, isNew: true, summary: document.getElementById('mnSummary').value.trim(), details: document.getElementById('mnDetails').value.trim(), pdfFile: '' }); saveCustomNotices(n); const fb = document.getElementById('mnFeedback'); fb.innerText = '✓ सूचना मुख्य सूचना पट्ट पर जोड़ दी गई है।'; fb.classList.remove('hidden'); e.target.reset(); }
 
         function switchDashTab(tab) {
-            ['att', 'results', 'reports', 'media', 'students'].forEach(t => { const b = document.getElementById('dtab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['att', 'results', 'reports', 'media', 'students', 'plans'].forEach(t => { const b = document.getElementById('dtab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody'), { source, index, tradeKey, tradeName } = activeSession;
             const shortTrade = tradeName.split(' (')[0];
 
@@ -1193,6 +1267,10 @@ ${msg}`)}`;
                 body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Daily Excel Report</div><input type="date" id="repDailyDate" value="${today}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('daily')" class="w-full bg-emerald-800 text-white font-bold py-2 rounded-lg text-xs">Download Daily .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Weekly Report (Last 7 Days)</div><p class="text-[11px] text-stone-500">पिछले 7 दिनों का सारांश।</p><button onclick="downloadExcelReport('weekly')" class="w-full bg-amber-600 text-white font-bold py-2 rounded-lg text-xs">Download Weekly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Monthly Excel Report</div><input type="month" id="repMonth" value="${month}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('monthly')" class="w-full bg-teal-800 text-white font-bold py-2 rounded-lg text-xs">Download Monthly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Overall Summary Report</div><p class="text-[11px] text-stone-500">संपूर्ण उपस्थिति एवं प्रतिशत।</p><button onclick="downloadExcelReport('overall')" class="w-full bg-stone-800 text-white font-bold py-2 rounded-lg text-xs">Download Overall .xlsx</button></div></div>`;
             } else if (tab === 'media') {
                 body.innerHTML = `<form onsubmit="addInstructorContent(event)" class="space-y-3 border rounded-xl p-4 bg-stone-50 text-xs"><div><label class="font-bold block mb-1">Content Type</label><select id="mcType" onchange="toggleMcFields()" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold"><option value="notice">Notice</option><option value="video">Video Lecture</option><option value="pdf">PDF Notes</option><option value="photo">Photo</option></select></div><div><label class="font-bold block mb-1">Title</label><input id="mcTitle" required type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div><div id="mcFileWrap" class="hidden"><label class="font-bold block mb-1">File Link / URL</label><input id="mcFile" type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div><div id="mcDetailsWrap"><label class="font-bold block mb-1">Notice Details</label><textarea id="mcDetails" rows="3" class="w-full border rounded-lg px-3 py-2 bg-white"></textarea></div><button type="submit" class="w-full bg-emerald-900 text-white font-bold py-2.5 rounded-lg">पोर्टल पर जोड़ें</button><p id="mcFeedback" class="hidden text-emerald-700 font-bold text-center"></p></form>`;
+            } else if (tab === 'plans') {
+                const defaultTrade = activeSession.tradeName || 'Welder';
+                const defaultInst = activeSession.username || 'Instructor';
+                body.innerHTML = renderPlanGeneratorHTML(defaultTrade, defaultInst);
             } else {
                 const students = getMergedStudents(source, index);
                 body.innerHTML = `<div class="space-y-4"><form onsubmit="addStudentToTrade(event)" class="flex flex-wrap gap-2 bg-stone-50 border p-3 rounded-lg text-xs"><input id="newStuRoll" required placeholder="रोल नंबर (Roll No)" class="border rounded px-3 py-2 flex-1 bg-white"><input id="newStuName" required placeholder="छात्र का पूरा नाम" class="border rounded px-3 py-2 flex-1 bg-white"><button type="submit" class="bg-emerald-900 text-white font-bold px-4 py-2 rounded-lg">जोड़ें</button></form><div class="border rounded-lg overflow-hidden"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th></tr></thead><tbody class="divide-y">${students.map(s => `<tr><td class="px-3 py-2 font-semibold">${s.rollNo}</td><td class="px-3 py-2">${s.name}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -1336,6 +1414,259 @@ ${msg}`)}`;
             if (n.pdfFile) { dl.href = n.pdfFile; dl.classList.remove('hidden'); } else dl.classList.add('hidden');
             document.getElementById('infoModal').classList.remove('hidden');
         }
+        
+        // ===== DGT LESSON PLAN & DEMONSTRATION PLAN PDF GENERATOR (1–2 Pages Max) =====
+        function renderPlanGeneratorHTML(defaultTrade, defaultInstructor) {
+            const today = new Date().toLocaleDateString('en-IN');
+            return `
+                <div class="space-y-4 text-xs">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-emerald-950 text-sm"><i class="fas fa-file-pdf text-red-600 mr-1.5"></i> DGT Format Lesson Plan &amp; Demonstration Plan Generator</div>
+                            <p class="text-[11px] text-stone-600 mt-0.5">केवल विषय (Topic) का नाम लिखें और <strong>1–2 पेज का प्रिंट-रेडी PDF</strong> तुरंत डाउनलोड करें।</p>
+                        </div>
+                        <span class="bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px] px-2.5 py-1 rounded-full">GOVT. ITI MADHUBANI SADAR</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-stone-50 border border-stone-200 rounded-xl p-4">
+                        <div>
+                            <label class="font-bold block mb-1 text-stone-700">Plan Type (प्रकार)</label>
+                            <select id="pgType" class="w-full border rounded-lg px-2.5 py-2 bg-white font-semibold">
+                                <option value="lesson">Lesson Plan (लेसन प्लान)</option>
+                                <option value="demo">Demonstration Plan (डेमोस्ट्रेशन प्लान)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1 text-stone-700">Trade (ट्रेड)</label>
+                            <input id="pgTrade" value="${defaultTrade}" class="w-full border rounded-lg px-2.5 py-2 bg-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1 text-stone-700">Lesson / Demo No.</label>
+                            <input id="pgNo" placeholder="e.g., 01" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="font-bold block mb-1 text-stone-700">Topic / Lesson Name (विषय का नाम) *</label>
+                            <input id="pgTopic" placeholder="उदाहरण: Arc Welding Safety / Lathe Turning / Ohm's Law" class="w-full border border-emerald-400 rounded-lg px-3 py-2 bg-white font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1 text-stone-700">Instructor Name</label>
+                            <input id="pgInst" value="${defaultInstructor}" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1 text-stone-700">Date / Time</label>
+                            <input id="pgDate" value="${today}" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="font-bold block mb-1 text-stone-700">Tools / Teaching Aids (वैकल्पिक — कॉमा से अलग लिखें)</label>
+                            <input id="pgAids" placeholder="उदाहरण: Whiteboard, chart, model, steel rule, PPE kit" class="w-full border rounded-lg px-2.5 py-2 bg-white">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="generateDGTPDF()" class="flex-1 min-w-[200px] bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-lg text-sm shadow flex items-center justify-center gap-2">
+                            <i class="fas fa-print"></i> Generate &amp; Download PDF (1–2 Pages)
+                        </button>
+                        <button type="button" onclick="openAIPlanPrompt('gemini')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs flex items-center justify-center gap-1.5">
+                            <i class="fas fa-sparkles"></i> Open in Gemini AI
+                        </button>
+                        <button type="button" onclick="openAIPlanPrompt('claude')" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs flex items-center justify-center gap-1.5">
+                            <i class="fas fa-robot"></i> Open in Claude AI
+                        </button>
+                        <button type="button" onclick="copyGeminiPlanPrompt()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold py-2.5 px-4 rounded-lg text-xs flex items-center justify-center gap-1.5">
+                            <i class="fas fa-copy"></i> Copy AI Prompt
+                        </button>
+                    </div>
+                    <p id="pgMsg" class="hidden text-center text-emerald-700 font-bold text-xs"></p>
+                </div>`;
+        }
+
+        function copyGeminiPlanPrompt() {
+            const type = document.getElementById('pgType').value;
+            const trade = document.getElementById('pgTrade').value.trim() || 'ITI Trade';
+            const topic = document.getElementById('pgTopic').value.trim() || '[Topic Name]';
+            const inst = document.getElementById('pgInst').value.trim() || 'Instructor';
+            const no = document.getElementById('pgNo').value.trim() || '___';
+            const prompt = type === 'lesson'
+                ? `Create a print-ready DGT-format Lesson Plan (max 2 pages A4) for GOVT. ITI MADHUBANI SADAR (Youth Employment and Skill Development Department, Government of Bihar).
+Trade: ${trade} | Lesson No.: ${no} | Topic: ${topic} | Instructor: ${inst}
+Sections required: Header, I. PREPARATION (Learning Outcomes, Teaching Aids, Previous Knowledge, Motivation/Introduction), II. PRESENTATION (Table: Content/Teaching Points | Instructor's Activity | Trainee's Activity & Aid), III. APPLICATION, IV. TEST (Objective, Short Answer, Assignment), Signatures (Instructor & Chief Instructor).`
+                : `Create a print-ready DGT-format Demonstration Plan (max 2 pages A4) for GOVT. ITI MADHUBANI SADAR (Youth Employment and Skill Development Department, Government of Bihar).
+Trade: ${trade} | Demo No.: ${no} | Topic: ${topic} | Instructor: ${inst}
+Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials, PPE, Teaching Aids, Introduction/Motivation), II. PRESENTATION (Table: S.No. | Steps/Operation | Demonstration and Key Points | Safety/Remarks), III. APPLICATION, IV. TEST (8 practical/theory questions), Signature of C.I.`;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(prompt).then(() => {
+                    const m = document.getElementById('pgMsg');
+                    m.innerText = '✓ Gemini AI Prompt कॉपी हो गया! अब इसे Gemini में पेस्ट करके विस्तृत PDF बना सकते हैं।';
+                    m.classList.remove('hidden');
+                });
+            } else {
+                alert(prompt);
+            }
+        }
+
+        function openAIPlanPrompt(platform) {
+            const type = document.getElementById('pgType').value;
+            const trade = document.getElementById('pgTrade').value.trim() || 'ITI Trade';
+            const topic = document.getElementById('pgTopic').value.trim() || '[Topic Name]';
+            const inst = document.getElementById('pgInst').value.trim() || 'Instructor';
+            const no = document.getElementById('pgNo').value.trim() || '___';
+            const prompt = type === 'lesson'
+                ? `Create a print-ready DGT-format Lesson Plan (max 2 pages A4) for GOVT. ITI MADHUBANI SADAR (Youth Employment and Skill Development Department, Government of Bihar).\nTrade: ${trade} | Lesson No.: ${no} | Topic: ${topic} | Instructor: ${inst}\nSections required: Header, I. PREPARATION (Learning Outcomes, Teaching Aids, Previous Knowledge, Motivation/Introduction), II. PRESENTATION (Table: Content/Teaching Points | Instructor's Activity | Trainee's Activity & Aid), III. APPLICATION, IV. TEST (Objective, Short Answer, Assignment), Signatures (Instructor & Chief Instructor).`
+                : `Create a print-ready DGT-format Demonstration Plan (max 2 pages A4) for GOVT. ITI MADHUBANI SADAR (Youth Employment and Skill Development Department, Government of Bihar).\nTrade: ${trade} | Demo No.: ${no} | Topic: ${topic} | Instructor: ${inst}\nSections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials, PPE, Teaching Aids, Introduction/Motivation), II. PRESENTATION (Table: S.No. | Steps/Operation | Demonstration and Key Points | Safety/Remarks), III. APPLICATION, IV. TEST (8 practical/theory questions), Signature of C.I.`;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(prompt).catch(() => {});
+            }
+            const m = document.getElementById('pgMsg');
+            const label = platform === 'claude' ? 'Claude AI' : 'Gemini AI';
+            const url = platform === 'claude' ? 'https://claude.ai/new' : 'https://gemini.google.com/app';
+            m.innerHTML = `✓ DGT Prompt कॉपी हो गया! <strong>${label}</strong> नया टैब खुल रहा है — बस वहाँ <strong>Paste (Ctrl+V)</strong> करके Enter दबाएँ और फिर PDF डाउनलोड करें।`;
+            m.classList.remove('hidden');
+            window.open(url, '_blank');
+        }
+
+        function generateDGTPDF() {
+            const type = document.getElementById('pgType').value;
+            const trade = document.getElementById('pgTrade').value.trim() || 'Trade';
+            const no = document.getElementById('pgNo').value.trim() || '&nbsp;&nbsp;&nbsp;&nbsp;';
+            const topic = document.getElementById('pgTopic').value.trim();
+            const inst = document.getElementById('pgInst').value.trim() || 'Instructor';
+            const date = document.getElementById('pgDate').value.trim() || '';
+            const aids = document.getElementById('pgAids').value.trim() || 'Chart / PPT, whiteboard, marker, real tools/models and workshop job specimens.';
+
+            if (!topic) {
+                alert('कृपया विषय (Topic) का नाम अवश्य लिखें।');
+                return;
+            }
+
+            const title = type === 'lesson' ? 'LESSON PLAN' : 'DEMONSTRATION PLAN';
+            const noLabel = type === 'lesson' ? 'Lesson No.' : 'Demo No.';
+
+            const bodyContent = type === 'lesson' ? `
+                <div class="sec-head">I. PREPARATION</div>
+                <p><strong>1. Learning Outcomes:</strong> At the end of the lesson on <em>${topic}</em>, the trainee will be able to:</p>
+                <ul>
+                    <li>Define the basic terms, purpose and principles of <strong>${topic}</strong>.</li>
+                    <li>Identify the relevant tools, instruments, equipment and safety precautions.</li>
+                    <li>Explain the standard procedure and key technical parameters as per DGT/NCVT norms.</li>
+                    <li>Apply the concept of <strong>${topic}</strong> in workshop practical jobs and inspection.</li>
+                </ul>
+                <p><strong>2. Teaching Aids / Resources:</strong> ${aids}</p>
+                <p><strong>3. Previous Knowledge Required:</strong> Basic workshop safety rules, fundamental trade terminology and introductory operations taught in previous classes.</p>
+                <p><strong>4. Motivation / Introduction:</strong> Ask trainees short oral questions linking <strong>${topic}</strong> to daily workshop work and industry standards. <strong>Announcement of Topic:</strong> Today we will study <em>${topic}</em>.</p>
+
+                <div class="sec-head">II. PRESENTATION</div>
+                <table>
+                    <thead><tr><th style="width:24%">Content / Teaching Points</th><th style="width:48%">Instructor's Activity (Method)</th><th style="width:28%">Trainee's Activity / Teaching Aid</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>1. Introduction &amp; Basic Terms</strong></td><td>Explain the definition, importance and applications of <em>${topic}</em> in the ${trade} trade using clear board sketches and examples.</td><td>Listen attentively; note key definitions and draw rough sketch. Aid: Whiteboard, Chart.</td></tr>
+                        <tr><td><strong>2. Tools, Equipment &amp; Specs</strong></td><td>Show the actual tools/components or chart related to <em>${topic}</em>; explain specifications, sizes and standard ranges.</td><td>Observe tools/chart and list specifications in notebook. Aid: Model / Real tools.</td></tr>
+                        <tr><td><strong>3. Working Principle / Classification</strong></td><td>Describe the step-by-step principle, types or classifications related to <em>${topic}</em> with practical examples.</td><td>Copy table/classification and answer oral check questions. Aid: PPT / Chart.</td></tr>
+                        <tr><td><strong>4. Procedure &amp; Best Practices</strong></td><td>Explain correct operating method, common faults/defects, their causes and remedies.</td><td>Note precautions and discuss how faults affect job quality. Aid: Sample job / Board.</td></tr>
+                        <tr><td><strong>5. Safety Precautions</strong></td><td>Emphasize mandatory PPE, machine safety and standard DGT workshop safety guidelines related to <em>${topic}</em>.</td><td>Repeat key safety rules; clarify doubts. Aid: Safety chart.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="sec-head">III. APPLICATION</div>
+                <ul>
+                    <li>Trainees answer quick oral questions and identify parts/parameters of <strong>${topic}</strong> on the chart or workshop specimen.</li>
+                    <li>In small groups, trainees draw a neat labeled diagram and note the standard specifications in their notebook.</li>
+                </ul>
+
+                <div class="sec-head">IV. TEST</div>
+                <p><strong>A. Objective / Oral Questions:</strong> 1. What is the main purpose of ${topic}? &nbsp; 2. Name two key tools/parameters used in ${topic}. &nbsp; 3. State one important safety precaution.</p>
+                <p><strong>B. Short Answer Questions:</strong> 1. Define ${topic} with a neat sketch. &nbsp; 2. Explain its importance in the ${trade} trade. &nbsp; 3. List two common defects/errors and their remedies.</p>
+                <p><strong>C. Assignment:</strong> Prepare a neat chart/notes of <strong>${topic}</strong> covering definitions, labeled diagram and key safety rules.</p>
+
+                <div class="sig-row">
+                    <div><div class="sig-line">Signature of Instructor</div></div>
+                    <div><div class="sig-line">Signature of Chief Instructor</div></div>
+                </div>
+            ` : `
+                <div class="sec-head">I. PREPARATION</div>
+                <p><strong>Objective:</strong> At the end of the demonstration, trainees will be able to perform <strong>${topic}</strong> accurately and safely in the ${trade} workshop as per DGT/NCVT standards.</p>
+                <p><strong>Tools, Equipment and Materials:</strong> ${aids}</p>
+                <p><strong>Personal Protective Equipment (PPE):</strong> Safety shoes, appropriate workshop apron/overalls, safety goggles/face shield, leather/insulating gloves as required for ${trade}.</p>
+                <p><strong>Introduction / Motivation:</strong> Explain why mastering <strong>${topic}</strong> is essential for quality workmanship and upcoming trade practical examinations. <strong>Announce the topic.</strong></p>
+
+                <div class="sec-head">II. PRESENTATION</div>
+                <table>
+                    <thead><tr><th style="width:7%">S.No.</th><th style="width:24%">Steps / Operation</th><th style="width:45%">Demonstration and Key Points</th><th style="width:24%">Safety / Remarks</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Check machine &amp; wear PPE</td><td>Inspect machine/equipment, earthing, cables and work area. Wear complete prescribed PPE before starting.</td><td>Never operate without proper PPE.</td></tr>
+                        <tr><td>2</td><td>Prepare raw material / job</td><td>Clean the workpiece of rust, oil or burrs. Measure and mark dimensions accurately as per the job drawing.</td><td>Check zero error on measuring tools.</td></tr>
+                        <tr><td>3</td><td>Position &amp; clamp workpiece</td><td>Mount/clamp the job firmly on the bench, vice or fixture in the correct working position for <em>${topic}</em>.</td><td>Ensure rigid clamping before starting.</td></tr>
+                        <tr><td>4</td><td>Select tools &amp; set parameters</td><td>Choose the proper tool/consumable and set speed, feed, current or calibration as per standard chart.</td><td>Wrong setting causes poor quality/damage.</td></tr>
+                        <tr><td>5</td><td>Perform core operation</td><td>Demonstrate <em>${topic}</em> slowly step-by-step while highlighting hand posture, angle, speed and observation points.</td><td>Maintain safe distance and focus.</td></tr>
+                        <tr><td>6</td><td>Check progress &amp; control</td><td>Pause briefly to check alignment, dimensions, surface finish or reading using appropriate gauges/rules.</td><td>Handle hot/sharp jobs with tongs/care.</td></tr>
+                        <tr><td>7</td><td>Finish &amp; clean job</td><td>Complete the final pass, deburr/clean the workpiece properly and remove chips, slag or scrap.</td><td>Wear clear goggles while cleaning/chipping.</td></tr>
+                        <tr><td>8</td><td>Inspect &amp; shut down</td><td>Inspect the finished job against drawing tolerances/quality standards. Switch off main supply, clean and store tools.</td><td>Leave machine and floor clean &amp; safe.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="sec-head">III. APPLICATION</div>
+                <ul>
+                    <li>Trainees work in small groups under supervision and perform <strong>${topic}</strong> step-by-step on their allotted job piece.</li>
+                    <li>The instructor checks each job, points out faults/errors and demonstrates corrections until desired accuracy is achieved.</li>
+                </ul>
+
+                <div class="sec-head">IV. TEST</div>
+                <ol style="margin:4px 0 0 18px; padding:0;">
+                    <li>What is the main objective of <strong>${topic}</strong>?</li>
+                    <li>Name four essential tools or equipment used in this operation.</li>
+                    <li>What PPE is mandatory before starting this practical?</li>
+                    <li>Why is proper marking and clamping necessary?</li>
+                    <li>List two common faults observed during <strong>${topic}</strong> and their remedies.</li>
+                    <li>What safety checks are required before shutting down the machine?</li>
+                </ol>
+
+                <div class="sig-row">
+                    <div><div class="sig-line">Signature of Instructor</div></div>
+                    <div><div class="sig-line">Signature of Chief Instructor (C.I.)</div></div>
+                </div>
+            `;
+
+            const win = window.open('', '_blank', 'width=900,height=700');
+            if (!win) { alert('Popup block hai — कृपया browser me popup allow करें।'); return; }
+            win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title} - ${topic}</title>
+                <style>
+                    @page { size: A4 portrait; margin: 10mm 12mm; }
+                    body { font-family: Arial, 'Noto Sans Devanagari', sans-serif; font-size: 10.5px; color: #111; line-height: 1.38; margin: 0; }
+                    .hdr { text-align: center; border-bottom: 2px solid #063729; padding-bottom: 6px; margin-bottom: 8px; }
+                    .hdr h1 { margin: 0; font-size: 16px; color: #063729; letter-spacing: 0.4px; }
+                    .hdr .sub { font-size: 10px; color: #333; margin-top: 2px; }
+                    .hdr .doc-title { display: inline-block; margin-top: 5px; background: #063729; color: #fff; font-weight: bold; font-size: 11.5px; padding: 3px 16px; border-radius: 3px; letter-spacing: 1px; }
+                    .meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 10.5px; }
+                    .meta td { border: 1px solid #444; padding: 4px 7px; }
+                    .sec-head { background: #e6f2ed; color: #063729; font-weight: bold; font-size: 10.5px; padding: 3px 7px; border-left: 4px solid #063729; margin: 8px 0 5px; letter-spacing: 0.4px; }
+                    table { width: 100%; border-collapse: collapse; font-size: 9.8px; margin-bottom: 6px; }
+                    th { background: #063729; color: #fff; border: 1px solid #063729; padding: 4px 6px; text-align: left; }
+                    td { border: 1px solid #666; padding: 4px 6px; vertical-align: top; }
+                    ul { margin: 3px 0 6px 18px; padding: 0; }
+                    p { margin: 3px 0 5px; }
+                    .sig-row { display: flex; justify-content: space-between; margin-top: 28px; padding: 0 20px; }
+                    .sig-line { border-top: 1px solid #111; padding-top: 4px; width: 180px; text-align: center; font-weight: bold; font-size: 10px; }
+                    @media print { .no-print { display: none; } }
+                </style></head><body>
+                <div class="no-print" style="background:#fef3c7;padding:8px;text-align:center;border-bottom:1px solid #f59e0b;margin-bottom:8px;">
+                    <strong>PDF Save करने के लिए Print डायलॉग में "Save as PDF" चुनें।</strong>
+                    <button onclick="window.print()" style="margin-left:10px;padding:4px 12px;background:#063729;color:#fff;border:none;border-radius:4px;cursor:pointer;">Print / Save PDF</button>
+                </div>
+                <div class="hdr">
+                    <h1>GOVT. ITI MADHUBANI SADAR</h1>
+                    <div class="sub">Youth Employment and Skill Development Department, Government of Bihar</div>
+                    <div class="doc-title">${title}</div>
+                </div>
+                <table class="meta">
+                    <tr><td><strong>Trade:</strong> ${trade}</td><td><strong>${noLabel}:</strong> ${no}</td><td><strong>Date / Time:</strong> ${date}</td></tr>
+                    <tr><td colspan="2"><strong>Topic:</strong> ${topic}</td><td><strong>Instructor:</strong> ${inst}</td></tr>
+                </table>
+                ${bodyContent}
+                <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<\/script>
+            </body></html>`);
+            win.document.close();
+        }
+
         function closeModal() { document.getElementById('infoModal').classList.add('hidden'); }
         window.addEventListener('DOMContentLoaded', renderSite);
     </script>
