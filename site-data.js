@@ -1,14 +1,8 @@
 // =========================================================================
-// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & MEDIA CONTROL FILE
-// =========================================================================
-// IMPORTANT: Is file ko 'index.html' ke saath same folder me upload karein.
-// Saari photos, videos aur PDFs 'media/' folder me upload karein.
-// Purani kisi bhi file (logo.png, campus-banner.jpg, faculty-1.jpg...) ko
-// rename karne ki zaroorat nahi hai!
+// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & FOLDER CONTROL FILE (v6)
 // =========================================================================
 
 const SITE_DATA = {
-    // 1. BASIC INSTITUTE DETAILS & CONTACT
     institute: {
         nameEn: "GOVERNMENT ITI MADHUBANI SADAR",
         nameHi: "गवर्नमेंट आईटीआई मधुबनी सदर, बिहार",
@@ -22,9 +16,7 @@ const SITE_DATA = {
         aboutPara2: "Along with core trade theory and intensive workshop practicals, trainees receive dedicated instruction in <strong>Workshop Calculation & Science (WCS)</strong>, <strong>Engineering Drawing (ED)</strong>, and <strong>Employability Skills (ES)</strong> to prepare them for both public sector technical recruitment (Indian Railways, SAIL, IOCL, BSPHCL) and private sector manufacturing."
     },
 
-    // 1B. HERO BANNER SLIDER (3–4 Sliding Photos)
-    // Aapki purani 'media/campus-banner.jpg' pehle slide par rahegi.
-    // Baaki 3 photos is naam se 'media/' folder me upload kar dein—wo apne aap slide hongi!
+    // HERO BANNER SLIDER (Purani media/campus-banner.jpg Slide 1 par hi rahegi)
     bannerSlides: [
         { file: "media/campus-banner.jpg", title: "Government ITI Madhubani Sadar Campus" },
         { file: "media/campus-banner-2.jpg", title: "Workshop & Practical Training" },
@@ -32,14 +24,12 @@ const SITE_DATA = {
         { file: "media/campus-banner-4.jpg", title: "Campus Events & Convocation" }
     ],
 
-    // 2. TOP RUNNING NEWS TICKER (MARQUEE)
     marqueeUpdates: [
         "Pancham Dikshant Samaroh (5th Convocation Ceremony) 2026 successfully organized at Govt. ITI Madhubani Sadar.",
         "BCECEB ITICAT Admissions & Document Verification Guidelines for New Academic Session.",
         "NCVT AITT CBT Examination Hall Ticket & Practical Assessment Schedule Released."
     ],
 
-    // 3. NOTICE BOARD & CIRCULARS
     notices: [
         {
             title: "Pancham Dikshant Samaroh (5th Convocation) 2026 - Certificate Distribution Notice",
@@ -79,164 +69,87 @@ const SITE_DATA = {
         }
     ],
 
-    // 4. ADMINISTRATION (PRINCIPAL & VICE-PRINCIPAL)
     administration: [
-        {
-            role: "Principal",
-            initials: "PCP",
-            name: "Prabhat Chandra Prakash",
-            subtitle: "Government ITI Madhubani Sadar",
-            photo: "media/principal.jpg"
-        },
-        {
-            role: "Vice-Principal",
-            initials: "MF",
-            name: "Md Faiyazullah",
-            subtitle: "Government ITI Madhubani Sadar",
-            photo: "media/vice-principal.jpg"
-        }
+        { role: "Principal", initials: "PCP", name: "Prabhat Chandra Prakash", subtitle: "Government ITI Madhubani Sadar", photo: "media/principal.jpg" },
+        { role: "Vice-Principal", initials: "MF", name: "Md Faiyazullah", subtitle: "Government ITI Madhubani Sadar", photo: "media/vice-principal.jpg" }
     ],
 
-    // 5. FACULTY & TRADE INSTRUCTORS DIRECTORY (14 SLOTS)
     faculty: [
-        {
-            name: "Trade Instructor 01",
-            designation: "Instructor (Fitter)",
-            department: "Mechanical Workshop",
-            category: "Mechanical",
-            photo: "media/faculty-1.jpg"
-        },
-        {
-            name: "Trade Instructor 02",
-            designation: "Instructor (Fitter)",
-            department: "Mechanical Workshop",
-            category: "Mechanical",
-            photo: "media/faculty-2.jpg"
-        },
-        {
-            name: "Trade Instructor 03",
-            designation: "Instructor (Welder)",
-            department: "Welding & Fabrication Shop",
-            category: "Mechanical",
-            photo: "media/faculty-3.jpg"
-        },
-        {
-            name: "Trade Instructor 04",
-            designation: "Instructor (Welder)",
-            department: "Welding & Fabrication Shop",
-            category: "Mechanical",
-            photo: "media/faculty-4.jpg"
-        },
-        {
-            name: "Trade Instructor 05",
-            designation: "Instructor (Mechanic Diesel)",
-            department: "Automobile & Engine Lab",
-            category: "Mechanical",
-            photo: "media/faculty-5.jpg"
-        },
-        {
-            name: "Trade Instructor 06",
-            designation: "Instructor (Mechanic Diesel)",
-            department: "Automobile & Engine Lab",
-            category: "Mechanical",
-            photo: "media/faculty-6.jpg"
-        },
-        {
-            name: "Trade Instructor 07",
-            designation: "Instructor (Electrician)",
-            department: "Electrical Machines Lab",
-            category: "Electrical",
-            photo: "media/faculty-7.jpg"
-        },
-        {
-            name: "Trade Instructor 08",
-            designation: "Instructor (Electrician)",
-            department: "Electrical Wiring & Power Lab",
-            category: "Electrical",
-            photo: "media/faculty-8.jpg"
-        },
-        {
-            name: "Trade Instructor 09",
-            designation: "Instructor (Electronic Mechanic)",
-            department: "Digital & PCB Lab",
-            category: "Electrical",
-            photo: "media/faculty-9.jpg"
-        },
-        {
-            name: "Trade Instructor 10",
-            designation: "Instructor (Electronic Mechanic)",
-            department: "Instrumentation & SMD Lab",
-            category: "Electrical",
-            photo: "media/faculty-10.jpg"
-        },
-        {
-            name: "Trade Instructor 11",
-            designation: "Instructor (ICTSM)",
-            department: "IT & Networking Smart Lab",
-            category: "IT & Allied",
-            photo: "media/faculty-11.jpg"
-        },
-        {
-            name: "Trade Instructor 12",
-            designation: "Instructor (ICTSM)",
-            department: "Hardware & Server Lab",
-            category: "IT & Allied",
-            photo: "media/faculty-12.jpg"
-        },
-        {
-            name: "Instructor 13",
-            designation: "Instructor (WCS & Engg. Drawing)",
-            department: "Allied Engineering Section",
-            category: "IT & Allied",
-            photo: "media/faculty-13.jpg"
-        },
-        {
-            name: "Instructor 14",
-            designation: "Instructor (Employability Skills)",
-            department: "IT & Soft Skills Cell",
-            category: "IT & Allied",
-            photo: "media/faculty-14.jpg"
-        }
+        { name: "Trade Instructor 01", designation: "Instructor (Fitter)", department: "Mechanical Workshop", category: "Mechanical", photo: "media/faculty-1.jpg" },
+        { name: "Trade Instructor 02", designation: "Instructor (Fitter)", department: "Mechanical Workshop", category: "Mechanical", photo: "media/faculty-2.jpg" },
+        { name: "Trade Instructor 03", designation: "Instructor (Welder)", department: "Welding & Fabrication Shop", category: "Mechanical", photo: "media/faculty-3.jpg" },
+        { name: "Trade Instructor 04", designation: "Instructor (Welder)", department: "Welding & Fabrication Shop", category: "Mechanical", photo: "media/faculty-4.jpg" },
+        { name: "Trade Instructor 05", designation: "Instructor (Mechanic Diesel)", department: "Automobile & Engine Lab", category: "Mechanical", photo: "media/faculty-5.jpg" },
+        { name: "Trade Instructor 06", designation: "Instructor (Mechanic Diesel)", department: "Automobile & Engine Lab", category: "Mechanical", photo: "media/faculty-6.jpg" },
+        { name: "Trade Instructor 07", designation: "Instructor (Electrician)", department: "Electrical Machines Lab", category: "Electrical", photo: "media/faculty-7.jpg" },
+        { name: "Trade Instructor 08", designation: "Instructor (Electrician)", department: "Electrical Wiring & Power Lab", category: "Electrical", photo: "media/faculty-8.jpg" },
+        { name: "Trade Instructor 09", designation: "Instructor (Electronic Mechanic)", department: "Digital & PCB Lab", category: "Electrical", photo: "media/faculty-9.jpg" },
+        { name: "Trade Instructor 10", designation: "Instructor (Electronic Mechanic)", department: "Instrumentation & SMD Lab", category: "Electrical", photo: "media/faculty-10.jpg" },
+        { name: "Trade Instructor 11", designation: "Instructor (ICTSM)", department: "IT & Networking Smart Lab", category: "IT & Allied", photo: "media/faculty-11.jpg" },
+        { name: "Trade Instructor 12", designation: "Instructor (ICTSM)", department: "Hardware & Server Lab", category: "IT & Allied", photo: "media/faculty-12.jpg" },
+        { name: "Instructor 13", designation: "Instructor (WCS & Engg. Drawing)", department: "Allied Engineering Section", category: "IT & Allied", photo: "media/faculty-13.jpg" },
+        { name: "Instructor 14", designation: "Instructor (Employability Skills)", department: "IT & Soft Skills Cell", category: "IT & Allied", photo: "media/faculty-14.jpg" }
     ],
 
-    // 6. PHOTO & VIDEO GALLERY
-    mediaGallery: [
+    // ---------------------------------------------------------------------
+    // COLLEGE ACTIVITIES & EVENTS (Har activity ka alag folder: media/activities/<event>/)
+    // ---------------------------------------------------------------------
+    activities: [
         {
-            type: "photo",
-            icon: "fa-graduation-cap",
-            file: "media/photo-1.jpg",
+            title: "Republic Day 2026 (गणतंत्र दिवस)",
+            date: "26 Jan 2026",
+            icon: "fa-flag",
+            cover: "media/activities/republic-day/photos/1.jpg",
+            description: "Flag hoisting, parade, cultural programs and prize distribution at Govt. ITI Madhubani Sadar.",
+            photos: [
+                { title: "Flag Hoisting Ceremony", file: "media/activities/republic-day/photos/1.jpg" },
+                { title: "Trainees & Staff Group Photo", file: "media/activities/republic-day/photos/2.jpg" }
+            ],
+            videos: [
+                { title: "Republic Day Highlights Video", file: "media/activities/republic-day/videos/1.mp4" }
+            ]
+        },
+        {
             title: "Pancham Dikshant Samaroh 2026",
-            caption: "5th Convocation Ceremony honoring meritorious NCVT trade graduates with medals and certificates."
+            date: "Nov 2026",
+            icon: "fa-graduation-cap",
+            cover: "media/activities/convocation-2026/photos/1.jpg",
+            description: "5th Convocation Ceremony honoring meritorious NCVT trade graduates with medals and certificates.",
+            photos: [
+                { title: "Medal Distribution", file: "media/activities/convocation-2026/photos/1.jpg" },
+                { title: "Stage & Chief Guest Address", file: "media/activities/convocation-2026/photos/2.jpg" }
+            ],
+            videos: [
+                { title: "Convocation Ceremony Video", file: "media/activities/convocation-2026/videos/1.mp4" }
+            ]
         },
         {
-            type: "photo",
+            title: "Independence Day (स्वतंत्रता दिवस)",
+            date: "15 Aug 2026",
+            icon: "fa-award",
+            cover: "media/activities/independence-day/photos/1.jpg",
+            description: "Independence Day celebration, tree plantation drive and patriotic cultural performances.",
+            photos: [
+                { title: "Flag Hoisting", file: "media/activities/independence-day/photos/1.jpg" }
+            ],
+            videos: []
+        },
+        {
+            title: "Vishwakarma Puja & Workshop Exhibition",
+            date: "17 Sep 2026",
             icon: "fa-tools",
-            file: "media/photo-2.jpg",
-            title: "Fitter & Welder Workshop",
-            caption: "Heavy machinery bay, precision fitting benches, and structural arc/gas welding booths."
-        },
-        {
-            type: "photo",
-            icon: "fa-charging-station",
-            file: "media/photo-3.jpg",
-            title: "Electrical & Electronics Lab",
-            caption: "Equipped with industrial motor-generator sets, transformer benches, oscilloscopes, and PCB stations."
-        },
-        {
-            type: "photo",
-            icon: "fa-desktop",
-            file: "media/photo-4.jpg",
-            title: "IT & ICTSM Smart Lab",
-            caption: "High-speed networked computer lab supporting ICTSM practicals, Employability Skills, and CBT mock tests."
+            cover: "media/activities/vishwakarma-puja/photos/1.jpg",
+            description: "Annual Vishwakarma Puja celebration and live working-model project exhibition by all trades.",
+            photos: [
+                { title: "Workshop Decoration & Puja", file: "media/activities/vishwakarma-puja/photos/1.jpg" }
+            ],
+            videos: []
         }
     ],
 
-    // 7. TRADES OFFERED (WITH PDF LECTURE NOTES & INSTRUCTION VIDEOS)
-    // Har trade ke andar 'pdfs' aur 'videos' list me apni files ya YouTube links add karein:
-    // Example:
-    //   pdfs: [ { title: "Safety & Hand Tools Notes", file: "media/fitter-notes-1.pdf" } ],
-    //   videos: [ { title: "Bench Work Practical", file: "media/fitter-video-1.mp4" } ]
-    //   (Ya YouTube link bhi daal sakte hain: file: "https://www.youtube.com/watch?v=..." )
+    // ---------------------------------------------------------------------
+    // TRADES WITH NESTED FOLDERS: videos/ | pdfs/ | photos/ | notices
+    // ---------------------------------------------------------------------
     trades: [
         {
             name: "Fitter (फिटर)",
@@ -244,12 +157,18 @@ const SITE_DATA = {
             nsqf: "NSQF Level 4",
             icon: "fa-wrench",
             shortDesc: "Precision benchwork, filing, drilling, lathe machine operations, pipe fitting, hydraulics, pneumatics, and industrial machinery maintenance.",
-            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Precision measurement (Vernier Caliper, Micrometer), Bench Work, Sheet Metal, Arc & Gas Welding, Lathe Turning, Drilling, Milling, Assembly & Preventive Maintenance. Top Recruiters: Indian Railways (Technician/ALP), SAIL, BHEL, NTPC, Tata Motors.",
-            pdfs: [
-                { title: "Fitter 1st Year - Lecture Notes (PDF)", file: "media/fitter-notes-1.pdf" }
-            ],
+            details: "Eligibility: Class 10th Pass. Core Skills: Precision measurement, Bench Work, Sheet Metal, Arc & Gas Welding, Lathe Turning, Drilling, Milling, Assembly & Maintenance.",
             videos: [
-                { title: "Fitter Workshop Instruction Video", file: "media/fitter-video-1.mp4" }
+                { title: "Lecture 01 - Safety & Hand Tools", file: "media/trades/fitter/videos/lecture-1.mp4" }
+            ],
+            pdfs: [
+                { title: "Fitter 1st Year - Safety Notes (PDF)", file: "media/trades/fitter/pdfs/notes-1.pdf" }
+            ],
+            photos: [
+                { title: "Fitter Workshop Bench", file: "media/trades/fitter/photos/photo-1.jpg" }
+            ],
+            notices: [
+                { title: "Fitter Practical Job Submission", date: "Dec 2026", details: "All Fitter 1st & 2nd Year trainees must submit their completed job files and vernier caliper practical records.", pdfFile: "" }
             ]
         },
         {
@@ -258,12 +177,18 @@ const SITE_DATA = {
             nsqf: "NSQF Level 4",
             icon: "fa-bolt",
             shortDesc: "Domestic and industrial wiring, AC/DC motors, transformers, switchgear, earthing systems, illumination, and power distribution maintenance.",
-            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Electrical Circuits, Domestic & Industrial Wiring, Transformer Winding & Testing, Induction & Synchronous Motors, Control Panels, Solar PV Installation. Top Recruiters: BSPHCL, PGCIL, Indian Railways, NTPC, DMRC.",
-            pdfs: [
-                { title: "Electrician 1st Year - Lecture Notes (PDF)", file: "media/electrician-notes-1.pdf" }
-            ],
+            details: "Eligibility: Class 10th Pass. Core Skills: Electrical Circuits, Domestic & Industrial Wiring, Transformer Winding, Motors, Control Panels, Solar PV.",
             videos: [
-                { title: "Electrician Lab Instruction Video", file: "media/electrician-video-1.mp4" }
+                { title: "Lecture 01 - Electrical Safety", file: "media/trades/electrician/videos/lecture-1.mp4" }
+            ],
+            pdfs: [
+                { title: "Electrician 1st Year - Circuit Notes (PDF)", file: "media/trades/electrician/pdfs/notes-1.pdf" }
+            ],
+            photos: [
+                { title: "Electrical Lab Setup", file: "media/trades/electrician/photos/photo-1.jpg" }
+            ],
+            notices: [
+                { title: "Electrician Lab Safety Rules", date: "Dec 2026", details: "Rubber mats, insulated shoes, and proper PPE are mandatory before working on live panels.", pdfFile: "" }
             ]
         },
         {
@@ -271,13 +196,19 @@ const SITE_DATA = {
             duration: "2 Years",
             nsqf: "NSQF Level 4",
             icon: "fa-microchip",
-            shortDesc: "Analog & digital electronics, SMD soldering, PCB assembly, microcontrollers, power supplies, inverters, and industrial automation instrumentation.",
-            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Semiconductor Devices, Digital Logic Circuits, Microcontroller Programming, SMD Rework, UPS/Inverter Servicing, Fiber Optics & Communication Systems. Top Recruiters: ISRO, DRDO, BEL, Indian Railways (S&T), Consumer Electronics Firms.",
-            pdfs: [
-                { title: "Electronic Mechanic - Lecture Notes (PDF)", file: "media/electronics-notes-1.pdf" }
-            ],
+            shortDesc: "Analog & digital electronics, SMD soldering, PCB assembly, microcontrollers, power supplies, inverters, and industrial automation.",
+            details: "Eligibility: Class 10th Pass. Core Skills: Semiconductor Devices, Digital Logic Circuits, Microcontrollers, SMD Rework, UPS/Inverter Servicing.",
             videos: [
-                { title: "Electronic Mechanic Practical Video", file: "media/electronics-video-1.mp4" }
+                { title: "Lecture 01 - SMD Soldering Basics", file: "media/trades/electronics/videos/lecture-1.mp4" }
+            ],
+            pdfs: [
+                { title: "Electronic Mechanic Notes (PDF)", file: "media/trades/electronics/pdfs/notes-1.pdf" }
+            ],
+            photos: [
+                { title: "Electronics & PCB Lab", file: "media/trades/electronics/photos/photo-1.jpg" }
+            ],
+            notices: [
+                { title: "PCB Soldering Practical Schedule", date: "Dec 2026", details: "Bring your SMD component kit and observation notebook to Lab Room 2.", pdfFile: "" }
             ]
         },
         {
@@ -285,13 +216,19 @@ const SITE_DATA = {
             duration: "2 Years",
             nsqf: "NSQF Level 4",
             icon: "fa-network-wired",
-            shortDesc: "Information & Communication Technology System Maintenance: PC hardware troubleshooting, OS administration, LAN/WAN networking, and server configuration.",
-            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: Computer Hardware Assembly & Repair, Windows/Linux Server Administration, Structured Cabling, Routers & Switches, Network Security & Cloud Basics. Top Recruiters: IT Infrastructure Support, Banking & Telecom Support, Government e-Governance Centers.",
-            pdfs: [
-                { title: "ICTSM Trade - Lecture Notes (PDF)", file: "media/ictsm-notes-1.pdf" }
-            ],
+            shortDesc: "PC hardware troubleshooting, OS administration, LAN/WAN networking, and server configuration.",
+            details: "Eligibility: Class 10th Pass. Core Skills: Hardware Assembly, Windows/Linux Administration, Structured Cabling, Routers & Switches, Network Security.",
             videos: [
-                { title: "ICTSM Lab Instruction Video", file: "media/ictsm-video-1.mp4" }
+                { title: "Lecture 01 - PC Hardware Overview", file: "media/trades/ictsm/videos/lecture-1.mp4" }
+            ],
+            pdfs: [
+                { title: "ICTSM Networking Notes (PDF)", file: "media/trades/ictsm/pdfs/notes-1.pdf" }
+            ],
+            photos: [
+                { title: "ICTSM Smart Computer Lab", file: "media/trades/ictsm/photos/photo-1.jpg" }
+            ],
+            notices: [
+                { title: "CBT Mock Test Schedule", date: "Dec 2026", details: "75-question NCVT CBT pattern mock test will be conducted in the IT Smart Lab.", pdfFile: "" }
             ]
         },
         {
@@ -299,13 +236,19 @@ const SITE_DATA = {
             duration: "1 Year",
             nsqf: "NSQF Level 3.5",
             icon: "fa-truck-monster",
-            shortDesc: "Heavy and light diesel engine overhauling, CRDI fuel injection systems, turbochargers, cooling/lubrication circuits, and diagnostic scanning.",
-            details: "Eligibility: Class 10th Pass (Matriculation). Core Skills: IC Engine Dismantling & Assembly, Fuel Injection Pump Calibration, CRDI & BS-VI Emission Systems, Heavy Earthmoving & Marine Engines. Top Recruiters: Indian Railways (Diesel Sheds), BRO, State Roadways, Ashok Leyland, Mahindra.",
-            pdfs: [
-                { title: "Mechanic Diesel - Lecture Notes (PDF)", file: "media/diesel-notes-1.pdf" }
-            ],
+            shortDesc: "Heavy and light diesel engine overhauling, CRDI fuel injection systems, turbochargers, cooling/lubrication circuits.",
+            details: "Eligibility: Class 10th Pass. Core Skills: IC Engine Dismantling & Assembly, Fuel Injection Pump Calibration, CRDI & BS-VI Emission Systems.",
             videos: [
-                { title: "Mechanic Diesel Engine Video", file: "media/diesel-video-1.mp4" }
+                { title: "Lecture 01 - 4-Stroke Diesel Engine", file: "media/trades/diesel/videos/lecture-1.mp4" }
+            ],
+            pdfs: [
+                { title: "Mechanic Diesel Notes (PDF)", file: "media/trades/diesel/pdfs/notes-1.pdf" }
+            ],
+            photos: [
+                { title: "Diesel Engine Workshop", file: "media/trades/diesel/photos/photo-1.jpg" }
+            ],
+            notices: [
+                { title: "Engine Overhauling Practical Notice", date: "Dec 2026", details: "Trainees must wear workshop aprons during engine dismantling sessions.", pdfFile: "" }
             ]
         },
         {
@@ -313,13 +256,19 @@ const SITE_DATA = {
             duration: "1 Year",
             nsqf: "NSQF Level 3.5",
             icon: "fa-fire",
-            shortDesc: "Shielded Metal Arc Welding (SMAW), Oxy-Acetylene gas welding/cutting, MIG/MAG (GMAW), TIG (GTAW), structural fabrication, and weld NDT inspection.",
-            details: "Eligibility: Class 8th / 10th Pass as per DGT norms. Core Skills: Arc & Gas Welding in all positions (1G-6G), MIG & TIG Welding, Pipe & Structural Truss Fabrication, Weld Defect Inspection. Top Recruiters: Indian Railways, Mazagon Dock, L&T, ONGC, Heavy Fabrication Plants.",
-            pdfs: [
-                { title: "Welder Trade - Lecture Notes (PDF)", file: "media/welder-notes-1.pdf" }
-            ],
+            shortDesc: "Shielded Metal Arc Welding (SMAW), Oxy-Acetylene gas welding/cutting, MIG/MAG, TIG, and structural fabrication.",
+            details: "Eligibility: Class 8th/10th Pass. Core Skills: Arc & Gas Welding (1G-6G), MIG & TIG Welding, Pipe & Structural Truss Fabrication, NDT Inspection.",
             videos: [
-                { title: "Welder Safety & Practical Video", file: "media/welder-video-1.mp4" }
+                { title: "Lecture 01 - Arc Welding Safety", file: "media/trades/welder/videos/lecture-1.mp4" }
+            ],
+            pdfs: [
+                { title: "Welder Trade Notes (PDF)", file: "media/trades/welder/pdfs/notes-1.pdf" }
+            ],
+            photos: [
+                { title: "Welding Booth & Fabrication", file: "media/trades/welder/photos/photo-1.jpg" }
+            ],
+            notices: [
+                { title: "Welding Project Exhibition Notice", date: "Dec 2026", details: "Submit your welding joint specimens and small-scale structural bridge models for internal grading.", pdfFile: "" }
             ]
         }
     ]
