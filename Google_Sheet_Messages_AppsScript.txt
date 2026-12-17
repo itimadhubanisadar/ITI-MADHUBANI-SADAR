@@ -1,0 +1,65 @@
+// =========================================================================
+// GOVT. ITI MADHUBANI SADAR — LIVE MESSAGES GOOGLE SHEET SCRIPT
+// =========================================================================
+// Setup (Sirf 2 Minute):
+// 1. Ek naya Google Sheet banayein. Sheet ka naam 'Messages' rakhein.
+// 2. Row 1 me ye 5 headings dalein: id | from | to | text | time
+// 3. Upar menu me: Extensions -> Apps Script kholein.
+// 4. Purana code hatakar ye poora code paste karke Save karein.
+// 5. Deploy -> New deployment -> Web app:
+//    - Execute as: Me
+//    - Who has access: Anyone
+// 6. Deploy karke jo Web App URL mile (https://script.google.com/macros/s/.../exec),
+//    use website me Admin Login -> Messages -> "Save URL" me paste kar dein.
+//    (Aur chahein to Data Export -> Download site-data.js karke GitHub par daal dein.)
+
+function getSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Messages') || ss.getSheets()[0];
+  return sh;
+}
+
+function doGet(e) {
+  var sh = getSheet();
+  var rows = sh.getDataRange().getValues();
+  var list = [];
+  for (var i = rows.length - 1; i >= 1; i--) {
+    if (!rows[i][0]) continue;
+    list.push({
+      id: String(rows[i][0]),
+      from: String(rows[i][1] || ''),
+      to: String(rows[i][2] || ''),
+      text: String(rows[i][3] || ''),
+      time: String(rows[i][4] || '')
+    });
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, messages: list }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents || '{}');
+  var sh = getSheet();
+  if (data.action === 'delete' && data.id) {
+    var rows = sh.getDataRange().getValues();
+    for (var i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][0]) === String(data.id)) {
+        sh.deleteRow(i + 1);
+      }
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, deleted: data.id }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  sh.appendRow([
+    String(data.id || Date.now()),
+    String(data.from || ''),
+    String(data.to || ''),
+    String(data.text || ''),
+    String(data.time || new Date().toLocaleString('en-IN'))
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
