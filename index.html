@@ -7,6 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS for reading .xlsx / .csv Excel attendance sheets directly from GitHub media/attendance/ folder -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for impactful Pie Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; scroll-behavior: smooth; }
         .marquee-container { overflow: hidden; white-space: nowrap; }
@@ -86,7 +90,6 @@
                 <a href="#notices" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Notices</a>
                 <a href="#trades" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">NCVT Trades</a>
                 <a href="#tata-courses" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold"><i class="fas fa-industry mr-1"></i> TATA Courses (8)</a>
-                <a href="#attendance" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap"><i class="fas fa-user-check mr-1 text-amber-400"></i> Attendance</a>
                 <a href="#faculty" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Faculty</a>
                 <a href="#activities" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Activities</a>
                 <a href="#contact" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Contact</a>
@@ -123,11 +126,11 @@
                 </h2>
                 <p id="heroSubtitle" class="text-emerald-100 text-sm md:text-base leading-relaxed max-w-2xl"></p>
                 <div class="flex flex-wrap gap-3 pt-2">
-                    <a href="#tata-courses" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
-                        TATA Courses (8) <i class="fas fa-arrow-right ml-1"></i>
+                    <a href="#trades" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
+                        <i class="fas fa-chart-pie mr-1"></i> Check Trade Attendance
                     </a>
-                    <a href="#attendance" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-5 py-2.5 rounded transition text-sm">
-                        <i class="fas fa-user-check mr-1"></i> Student Attendance
+                    <a href="#tata-courses" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-5 py-2.5 rounded transition text-sm">
+                        <i class="fas fa-industry mr-1"></i> TATA Courses (8)
                     </a>
                 </div>
             </div>
@@ -143,14 +146,14 @@
                     <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">TATA Short-Term Courses</div>
                 </div>
                 <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
-                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-user-check"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">Live</div>
-                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Trade-Wise Attendance</div>
+                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-chart-pie"></i></div>
+                    <div class="text-2xl md:text-3xl font-extrabold">80%</div>
+                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Mandatory Attendance</div>
                 </div>
                 <div class="bg-white/10 backdrop-blur-sm border border-emerald-300/20 p-5 rounded-lg">
-                    <div class="text-amber-400 text-2xl mb-2"><i class="fas fa-folder-open"></i></div>
-                    <div class="text-2xl md:text-3xl font-extrabold">Folders</div>
-                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">PDF, Video & Photos</div>
+                    <div class="text-amber-400 text-2xl mb-2"><i class="fab fa-whatsapp"></i></div>
+                    <div class="text-2xl md:text-3xl font-extrabold">Direct</div>
+                    <div class="text-xs text-emerald-100 uppercase tracking-wider mt-1">Instructor Doubt Support</div>
                 </div>
             </div>
         </div>
@@ -188,106 +191,22 @@
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-700">NCVT / DGT Craftsmen Training Scheme</span>
                 <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">Regular Engineering Trades (6)</h2>
-                <p class="text-xs md:text-sm text-stone-600 mt-2">Click any trade to open its folder explorer with <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong>, and <strong>Trade Notices</strong>.</p>
+                <p class="text-xs md:text-sm text-stone-600 mt-2">Click any trade to open its <strong>Weekly Attendance & Pie Chart (80% Mandatory)</strong>, <strong>Ask Doubt (WhatsApp)</strong>, <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong> & <strong>Notices</strong>.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tradesGrid"></div>
         </div>
     </section>
 
-    <!-- TATA-Affiliated Short-Term Courses (8 Courses with Dedicated Folder Explorer) -->
+    <!-- TATA-Affiliated Short-Term Courses -->
     <section id="tata-courses" class="max-w-7xl mx-auto px-4 py-12">
         <div class="text-center max-w-3xl mx-auto mb-10">
             <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                 <i class="fas fa-industry"></i> TATA Technologies Partnership • Industry 4.0
             </span>
             <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-2">TATA-Affiliated Short-Term Courses (8)</h2>
-            <p class="text-xs md:text-sm text-stone-600 mt-2">Har course ke andar alag <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong> aur <strong>Course Notices</strong> folders available hain.</p>
+            <p class="text-xs md:text-sm text-stone-600 mt-2">Har course ke andar alag <strong>Attendance Chart</strong>, <strong>Ask Doubt (WhatsApp)</strong>, <strong>Videos</strong>, <strong>PDF Notes</strong>, <strong>Photos</strong> aur <strong>Course Notices</strong> available hain.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="tataCoursesGrid"></div>
-    </section>
-
-    <!-- Trade-Wise Student Attendance Portal + Daily Self-Attendance -->
-    <section id="attendance" class="bg-emerald-950 text-white py-12 px-4">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Digital Attendance System</span>
-                    <h2 class="text-2xl md:text-3xl font-extrabold mt-1">Trade-Wise Student Attendance</h2>
-                    <p class="text-xs text-emerald-200 mt-1">Apna trade select karke monthly attendance dekhein ya daily attendance mark karein.</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <a id="googleFormBtn" href="#" target="_blank" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold px-4 py-2 rounded-lg transition flex items-center gap-1.5">
-                        <i class="fas fa-external-link-alt"></i> Official Google Form Attendance
-                    </a>
-                    <button onclick="exportAttendanceCSV()" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-                        <i class="fas fa-file-csv mr-1"></i> Export Today's CSV
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left 4 cols: Self-Attendance Marker Form -->
-                <div class="lg:col-span-4 bg-white text-stone-800 rounded-xl p-5 shadow-lg">
-                    <h3 class="text-sm font-bold text-emerald-950 border-b border-stone-200 pb-2.5 mb-4 flex items-center gap-2">
-                        <i class="fas fa-check-circle text-emerald-700"></i> Mark Today's Attendance
-                    </h3>
-                    <form id="selfAttendanceForm" onsubmit="submitSelfAttendance(event)" class="space-y-3 text-xs">
-                        <div>
-                            <label class="font-semibold text-stone-700 block mb-1">Trade / Course</label>
-                            <select id="attTradeSelect" required class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700"></select>
-                        </div>
-                        <div>
-                            <label class="font-semibold text-stone-700 block mb-1">Roll Number / Trainee ID</label>
-                            <input type="text" id="attRollNo" required placeholder="e.g., FIT-2026-01" class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700">
-                        </div>
-                        <div>
-                            <label class="font-semibold text-stone-700 block mb-1">Student Name</label>
-                            <input type="text" id="attStudentName" required placeholder="Full Name" class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700">
-                        </div>
-                        <div>
-                            <label class="font-semibold text-stone-700 block mb-1">Status</label>
-                            <select id="attStatus" class="w-full border border-stone-300 rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-700">
-                                <option value="Present">Present</option>
-                                <option value="Late">Late</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition">
-                            Submit Attendance
-                        </button>
-                        <p id="attFeedback" class="text-[11px] text-emerald-700 font-semibold hidden"></p>
-                    </form>
-                    <p class="text-[10px] text-stone-500 mt-3 leading-relaxed border-t border-stone-200 pt-2">
-                        <strong>Note:</strong> Ye form demo/browser storage me save karta hai. Sabhi students ka real-time data ek jagah lene ke liye upar diye <strong>Official Google Form</strong> button me apna Form link <code>site-data.js</code> se jod dein.
-                    </p>
-                </div>
-
-                <!-- Right 8 cols: Trade-Wise Attendance Table -->
-                <div class="lg:col-span-8 bg-white text-stone-800 rounded-xl p-5 shadow-lg overflow-hidden">
-                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                        <h3 class="text-sm font-bold text-emerald-950 flex items-center gap-2">
-                            <i class="fas fa-table text-amber-600"></i> Trade-Wise Attendance Register
-                        </h3>
-                        <select id="attFilterTrade" onchange="renderAttendanceTable()" class="text-xs border border-stone-300 rounded-lg px-3 py-1.5 font-semibold text-emerald-950 focus:outline-none focus:border-emerald-700">
-                            <option value="all">All Trades & Courses</option>
-                        </select>
-                    </div>
-                    <div class="overflow-x-auto max-h-[360px] overflow-y-auto border border-stone-200 rounded-lg">
-                        <table class="w-full text-xs text-left">
-                            <thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0 border-b border-emerald-200">
-                                <tr>
-                                    <th class="px-3 py-2.5">Roll No</th>
-                                    <th class="px-3 py-2.5">Student Name</th>
-                                    <th class="px-3 py-2.5">Trade / Course</th>
-                                    <th class="px-3 py-2.5 text-center">Present / Total</th>
-                                    <th class="px-3 py-2.5 text-center">%</th>
-                                </tr>
-                            </thead>
-                            <tbody id="attendanceTableBody" class="divide-y divide-stone-100"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
     </section>
 
     <!-- Faculty & Trade Instructors Directory -->
@@ -348,14 +267,14 @@
         </div>
     </footer>
 
-    <!-- Universal Folder Explorer & Lightbox Modal -->
+    <!-- Universal Folder Explorer, Attendance Chart & WhatsApp Doubt Modal -->
     <div id="infoModal" onclick="if(event.target === this) closeModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-stone-200 overflow-hidden">
             <div class="theme-emerald-nav text-white px-5 py-3.5 flex justify-between items-center">
                 <h4 id="modalTitle" class="font-bold text-sm md:text-base flex items-center gap-2">Details</h4>
                 <button onclick="closeModal()" class="text-emerald-200 hover:text-white text-2xl leading-none">&times;</button>
             </div>
-            <div class="p-5 text-sm text-stone-700 leading-relaxed max-h-[78vh] overflow-y-auto" id="modalContent"></div>
+            <div class="p-5 text-sm text-stone-700 leading-relaxed max-h-[80vh] overflow-y-auto" id="modalContent"></div>
             <div class="bg-stone-50 px-5 py-3 border-t border-stone-200 flex justify-end gap-2">
                 <a id="modalDownloadBtn" href="#" target="_blank" class="hidden text-xs bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-3 py-1.5 rounded"><i class="fas fa-external-link-alt mr-1"></i> Open Full File</a>
                 <button onclick="window.print()" class="text-xs bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold px-3 py-1.5 rounded"><i class="fas fa-print mr-1"></i> Print</button>
@@ -367,7 +286,8 @@
     <script src="site-data.js"></script>
     <script>
         let loadedBanners = [], currentBannerIdx = 0, bannerInterval = null;
-        const ATT_KEY = 'iti_madhubani_daily_attendance_v1';
+        let currentAttChart = null;
+        let currentCourseAttendanceRows = [];
 
         function initBannerSlider() {
             const container = document.getElementById('bannerSlidesContainer');
@@ -435,14 +355,6 @@
             document.getElementById('footerEmail').innerHTML = `<i class="fas fa-envelope text-amber-400 mr-1.5"></i> ${info.email}`;
             document.getElementById('footerPhone').innerHTML = `<i class="fas fa-phone-alt text-amber-400 mr-1.5"></i> ${info.phone}`;
 
-            // Google Form button
-            const gfBtn = document.getElementById('googleFormBtn');
-            if (SITE_DATA.attendance && SITE_DATA.attendance.googleFormUrl) {
-                gfBtn.href = SITE_DATA.attendance.googleFormUrl;
-            } else {
-                gfBtn.href = "https://forms.google.com";
-            }
-
             // Marquee
             document.getElementById('marqueeContainer').innerHTML = SITE_DATA.marqueeUpdates.map(item =>
                 `<span class="mx-6"><i class="fas fa-bullhorn text-amber-600 mr-1.5"></i> ${item}</span>`
@@ -483,20 +395,9 @@
                 </div>
             `).join('');
 
-            // Regular Trades Grid
+            // Trades & TATA Courses
             document.getElementById('tradesGrid').innerHTML = SITE_DATA.trades.map((t, idx) => renderCourseCard(t, 'trade', idx)).join('');
-
-            // TATA Courses Grid (8 Short-Term Courses)
             document.getElementById('tataCoursesGrid').innerHTML = (SITE_DATA.tataCourses || []).map((c, idx) => renderCourseCard(c, 'tata', idx)).join('');
-
-            // Attendance Trade Dropdowns
-            const allTradeNames = [
-                ...SITE_DATA.trades.map(t => t.name.split(' (')[0]),
-                ...(SITE_DATA.tataCourses || []).map(c => c.name.split(' (')[0])
-            ];
-            document.getElementById('attTradeSelect').innerHTML = allTradeNames.map(n => `<option value="${n}">${n}</option>`).join('');
-            document.getElementById('attFilterTrade').innerHTML = `<option value="all">All Trades & Courses</option>` + allTradeNames.map(n => `<option value="${n}">${n}</option>`).join('');
-            renderAttendanceTable();
 
             // Faculty
             const badgeThemes = ['bg-emerald-950 text-amber-400 border-amber-500', 'bg-teal-900 text-white border-teal-400', 'bg-stone-800 text-amber-300 border-amber-600', 'bg-emerald-800 text-white border-emerald-400'];
@@ -555,90 +456,223 @@
                     <h3 class="text-base font-bold text-emerald-950">${item.name}</h3>
                     <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${item.shortDesc}</p>
                     <div class="grid grid-cols-2 gap-1.5 mt-3 text-[10px] font-semibold">
-                        <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-1 rounded"><i class="fas fa-folder text-amber-500 mr-1"></i> Videos (${vCount})</span>
-                        <span class="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-1 rounded"><i class="fas fa-folder text-red-500 mr-1"></i> PDFs (${pCount})</span>
-                        <span class="bg-teal-50 text-teal-900 border border-teal-200 px-2 py-1 rounded"><i class="fas fa-folder text-teal-600 mr-1"></i> Photos (${imgCount})</span>
-                        <span class="bg-orange-50 text-orange-900 border border-orange-200 px-2 py-1 rounded"><i class="fas fa-bullhorn text-orange-600 mr-1"></i> Notices (${nCount})</span>
+                        <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2 py-1 rounded"><i class="fas fa-chart-pie text-emerald-700 mr-1"></i> Attendance</span>
+                        <span class="bg-green-50 text-green-900 border border-green-200 px-2 py-1 rounded"><i class="fab fa-whatsapp text-green-600 mr-1"></i> Ask Doubt</span>
+                        <span class="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-1 rounded"><i class="fas fa-folder text-red-500 mr-1"></i> PDF (${pCount})</span>
+                        <span class="bg-teal-50 text-teal-900 border border-teal-200 px-2 py-1 rounded"><i class="fas fa-video text-teal-600 mr-1"></i> Video (${vCount})</span>
                     </div>
                 </div>
-                <button onclick="openCourseFolderModal('${source}', ${idx}, 'videos')" class="mt-4 w-full text-xs font-bold text-white ${isTata ? 'bg-amber-700 hover:bg-amber-800' : 'bg-emerald-950 hover:bg-emerald-800'} py-2.5 rounded transition">
-                    <i class="fas fa-folder-open mr-1"></i> Open Course Folders
+                <button onclick="openCourseFolderModal('${source}', ${idx}, 'attendance')" class="mt-4 w-full text-xs font-bold text-white ${isTata ? 'bg-amber-700 hover:bg-amber-800' : 'bg-emerald-950 hover:bg-emerald-800'} py-2.5 rounded transition">
+                    <i class="fas fa-folder-open mr-1"></i> Open Trade Portal
                 </button>
             </div>`;
         }
 
-        function openCourseFolderModal(source, idx, activeTab = 'videos') {
+        // ===== TRADE / COURSE MODAL (Attendance Pie Chart + Ask Doubt WhatsApp + Videos + PDFs + Photos + Notices) =====
+        function openCourseFolderModal(source, idx, activeTab = 'attendance') {
             const list = source === 'tata' ? SITE_DATA.tataCourses : SITE_DATA.trades;
             const t = list[idx];
-            document.getElementById('modalTitle').innerHTML = `<i class="fas fa-folder-open text-amber-400"></i> ${t.name} — Resource Folders`;
+            document.getElementById('modalTitle').innerHTML = `<i class="fas fa-folder-open text-amber-400"></i> ${t.name} — Trade Portal`;
             document.getElementById('modalDownloadBtn').classList.add('hidden');
-            const tabBtn = (id, label, icon, count) => `<button onclick="openCourseFolderModal('${source}', ${idx}, '${id}')" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 transition flex items-center gap-1.5 ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent hover:bg-stone-100'}"><i class="fas ${icon}"></i> ${label} (${count})</button>`;
+            const tabBtn = (id, label, icon) => `<button onclick="openCourseFolderModal('${source}', ${idx}, '${id}')" class="px-2.5 py-2 text-[11px] font-bold rounded-t-lg border-b-2 transition flex items-center gap-1 ${activeTab === id ? 'bg-emerald-50 text-emerald-950 border-emerald-700' : 'text-stone-600 border-transparent hover:bg-stone-100'}"><i class="fas ${icon}"></i> ${label}</button>`;
+
             const videos = t.videos || [], pdfs = t.pdfs || [], photos = t.photos || [], notices = t.notices || [];
             let bodyHtml = '';
-            if (activeTab === 'videos') {
+
+            if (activeTab === 'attendance') {
+                bodyHtml = `
+                    <div id="attLoadingBox" class="text-center py-6 text-xs text-stone-500">
+                        <i class="fas fa-spinner fa-spin mr-1 text-emerald-700"></i> Loading Excel attendance sheet from <code>${t.attendanceFile || 'site-data.js'}</code>...
+                    </div>
+                    <div id="attContentBox" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-stone-50 border border-stone-200 rounded-xl p-4">
+                            <div class="md:col-span-5 flex flex-col items-center">
+                                <div class="w-44 h-44 relative"><canvas id="attPieChart"></canvas></div>
+                                <p class="text-[10px] text-stone-500 mt-2 font-semibold">80% Attendance Mandatory (NCVT Rule)</p>
+                            </div>
+                            <div class="md:col-span-7 grid grid-cols-2 gap-3 text-center">
+                                <div class="bg-white border border-stone-200 rounded-lg p-3"><div id="statTotal" class="text-xl font-extrabold text-emerald-950">0</div><div class="text-[10px] text-stone-500 uppercase">Total Trainees</div></div>
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3"><div id="statEligible" class="text-xl font-extrabold text-emerald-700">0</div><div class="text-[10px] text-emerald-800 uppercase">80%+ Eligible</div></div>
+                                <div class="bg-red-50 border border-red-200 rounded-lg p-3"><div id="statShort" class="text-xl font-extrabold text-red-700">0</div><div class="text-[10px] text-red-800 uppercase">Below 80%</div></div>
+                                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3"><div id="statAvg" class="text-xl font-extrabold text-amber-800">0%</div><div class="text-[10px] text-amber-900 uppercase">Trade Avg</div></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <input type="text" id="tradeAttSearch" onkeyup="filterTradeAttendanceTable()" placeholder="Apna Roll No ya Name search karein..." class="text-xs border border-stone-300 rounded-lg px-3 py-1.5 w-full sm:w-72 focus:outline-none focus:border-emerald-700">
+                            <span id="attSourceTag" class="text-[10px] text-stone-400"></span>
+                        </div>
+                        <div class="overflow-x-auto max-h-60 overflow-y-auto border border-stone-200 rounded-lg">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0">
+                                    <tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th><th class="px-3 py-2 text-center">Present / Total</th><th class="px-3 py-2 text-center">%</th><th class="px-3 py-2 text-center">Status</th></tr>
+                                </thead>
+                                <tbody id="tradeAttTableBody" class="divide-y divide-stone-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (activeTab === 'doubt') {
+                const phone = (t.whatsapp || '').replace(/\D/g, '');
+                bodyHtml = `
+                    <div class="bg-green-50 border border-green-200 rounded-xl p-5 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-green-600 text-white flex items-center justify-center text-2xl"><i class="fab fa-whatsapp"></i></div>
+                            <div>
+                                <h5 class="text-sm font-bold text-emerald-950">Ask a Question — ${t.name}</h5>
+                                <p class="text-xs text-stone-600">Instructor: <strong>${t.instructorName || 'Trade Instructor'}</strong></p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div><label class="font-semibold block mb-1">Aapka Naam (Student Name)</label><input id="doubtName" type="text" placeholder="e.g., Rahul Kumar" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></div>
+                            <div><label class="font-semibold block mb-1">Roll No</label><input id="doubtRoll" type="text" placeholder="e.g., FIT-26-01" class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></div>
+                        </div>
+                        <div class="text-xs">
+                            <label class="font-semibold block mb-1">Apna Sawaal / Doubt Likhein</label>
+                            <textarea id="doubtMsg" rows="3" placeholder="Topic ya practical ke baare me apna doubt likhein..." class="w-full border border-stone-300 rounded-lg px-3 py-2 bg-white"></textarea>
+                        </div>
+                        <button onclick="sendWhatsAppDoubt('${phone}', '${t.name.replace(/'/g, "\'")}')" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition flex items-center justify-center gap-2">
+                            <i class="fab fa-whatsapp text-base"></i> Send Question on WhatsApp
+                        </button>
+                        <p class="text-[10px] text-stone-500">WhatsApp number badalne ke liye <code>site-data.js</code> me is trade ke <code>whatsapp</code> field ko edit karein.</p>
+                    </div>
+                `;
+            } else if (activeTab === 'videos') {
                 bodyHtml = videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => /\.(mp4|webm|ogg)$/i.test(v.file)
-                    ? `<div class="bg-stone-50 border border-stone-200 rounded-lg p-3"><div class="text-xs font-bold text-emerald-950 mb-2">${v.title}</div><video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-48"></video><div class="text-[10px] text-stone-400 mt-1">Path: <code>${v.file}</code></div></div>`
+                    ? `<div class="bg-stone-50 border border-stone-200 rounded-lg p-3"><div class="text-xs font-bold text-emerald-950 mb-2">${v.title}</div><video src="${v.file}" controls preload="metadata" class="w-full rounded bg-black max-h-48"></video></div>`
                     : `<a href="${v.file}" target="_blank" class="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-200 rounded-lg"><span class="text-xs font-bold text-emerald-950 truncate">${v.title}</span><span class="text-[11px] font-bold text-white bg-emerald-900 px-2.5 py-1 rounded">Watch</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No videos uploaded yet.</p>`;
             } else if (activeTab === 'pdfs') {
                 bodyHtml = pdfs.length ? `<div class="space-y-2">` + pdfs.map(p => `<a href="${p.file}" target="_blank" class="flex items-center justify-between p-3 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg"><div class="min-w-0"><div class="text-xs font-bold text-stone-900 truncate"><i class="fas fa-file-pdf text-red-600 mr-1.5"></i>${p.title}</div><div class="text-[10px] text-stone-500 truncate">${p.file}</div></div><span class="text-[11px] font-bold text-emerald-950 bg-white border border-emerald-300 px-3 py-1 rounded">Open PDF</span></a>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No PDF notes uploaded yet.</p>`;
             } else if (activeTab === 'photos') {
                 bodyHtml = photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${t.name}')" class="cursor-pointer bg-stone-50 border border-stone-200 rounded-lg overflow-hidden"><div class="h-36 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-image text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No photos uploaded yet.</p>`;
             } else {
-                bodyHtml = notices.length ? `<div class="space-y-3">` + notices.map(nt => `<div class="bg-orange-50 border-l-4 border-orange-600 p-3.5 rounded-r-lg"><div class="flex justify-between mb-1"><h5 class="text-xs font-bold text-emerald-950">${nt.title}</h5><span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-orange-200">${nt.date}</span></div><p class="text-xs text-stone-700">${nt.details}</p></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No notices for this course yet.</p>`;
+                bodyHtml = notices.length ? `<div class="space-y-3">` + notices.map(nt => `<div class="bg-orange-50 border-l-4 border-orange-600 p-3.5 rounded-r-lg"><div class="flex justify-between mb-1"><h5 class="text-xs font-bold text-emerald-950">${nt.title}</h5><span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-orange-200">${nt.date}</span></div><p class="text-xs text-stone-700">${nt.details}</p></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic bg-stone-50 p-4 rounded border border-dashed text-center">No notices for this trade yet.</p>`;
             }
-            document.getElementById('modalContent').innerHTML = `<div class="space-y-4"><div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-stone-700"><strong>${t.duration}:</strong> ${t.details}</div><div class="flex flex-wrap gap-1 border-b border-stone-200">${tabBtn('videos', 'Videos', 'fa-video', videos.length)}${tabBtn('pdfs', 'PDF Notes', 'fa-file-pdf', pdfs.length)}${tabBtn('photos', 'Photos', 'fa-images', photos.length)}${tabBtn('notices', 'Notices', 'fa-bullhorn', notices.length)}</div><div>${bodyHtml}</div></div>`;
+
+            document.getElementById('modalContent').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-1 border-b border-stone-200">
+                        ${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}
+                        ${tabBtn('doubt', 'Ask Doubt', 'fa-whatsapp')}
+                        ${tabBtn('videos', 'Videos', 'fa-video')}
+                        ${tabBtn('pdfs', 'PDF Notes', 'fa-file-pdf')}
+                        ${tabBtn('photos', 'Photos', 'fa-images')}
+                        ${tabBtn('notices', 'Notices', 'fa-bullhorn')}
+                    </div>
+                    <div>${bodyHtml}</div>
+                </div>
+            `;
             document.getElementById('infoModal').classList.remove('hidden');
+            if (activeTab === 'attendance') loadTradeAttendance(t);
         }
 
-        // ===== ATTENDANCE FUNCTIONS =====
-        function getSavedSelfAttendance() {
-            try { return JSON.parse(localStorage.getItem(ATT_KEY) || '[]'); } catch { return []; }
-        }
-        function submitSelfAttendance(e) {
-            e.preventDefault();
-            const trade = document.getElementById('attTradeSelect').value;
-            const rollNo = document.getElementById('attRollNo').value.trim().toUpperCase();
-            const name = document.getElementById('attStudentName').value.trim();
-            const status = document.getElementById('attStatus').value;
-            const today = new Date().toISOString().split('T')[0];
+        async function loadTradeAttendance(tradeObj) {
+            let rows = [];
+            let sourceLabel = 'Demo / Fallback Data (site-data.js)';
+            if (tradeObj.attendanceFile && typeof XLSX !== 'undefined') {
+                try {
+                    const res = await fetch(tradeObj.attendanceFile + '?t=' + Date.now());
+                    if (res.ok) {
+                        const buf = await res.arrayBuffer();
+                        const wb = XLSX.read(buf, { type: 'array' });
+                        const ws = wb.Sheets[wb.SheetNames[0]];
+                        const json = XLSX.utils.sheet_to_json(ws);
+                        if (json.length) {
+                            rows = json.map(r => ({
+                                rollNo: r['Roll No'] || r['Roll'] || r['roll_no'] || '',
+                                name: r['Name'] || r['Student Name'] || r['name'] || '',
+                                present: Number(r['Present'] || r['present'] || 0),
+                                total: Number(r['Total'] || r['Total Classes'] || r['total'] || 0)
+                            })).filter(r => r.name || r.rollNo);
+                            sourceLabel = `Live Excel: ${tradeObj.attendanceFile}`;
+                        }
+                    }
+                } catch (e) { /* fallback to site-data.js */ }
+            }
+            if (!rows.length && Array.isArray(tradeObj.attendanceData)) {
+                rows = tradeObj.attendanceData;
+            }
+            currentCourseAttendanceRows = rows;
 
-            const list = getSavedSelfAttendance();
-            list.unshift({ rollNo, name, trade, present: 1, total: 1, date: today, status, isLocal: true });
-            localStorage.setItem(ATT_KEY, JSON.stringify(list));
+            document.getElementById('attLoadingBox').classList.add('hidden');
+            document.getElementById('attContentBox').classList.remove('hidden');
+            document.getElementById('attSourceTag').innerText = sourceLabel;
 
-            const fb = document.getElementById('attFeedback');
-            fb.innerText = `✓ Marked ${status} for ${name} (${rollNo}) on ${today} (saved in this browser).`;
-            fb.classList.remove('hidden');
-            e.target.reset();
-            renderAttendanceTable();
+            const totalStudents = rows.length;
+            let eligible = 0, short = 0, pctSum = 0;
+            rows.forEach(r => {
+                const pct = r.total ? (r.present / r.total) * 100 : 0;
+                pctSum += pct;
+                if (pct >= 80) eligible++; else short++;
+            });
+            const avg = totalStudents ? Math.round(pctSum / totalStudents) : 0;
+            document.getElementById('statTotal').innerText = totalStudents;
+            document.getElementById('statEligible').innerText = eligible;
+            document.getElementById('statShort').innerText = short;
+            document.getElementById('statAvg').innerText = avg + '%';
+
+            // Render Pie Chart
+            const ctx = document.getElementById('attPieChart').getContext('2d');
+            if (currentAttChart) currentAttChart.destroy();
+            currentAttChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['80%+ Eligible', 'Below 80% (Short)'],
+                    datasets: [{
+                        data: [eligible || 0, short || 0],
+                        backgroundColor: ['#059669', '#dc2626'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } },
+                    cutout: '58%'
+                }
+            });
+
+            renderTradeAttendanceRows(rows);
         }
-        function renderAttendanceTable() {
-            const filter = document.getElementById('attFilterTrade').value;
-            const baseRecords = (SITE_DATA.attendance && SITE_DATA.attendance.records) ? SITE_DATA.attendance.records : [];
-            const localRecords = getSavedSelfAttendance();
-            const all = [...localRecords, ...baseRecords].filter(r => filter === 'all' || r.trade === filter);
-            const tbody = document.getElementById('attendanceTableBody');
-            if (!all.length) {
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">No attendance records found for this trade.</td></tr>`;
+
+        function renderTradeAttendanceRows(rows) {
+            const tbody = document.getElementById('tradeAttTableBody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">Abhi is trade ki Excel attendance sheet upload nahi ki gayi hai.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = all.map(r => {
+            tbody.innerHTML = rows.map(r => {
                 const pct = r.total ? Math.round((r.present / r.total) * 100) : 0;
-                const badge = pct >= 80 ? 'bg-emerald-100 text-emerald-800' : (pct >= 75 ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-800');
+                const ok = pct >= 80;
                 return `<tr class="hover:bg-stone-50">
                     <td class="px-3 py-2 font-semibold">${r.rollNo}</td>
-                    <td class="px-3 py-2">${r.name}${r.isLocal ? ' <span class="text-[9px] bg-blue-100 text-blue-800 px-1 rounded">Today</span>' : ''}</td>
-                    <td class="px-3 py-2">${r.trade}</td>
+                    <td class="px-3 py-2">${r.name}</td>
                     <td class="px-3 py-2 text-center">${r.present} / ${r.total}</td>
-                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded font-bold ${badge}">${pct}%</span></td>
+                    <td class="px-3 py-2 text-center font-bold ${ok ? 'text-emerald-700' : 'text-red-700'}">${pct}%</td>
+                    <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${ok ? 'Eligible' : 'Low'}</span></td>
                 </tr>`;
             }).join('');
         }
-        function exportAttendanceCSV() {
-            const rows = [...getSavedSelfAttendance(), ...((SITE_DATA.attendance && SITE_DATA.attendance.records) || [])];
-            const csv = "Roll No,Name,Trade,Present,Total,Date,Status\n" + rows.map(r => `"${r.rollNo}","${r.name}","${r.trade}",${r.present},${r.total},"${r.date || ''}","${r.status || 'Summary'}"`).join("\n");
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'iti_madhubani_attendance.csv'; a.click();
+
+        function filterTradeAttendanceTable() {
+            const q = document.getElementById('tradeAttSearch').value.toLowerCase();
+            const filtered = currentCourseAttendanceRows.filter(r =>
+                String(r.rollNo).toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q)
+            );
+            renderTradeAttendanceRows(filtered);
+        }
+
+        function sendWhatsAppDoubt(phone, tradeName) {
+            const name = document.getElementById('doubtName').value.trim();
+            const roll = document.getElementById('doubtRoll').value.trim();
+            const msg = document.getElementById('doubtMsg').value.trim();
+            if (!name || !msg) { alert('Please apna naam aur doubt zaroor likhein.'); return; }
+            if (!phone) { alert('Is trade ka WhatsApp number site-data.js me abhi set nahi hai.'); return; }
+            const text = `Hello Sir, I am ${name} (${roll || 'N/A'}) from ${tradeName} at Govt. ITI Madhubani Sadar.
+
+My Question/Doubt:
+${msg}`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
         }
 
         function openActivityModal(actIdx, activeTab = 'photos') {
