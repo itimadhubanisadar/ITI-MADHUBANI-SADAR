@@ -1,5 +1,5 @@
 // =========================================================================
-// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v31)
+// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v32)
 // =========================================================================
 // [FOR WEBSITE BUILDER / ADMIN ONLY — Website par ye comments nahi dikhte]
 //
@@ -139,10 +139,7 @@ const SITE_DATA = {
         { name: "CAD / CAM & 3D Modeling", duration: "Short-Term", icon: "fa-cube", shortDesc: "3D product design, drafting & CNC toolpaths.", videos: [], pdfs: [], photos: [], notices: [] },
         { name: "IoT & Smart Manufacturing", duration: "Short-Term", icon: "fa-wifi", shortDesc: "Industry 4.0 sensors & smart factory monitoring.", videos: [], pdfs: [], photos: [], notices: [] },
         { name: "Mechatronics & Hydraulics", duration: "Short-Term", icon: "fa-tools", shortDesc: "Pneumatic/hydraulic circuits & maintenance.", videos: [], pdfs: [], photos: [], notices: [] }
-    ],
-
-    messageSheetUrl: "", // Paste Google Apps Script Web App URL here (or set in Admin -> Messages)
-    messages: [],
+    ], // Paste Google Apps Script Web App URL here (or set in Admin -> Messages)
 
     placements: {
         records: [
