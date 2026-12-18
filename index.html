@@ -1083,7 +1083,7 @@ ${msg}`)}`;
                 body.innerHTML = `<div class="overflow-x-auto border rounded-lg"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">NCVT Trade</th><th class="px-3 py-2 text-center">Students</th><th class="px-3 py-2 text-center">80%+ Eligible</th><th class="px-3 py-2 text-center">Below 80%</th><th class="px-3 py-2 text-center">Avg %</th></tr></thead><tbody class="divide-y">${buildRows(SITE_DATA.trades, 'trade')}</tbody></table></div>`;
             } else if (tab === 'notices') {
                 body.innerHTML = `<form onsubmit="addMasterNotice(event)" class="bg-stone-50 border rounded-xl p-4 space-y-3 text-xs"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="mnTitle" required placeholder="सूचना का शीर्षक (Notice Title)" class="border rounded-lg px-3 py-2 bg-white"><select id="mnCat" class="border rounded-lg px-3 py-2 bg-white font-semibold"><option value="exam">Exam</option><option value="admission">Admission</option><option value="event">Event</option><option value="apprenticeship">Apprenticeship</option></select></div><input id="mnSummary" placeholder="संक्षिप्त विवरण (Short summary)" class="w-full border rounded-lg px-3 py-2 bg-white"><textarea id="mnDetails" required rows="3" placeholder="पूर्ण सूचना विवरण..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea><button type="submit" class="bg-emerald-900 text-white font-bold px-5 py-2 rounded-lg">सूचना प्रकाशित करें</button><p id="mnFeedback" class="hidden text-emerald-700 font-bold"></p></form>`;
-            } } else if (tab === 'plans') {
+            } else if (tab === 'plans') {
                 body.innerHTML = renderPlanGeneratorHTML('Welder', activeSession.label || 'Instructor');
             } else if (tab === 'siteinfo') {
                 const info = getEffectiveInstitute();
@@ -1690,7 +1690,7 @@ ${msg}`)}`;
                             ${listBlock('Photos', 'fa-images', 'photos', m.photos)}
                         </div>
                     </div>`;
-            } } else if (tab === 'plans') {
+            } else if (tab === 'plans') {
                 const defaultTrade = activeSession.tradeName || 'Welder';
                 const defaultInst = activeSession.username || 'Instructor';
                 body.innerHTML = renderPlanGeneratorHTML(defaultTrade, defaultInst);
