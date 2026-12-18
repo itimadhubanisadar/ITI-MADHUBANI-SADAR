@@ -423,6 +423,69 @@
             return (typeof SITE_DATA !== 'undefined' && SITE_DATA.messageSheetUrl) ? SITE_DATA.messageSheetUrl.trim() : '';
         }
         function saveMsgSheetUrl(u) { localStorage.setItem(STORAGE_SHEET_URL, (u || '').trim()); }
+
+        // ===== FIREBASE REALTIME DATABASE LIVE SYNC (v28) =====
+        const FIREBASE_DB_URL = 'https://iti-madhubani-portal-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const FB_ENABLED = true;
+
+        async function fbGet(path) {
+            if (!FB_ENABLED) return null;
+            try {
+                const res = await fetch(`${FIREBASE_DB_URL}/${path}.json?t=${Date.now()}`);
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (e) {
+                console.warn('FB GET failed:', path, e);
+                return null;
+            }
+        }
+        async function fbSet(path, data) {
+            if (!FB_ENABLED) return false;
+            try {
+                const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return res.ok;
+            } catch (e) {
+                console.warn('FB SET failed:', path, e);
+                return false;
+            }
+        }
+
+        async function loadAllFromFirebase() {
+            const remote = await fbGet('itiPortal');
+            if (!remote || typeof remote !== 'object') return;
+            if (remote.siteOverrides) {
+                localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(remote.siteOverrides));
+            }
+            if (remote.adminLogins) {
+                localStorage.setItem(STORAGE_ADMIN_LOGINS, JSON.stringify(remote.adminLogins));
+            }
+            if (remote.tradeLogins) {
+                localStorage.setItem(STORAGE_TRADE_LOGINS, JSON.stringify(remote.tradeLogins));
+            }
+            if (remote.tataLogins) {
+                localStorage.setItem(STORAGE_TATA_LOGINS, JSON.stringify(remote.tataLogins));
+            }
+            if (remote.customStudents) {
+                localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(remote.customStudents));
+            }
+            if (remote.customContent) {
+                localStorage.setItem(STORAGE_CONTENT, JSON.stringify(remote.customContent));
+            }
+            if (remote.messages) {
+                localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(remote.messages));
+            }
+            // Re-render live homepage with latest Firebase data
+            if (typeof renderSite === 'function') renderSite();
+        }
+
+        function syncToFirebase(key, value) {
+            fbSet('itiPortal/' + key, value);
+        }
+
         function getAllMessages() {
             let local = [];
             try { local = JSON.parse(localStorage.getItem(STORAGE_MESSAGES) || '[]'); } catch { local = []; }
@@ -438,11 +501,11 @@
             });
             return merged;
         }
-        function saveAllMessages(m) { localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(m)); }
+        function saveAllMessages(m) { localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(m)); syncToFirebase('messages', m); }
         function getCustomAdminLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_ADMIN_LOGINS) || 'null'); } catch { return null; } }
-        function saveCustomAdminLogins(l) { localStorage.setItem(STORAGE_ADMIN_LOGINS, JSON.stringify(l)); }
+        function saveCustomAdminLogins(l) { localStorage.setItem(STORAGE_ADMIN_LOGINS, JSON.stringify(l)); syncToFirebase('adminLogins', l); showToast('✓ Admin / Principal / VP ID & Password Saved!'); }
         function getCustomTradeLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_TRADE_LOGINS) || 'null'); } catch { return null; } }
-        function saveCustomTradeLogins(l) { localStorage.setItem(STORAGE_TRADE_LOGINS, JSON.stringify(l)); }
+        function saveCustomTradeLogins(l) { localStorage.setItem(STORAGE_TRADE_LOGINS, JSON.stringify(l)); syncToFirebase('tradeLogins', l); }
         function getAllAdminLogins() {
             const override = getCustomAdminLogins();
             return Array.isArray(override) ? override : (SITE_DATA.adminLogins || []);
@@ -478,7 +541,7 @@
         function getCustomResults() { try { return JSON.parse(localStorage.getItem(STORAGE_MONTHLY_RESULTS) || '{}'); } catch { return {}; } }
         function saveCustomResults(r) { localStorage.setItem(STORAGE_MONTHLY_RESULTS, JSON.stringify(r)); }
         function getCustomTataLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_TATA_LOGINS) || 'null'); } catch { return null; } }
-        function saveCustomTataLogins(l) { localStorage.setItem(STORAGE_TATA_LOGINS, JSON.stringify(l)); }
+        function saveCustomTataLogins(l) { localStorage.setItem(STORAGE_TATA_LOGINS, JSON.stringify(l)); syncToFirebase('tataLogins', l); }
 
         function getAllInstructorLogins() {
             const baseTrade = (SITE_DATA.instructorLogins || []).filter(x => x.source === 'trade');
@@ -1722,7 +1785,7 @@ ${msg}`)}`;
             const logs = getAttLogs(); if (!logs[tradeKey]) logs[tradeKey] = {};
             const dayObj = logs[tradeKey][date] || {};
             getMergedStudents(source, index).forEach(s => { dayObj[s.rollNo] = window._tempDayStatus[s.rollNo] || dayObj[s.rollNo] || 'P'; });
-            logs[tradeKey][date] = dayObj; saveAttLogs(logs); window._tempDayStatus = {};
+            logs[tradeKey][date] = dayObj; saveAttLogs(logs); window._tempDayStatus = {}; showToast('✓ Attendance Saved! (' + date + ')');
             const msg = document.getElementById('dashAttSavedMsg'); const ml = notifyAdminUpdate('Daily Attendance Saved', `Attendance marked for ${date}`); msg.innerHTML = `✓ ${date} की उपस्थिति सुरक्षित हो गई। <a href="${ml}" class="underline font-bold ml-1 text-amber-800">Notify Admin (Email)</a>`; msg.classList.remove('hidden');
         }
         function downloadExcelReport(type) {
@@ -2052,7 +2115,41 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 </table>
                 ${bodyContent}
                 <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<\/script>
-            </body></html>`);
+            
+    <!-- Live Action Toast Notification (v29) -->
+    <div id="itiToastContainer" class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+    <script>
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('itiToastContainer');
+            if (!box) return;
+            const colors = {
+                success: 'bg-emerald-900 border-emerald-400 text-white',
+                info: 'bg-blue-900 border-blue-400 text-white',
+                warning: 'bg-amber-600 border-amber-200 text-white',
+                error: 'bg-red-700 border-red-300 text-white'
+            };
+            const icons = {
+                success: 'fa-check-circle text-emerald-300',
+                info: 'fa-info-circle text-blue-200',
+                warning: 'fa-exclamation-triangle text-amber-100',
+                error: 'fa-times-circle text-red-200'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border-l-4 text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+            el.innerHTML = `<i class="fas ${icons[type] || icons.success} text-base flex-shrink-0"></i><span>${message}</span>`;
+            box.appendChild(el);
+            requestAnimationFrame(() => {
+                el.classList.remove('translate-y-2', 'opacity-0');
+                el.classList.add('translate-y-0', 'opacity-100');
+            });
+            setTimeout(() => {
+                el.classList.remove('translate-y-0', 'opacity-100');
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body></html>`);
             win.document.close();
         }
 
@@ -2097,17 +2194,10 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                         <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-paper-plane mr-1"></i> Send Message</button>
                         <p id="msgSentOk" class="hidden text-emerald-700 font-bold text-[11px] mt-1">✓ संदेश सफलतापूर्वक भेज दिया गया! (नीचे Inbox में देखें।)</p>
                     </form>
-                    ${activeSession.role === 'admin' ? `
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-                        <div class="font-bold text-amber-900 text-[11px]"><i class="fas fa-table mr-1"></i> Admin Setup: Live Google Sheet Web App URL</div>
-                        <div class="flex flex-wrap gap-2">
-                            <input id="adminMsgSheetUrl" type="url" value="${getMsgSheetUrl()}" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[200px] border rounded px-2.5 py-1.5 bg-white text-[11px] font-mono">
-                            <button type="button" onclick="saveAdminMsgSheetUrl()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-3 py-1.5 rounded text-[11px]">Save URL</button>
-                        </div>
-                    </div>` : ''}
+                    
                     <div class="space-y-2 max-h-72 overflow-y-auto border border-stone-200 rounded-xl p-3 bg-white">
                         <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-1.5">
-                            <span class="font-bold text-stone-700">Inbox / Sent Messages (${myMsgs.length}) ${getMsgSheetUrl() ? '<span class="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">Live Sheet</span>' : '<span class="ml-1 text-[10px] bg-stone-100 text-stone-500 px-1.5 py-0.5 rounded-full">Offline</span>'}</span>
+                            <span class="font-bold text-stone-700">Inbox / Sent Messages (${myMsgs.length}) <span class="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">Firebase Live</span></span>
                             <button type="button" onclick="syncMessagesFromSheet(true)" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold px-2.5 py-1 rounded flex items-center gap-1"><i class="fas fa-sync-alt"></i> Refresh</button>
                         </div>
                         <p id="sheetSyncStatus" class="hidden text-[10px] text-emerald-700 font-semibold"></p>
@@ -2138,35 +2228,23 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
             }, 30);
         }
         async function syncMessagesFromSheet(showMsg) {
-            const url = getMsgSheetUrl();
             const st = document.getElementById('sheetSyncStatus');
-            if (!url) {
-                if (showMsg && st) { st.innerText = 'Admin ne abhi Google Sheet URL set nahi kiya hai.'; st.classList.remove('hidden'); }
-                return;
+            if (showMsg && st) { st.innerText = 'Firebase se live messages aa rahe hain...'; st.classList.remove('hidden'); }
+            const remoteMsgs = await fbGet('itiPortal/messages');
+            if (Array.isArray(remoteMsgs)) {
+                localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(remoteMsgs));
             }
-            if (showMsg && st) { st.innerText = 'Google Sheet se live messages aa rahe hain...'; st.classList.remove('hidden'); }
-            try {
-                const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=list&t=' + Date.now());
-                const data = await res.json();
-                if (Array.isArray(data.messages)) {
-                    const local = getAllMessages();
-                    const seen = new Set();
-                    const merged = [];
-                    [...data.messages, ...local].forEach(m => {
-                        if (!m || !m.id) return;
-                        if (!seen.has(String(m.id))) { seen.add(String(m.id)); merged.push(m); }
-                    });
-                    saveAllMessages(merged);
-                    if (activeSession.role === 'instructor') switchDashTab('messages');
-                    else switchLeadershipTab('messages');
-                    setTimeout(() => {
-                        const s2 = document.getElementById('sheetSyncStatus');
-                        if (s2) { s2.innerText = `✓ ${data.messages.length} live messages synced from Google Sheet.`; s2.classList.remove('hidden'); }
-                    }, 30);
+            if (activeSession.role === 'instructor') switchDashTab('messages');
+            else switchLeadershipTab('messages');
+            setTimeout(() => {
+                const s2 = document.getElementById('sheetSyncStatus');
+                if (s2) {
+                    const cnt = Array.isArray(remoteMsgs) ? remoteMsgs.length : 0;
+                    s2.innerText = `✓ Live synced (${cnt} messages) — Firebase Realtime DB`;
+                    showToast(`✓ Messages Refreshed (${cnt})`, 'info');
+                    s2.classList.remove('hidden');
                 }
-            } catch (err) {
-                if (showMsg && st) { st.innerText = 'Sheet sync failed — URL aur Web App access ("Anyone") check karein.'; st.classList.remove('hidden'); }
-            }
+            }, 30);
         }
         async function pushMessageToSheet(msgObj, action) {
             const url = getMsgSheetUrl();
@@ -2190,6 +2268,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
             msgs.unshift(msgObj);
             saveAllMessages(msgs);
             pushMessageToSheet(msgObj, 'add');
+            showToast('✓ Message Sent! (संदेश भेज दिया गया)');
             if (activeSession.role === 'instructor') switchDashTab('messages');
             else switchLeadershipTab('messages');
             setTimeout(() => {
@@ -2206,6 +2285,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
         function deleteInternalMessage(id) {
             pushMessageToSheet({ id: String(id) }, 'delete');
             saveAllMessages(getAllMessages().filter(m => m.id !== id));
+            showToast('Message Deleted (संदेश हटाया गया)', 'warning');
             if (activeSession.role === 'instructor') switchDashTab('messages');
             else switchLeadershipTab('messages');
         }
@@ -2504,7 +2584,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
             if (placementInterval) { clearInterval(placementInterval); placementInterval = setInterval(() => changePlacementSlide(1), 4000); }
         }
 
-        window.addEventListener('DOMContentLoaded', renderSite);
+        window.addEventListener('DOMContentLoaded', function() { renderSite(); loadAllFromFirebase(); });
     </script>
 </body>
 </html>
