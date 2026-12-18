@@ -26,6 +26,14 @@
         .banner-slide { transition: opacity 0.8s ease-in-out; }
         .dropdown:hover .dropdown-menu { display: block; }
     </style>
+    <!-- PWA Mobile App Support (v38) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#063729">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ITI Madhubani">
+    <link rel="apple-touch-icon" href="media/logo.png">
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
 
@@ -2535,6 +2543,43 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 el.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => el.remove(), 300);
             }, 3500);
+        }
+    </script>
+
+    <!-- PWA Install App Button & Service Worker (v38) -->
+    <button id="pwaInstallBtn" onclick="installITIApp()" class="hidden fixed bottom-5 left-5 z-[9998] bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-2xl border-2 border-emerald-950 flex items-center gap-2 transition-all">
+        <i class="fas fa-download"></i> Install App
+    </button>
+    <script>
+        let _deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            _deferredInstallPrompt = e;
+            const btn = document.getElementById('pwaInstallBtn');
+            if (btn) btn.classList.remove('hidden');
+        });
+        async function installITIApp() {
+            if (!_deferredInstallPrompt) return;
+            _deferredInstallPrompt.prompt();
+            const choice = await _deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                if (typeof showToast === 'function') showToast('✓ App Installing on Home Screen!');
+            }
+            _deferredInstallPrompt = null;
+            const btn = document.getElementById('pwaInstallBtn');
+            if (btn) btn.classList.add('hidden');
+        }
+        window.addEventListener('appinstalled', () => {
+            const btn = document.getElementById('pwaInstallBtn');
+            if (btn) btn.classList.add('hidden');
+            if (typeof showToast === 'function') showToast('✓ ITI Madhubani App Installed!');
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('SW register skipped:', err);
+                });
+            });
         }
     </script>
 </body>

@@ -1,0 +1,26 @@
+{
+  "name": "Government ITI Madhubani Sadar",
+  "short_name": "ITI Madhubani",
+  "description": "Official Portal for Government ITI Madhubani Sadar, Bihar — Notices, Attendance, Results, Placements, Lesson Plans & Official Letters.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#063729",
+  "theme_color": "#063729",
+  "lang": "hi-IN",
+  "icons": [
+    {
+      "src": "media/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "media/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
