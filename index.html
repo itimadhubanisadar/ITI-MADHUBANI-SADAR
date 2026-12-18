@@ -462,10 +462,16 @@
                 localStorage.setItem(STORAGE_TATA_LOGINS, JSON.stringify(remote.tataLogins));
             }
             if (remote.customStudents) {
-                localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(remote.customStudents));
+                localStorage.setItem(STORAGE_CUSTOM_STUDENTS, JSON.stringify(remote.customStudents));
             }
             if (remote.customContent) {
-                localStorage.setItem(STORAGE_CONTENT, JSON.stringify(remote.customContent));
+                localStorage.setItem(STORAGE_CUSTOM_CONTENT, JSON.stringify(remote.customContent));
+            }
+            if (remote.attLogs) {
+                localStorage.setItem(STORAGE_ATT_LOG, JSON.stringify(remote.attLogs));
+            }
+            if (remote.customNotices) {
+                localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(remote.customNotices));
             }
             // Re-render live homepage with latest Firebase data
             if (typeof renderSite === 'function') renderSite();
@@ -484,7 +490,7 @@
         }
         const STORAGE_SITE_OVERRIDES = 'iti_madhubani_site_overrides_v14';
         function getSiteOverrides() { try { return JSON.parse(localStorage.getItem(STORAGE_SITE_OVERRIDES) || '{}'); } catch { return {}; } }
-        function saveSiteOverrides(o) { localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o)); }
+        function saveSiteOverrides(o) { localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o)); syncToFirebase('siteOverrides', o); if (typeof renderSite==='function') renderSite(); if (typeof showToast==='function') showToast('✓ Changes Saved & Synced Live!'); }
         function getEffectiveInstitute() { return { ...SITE_DATA.institute, ...(getSiteOverrides().institute || {}) }; }
         function getEffectiveBannerSlides() { return getSiteOverrides().bannerSlides || SITE_DATA.bannerSlides || []; }
         function getEffectiveMarquee() { return getSiteOverrides().marqueeUpdates || SITE_DATA.marqueeUpdates || []; }
@@ -503,13 +509,13 @@
         let currentAttChart = null, currentCourseAttendanceRows = [];
 
         function getAttLogs() { try { return JSON.parse(localStorage.getItem(STORAGE_ATT_LOG) || '{}'); } catch { return {}; } }
-        function saveAttLogs(logs) { localStorage.setItem(STORAGE_ATT_LOG, JSON.stringify(logs)); }
+        function saveAttLogs(logs) { localStorage.setItem(STORAGE_ATT_LOG, JSON.stringify(logs)); syncToFirebase('attLogs', logs); }
         function getCustomContent() { try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_CONTENT) || '{}'); } catch { return {}; } }
-        function saveCustomContent(c) { localStorage.setItem(STORAGE_CUSTOM_CONTENT, JSON.stringify(c)); }
+        function saveCustomContent(c) { localStorage.setItem(STORAGE_CUSTOM_CONTENT, JSON.stringify(c)); syncToFirebase('customContent', c); if (typeof showToast==='function') showToast('✓ Notice / Media Saved & Live!'); }
         function getCustomStudents() { try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_STUDENTS) || '{}'); } catch { return {}; } }
-        function saveCustomStudents(s) { localStorage.setItem(STORAGE_CUSTOM_STUDENTS, JSON.stringify(s)); }
+        function saveCustomStudents(s) { localStorage.setItem(STORAGE_CUSTOM_STUDENTS, JSON.stringify(s)); syncToFirebase('customStudents', s); if (typeof showToast==='function') showToast('✓ Students List Saved & Live!'); }
         function getCustomNotices() { try { return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_NOTICES) || '[]'); } catch { return []; } }
-        function saveCustomNotices(n) { localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(n)); }
+        function saveCustomNotices(n) { localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(n)); syncToFirebase('customNotices', n); if (typeof showToast==='function') showToast('✓ Notice Saved & Live!'); }
         function getCustomResults() { try { return JSON.parse(localStorage.getItem(STORAGE_MONTHLY_RESULTS) || '{}'); } catch { return {}; } }
         function saveCustomResults(r) { localStorage.setItem(STORAGE_MONTHLY_RESULTS, JSON.stringify(r)); }
         function getCustomTataLogins() { try { return JSON.parse(localStorage.getItem(STORAGE_TATA_LOGINS) || 'null'); } catch { return null; } }
