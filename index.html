@@ -2115,41 +2115,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 </table>
                 ${bodyContent}
                 <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<\/script>
-            
-    <!-- Live Action Toast Notification (v29) -->
-    <div id="itiToastContainer" class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
-    <script>
-        function showToast(message, type = 'success') {
-            const box = document.getElementById('itiToastContainer');
-            if (!box) return;
-            const colors = {
-                success: 'bg-emerald-900 border-emerald-400 text-white',
-                info: 'bg-blue-900 border-blue-400 text-white',
-                warning: 'bg-amber-600 border-amber-200 text-white',
-                error: 'bg-red-700 border-red-300 text-white'
-            };
-            const icons = {
-                success: 'fa-check-circle text-emerald-300',
-                info: 'fa-info-circle text-blue-200',
-                warning: 'fa-exclamation-triangle text-amber-100',
-                error: 'fa-times-circle text-red-200'
-            };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border-l-4 text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.success}`;
-            el.innerHTML = `<i class="fas ${icons[type] || icons.success} text-base flex-shrink-0"></i><span>${message}</span>`;
-            box.appendChild(el);
-            requestAnimationFrame(() => {
-                el.classList.remove('translate-y-2', 'opacity-0');
-                el.classList.add('translate-y-0', 'opacity-100');
-            });
-            setTimeout(() => {
-                el.classList.remove('translate-y-0', 'opacity-100');
-                el.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => el.remove(), 300);
-            }, 3500);
-        }
-    </script>
-</body></html>`);
+            </body></html>`);
             win.document.close();
         }
 
@@ -2585,6 +2551,40 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
         }
 
         window.addEventListener('DOMContentLoaded', function() { renderSite(); loadAllFromFirebase(); });
+    </script>
+
+    <!-- Live Action Toast Notification (v30) -->
+    <div id="itiToastContainer" class="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+    <script>
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('itiToastContainer');
+            if (!box) return;
+            const colors = {
+                success: 'bg-emerald-900 border-emerald-400 text-white',
+                info: 'bg-blue-900 border-blue-400 text-white',
+                warning: 'bg-amber-600 border-amber-200 text-white',
+                error: 'bg-red-700 border-red-300 text-white'
+            };
+            const icons = {
+                success: 'fa-check-circle text-emerald-300',
+                info: 'fa-info-circle text-blue-200',
+                warning: 'fa-exclamation-triangle text-amber-100',
+                error: 'fa-times-circle text-red-200'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border-l-4 text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+            el.innerHTML = `<i class="fas ${icons[type] || icons.success} text-base flex-shrink-0"></i><span>${message}</span>`;
+            box.appendChild(el);
+            requestAnimationFrame(() => {
+                el.classList.remove('translate-y-2', 'opacity-0');
+                el.classList.add('translate-y-0', 'opacity-100');
+            });
+            setTimeout(() => {
+                el.classList.remove('translate-y-0', 'opacity-100');
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
     </script>
 </body>
 </html>
