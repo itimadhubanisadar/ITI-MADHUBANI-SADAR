@@ -1,5 +1,5 @@
 // =========================================================================
-// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v34)
+// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v37)
 // =========================================================================
 // [FOR WEBSITE BUILDER / ADMIN ONLY — Website par ye comments nahi dikhte]
 //
@@ -25,6 +25,8 @@
 // =========================================================================
 
 const SITE_DATA = {
+    cloudinary: { cloudName: "t3a1h1sc", uploadPreset: "hlchmhnu" },
+
     institute: {
         nameEn: "GOVERNMENT ITI MADHUBANI SADAR",
         nameHi: "गवर्नमेंट आईटीआई मधुबनी सदर, बिहार",

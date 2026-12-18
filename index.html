@@ -420,6 +420,80 @@
         const FIREBASE_DB_URL = 'https://iti-madhubani-portal-default-rtdb.asia-southeast1.firebasedatabase.app';
         const FB_ENABLED = true;
 
+        // ===== CLOUDINARY DIRECT UPLOAD (Photo / PDF / Video) + FIREBASE SECURITY (v35) =====
+        const STORAGE_CLOUD_CFG = 'iti_madhubani_cloudinary_cfg_v35';
+        const STORAGE_FB_SECRET = 'iti_madhubani_fb_secret_v35';
+
+        function getCloudCfg() {
+            try {
+                const loc = JSON.parse(localStorage.getItem(STORAGE_CLOUD_CFG) || 'null');
+                if (loc && loc.cloudName && loc.uploadPreset) return loc;
+            } catch (e) {}
+            if (typeof SITE_DATA !== 'undefined' && SITE_DATA.cloudinary && SITE_DATA.cloudinary.cloudName && SITE_DATA.cloudinary.uploadPreset) {
+                return SITE_DATA.cloudinary;
+            }
+            return { cloudName: 't3a1h1sc', uploadPreset: 'hlchmhnu' };
+        }
+        function saveCloudCfg(cfg) {
+            localStorage.setItem(STORAGE_CLOUD_CFG, JSON.stringify(cfg));
+            syncToFirebase('cloudinary', cfg);
+            if (typeof showToast === 'function') showToast('✓ Cloudinary Upload Settings Saved!');
+        }
+        function getFbAuthToken() {
+            const local = (localStorage.getItem(STORAGE_FB_SECRET) || '').trim();
+            return local || 'RE31dKfcFY2614THtJKkSowJM9g7lLpXbnytwJUY';
+        }
+        function saveFbAuthToken(t) {
+            localStorage.setItem(STORAGE_FB_SECRET, (t || '').trim());
+            if (typeof showToast === 'function') showToast('✓ Firebase Write Security Token Saved!');
+        }
+
+        async function uploadFileToCloudinary(fileInputId, targetUrlInputId, statusId, resourceType) {
+            const inp = document.getElementById(fileInputId);
+            const st = document.getElementById(statusId);
+            const target = document.getElementById(targetUrlInputId);
+            if (!inp || !inp.files || !inp.files[0]) {
+                if (typeof showToast === 'function') showToast('कृपया पहले कोई फ़ाइल चुनें!', 'warning');
+                return;
+            }
+            const cfg = getCloudCfg();
+            if (!cfg.cloudName || !cfg.uploadPreset) {
+                if (st) { st.innerText = '⚠ पहले Admin → ID & Passwords / Security में Cloudinary Cloud Name व Upload Preset सेव करें।'; st.className = 'text-[11px] font-bold text-amber-800 mt-1'; st.classList.remove('hidden'); }
+                if (typeof showToast === 'function') showToast('Cloudinary Setup Missing (Admin Settings देखें)', 'warning');
+                return;
+            }
+            const file = inp.files[0];
+            if (file.size > 100 * 1024 * 1024) {
+                if (st) { st.innerText = '⚠ फ़ाइल 100 MB से बड़ी है — बड़े वीडियो के लिए YouTube Unlisted लिंक डालें।'; st.className = 'text-[11px] font-bold text-red-700 mt-1'; st.classList.remove('hidden'); }
+                return;
+            }
+            if (st) { st.innerText = `Uploading "${file.name}"... कृपया प्रतीक्षा करें।`; st.className = 'text-[11px] font-bold text-blue-800 mt-1'; st.classList.remove('hidden'); }
+            try {
+                const fd = new FormData();
+                fd.append('file', file);
+                fd.append('upload_preset', cfg.uploadPreset);
+                const rType = resourceType || (file.type.startsWith('video/') ? 'video' : (file.type.startsWith('image/') ? 'image' : 'raw'));
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName)}/${rType}/upload`, {
+                    method: 'POST',
+                    body: fd
+                });
+                const data = await res.json();
+                if (data && data.secure_url) {
+                    if (target) target.value = data.secure_url;
+                    if (st) { st.innerText = `✓ Upload Complete! URL ऑटोमैटिक भर गया है। अब Save / Add बटन दबाएँ।`; st.className = 'text-[11px] font-bold text-emerald-700 mt-1'; st.classList.remove('hidden'); }
+                    if (typeof showToast === 'function') showToast('✓ File Uploaded Successfully!');
+                } else {
+                    const errMsg = (data && data.error && data.error.message) ? data.error.message : 'Upload failed';
+                    if (st) { st.innerText = '✖ Error: ' + errMsg; st.className = 'text-[11px] font-bold text-red-700 mt-1'; st.classList.remove('hidden'); }
+                    if (typeof showToast === 'function') showToast('Upload Failed: ' + errMsg, 'error');
+                }
+            } catch (e) {
+                if (st) { st.innerText = '✖ Network error during upload.'; st.className = 'text-[11px] font-bold text-red-700 mt-1'; st.classList.remove('hidden'); }
+                if (typeof showToast === 'function') showToast('Upload Network Error', 'error');
+            }
+        }
+
+
         async function fbGet(path) {
             if (!FB_ENABLED) return null;
             try {
@@ -434,7 +508,9 @@
         async function fbSet(path, data) {
             if (!FB_ENABLED) return false;
             try {
-                const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+                const tok = getFbAuthToken();
+                const authQ = tok ? `?auth=${encodeURIComponent(tok)}` : '';
+                const res = await fetch(`${FIREBASE_DB_URL}/${path}.json${authQ}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
@@ -470,6 +546,7 @@
             if (remote.attLogs) {
                 localStorage.setItem(STORAGE_ATT_LOG, JSON.stringify(remote.attLogs));
             }
+            if (remote.cloudinary) { localStorage.setItem(STORAGE_CLOUD_CFG, JSON.stringify(remote.cloudinary)); }
             if (remote.customNotices) {
                 localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(remote.customNotices));
             }
@@ -1235,7 +1312,14 @@ ${msg}`)}`;
                         <form onsubmit="addAdminPlacementMedia(event,'photos')" class="bg-stone-50 border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <div class="sm:col-span-3 font-bold text-emerald-950">प्लेसमेंट स्लाइडर फोटो जोड़ें</div>
                             <input id="plPhTitle" required placeholder="Photo Caption / Title" class="border rounded px-2.5 py-2 bg-white">
-                            <input id="plPhFile" required placeholder="media/placements/1.jpg or URL" class="border rounded px-2.5 py-2 bg-white font-mono">
+                            <div class="space-y-1.5">
+                                <input id="plPhFile" required placeholder="media/placements/1.jpg or URL" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
+                                <div class="flex gap-1.5 items-center">
+                                    <input type="file" id="plPhInput" accept="image/*" class="text-[10px] flex-1 min-w-0">
+                                    <button type="button" onclick="uploadFileToCloudinary('plPhInput', 'plPhFile', 'plPhStatus', 'image')" class="bg-emerald-800 text-white font-bold px-2 py-1 rounded text-[10px] flex-shrink-0">Upload</button>
+                                </div>
+                                <p id="plPhStatus" class="hidden text-[10px]"></p>
+                            </div>
                             <button type="submit" class="bg-amber-500 text-emerald-950 font-bold py-2 rounded-lg"><i class="fas fa-image mr-1"></i> Add Slide Photo</button>
                         </form>
                         <div class="space-y-1 max-h-36 overflow-y-auto border rounded-lg p-2">
@@ -1246,7 +1330,14 @@ ${msg}`)}`;
                         <form onsubmit="addAdminPlacementMedia(event,'videos')" class="bg-stone-50 border rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <div class="sm:col-span-3 font-bold text-emerald-950">प्लेसमेंट वीडियो जोड़ें (YouTube / MP4 Link)</div>
                             <input id="plVidTitle" required placeholder="Video Title" class="border rounded px-2.5 py-2 bg-white">
-                            <input id="plVidFile" required placeholder="https://youtube.com/... or .mp4" class="border rounded px-2.5 py-2 bg-white font-mono">
+                            <div class="space-y-1.5">
+                                <input id="plVidFile" required placeholder="https://youtube.com/... or .mp4" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
+                                <div class="flex gap-1.5 items-center">
+                                    <input type="file" id="plVidInput" accept="video/*" class="text-[10px] flex-1 min-w-0">
+                                    <button type="button" onclick="uploadFileToCloudinary('plVidInput', 'plVidFile', 'plVidStatus', 'video')" class="bg-emerald-800 text-white font-bold px-2 py-1 rounded text-[10px] flex-shrink-0">Upload</button>
+                                </div>
+                                <p id="plVidStatus" class="hidden text-[10px]"></p>
+                            </div>
                             <button type="submit" class="bg-teal-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-video mr-1"></i> Add Video</button>
                         </form>
                         <div class="space-y-1 max-h-36 overflow-y-auto border rounded-lg p-2">
@@ -1403,7 +1494,23 @@ ${msg}`)}`;
 
                         <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg text-sm shadow"><i class="fas fa-save mr-1"></i> सभी ID और Password सुरक्षित करें</button>
                         <p id="tataLoginSavedMsg" class="hidden text-center text-emerald-700 font-bold"></p>
-                    </form>`;
+                    </form>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3 mt-4">
+                            <div class="font-bold text-sm text-blue-950 border-b border-blue-200 pb-1.5"><i class="fas fa-shield-alt text-blue-700 mr-1.5"></i> Cloud Upload (Cloudinary) &amp; Firebase Security</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div><label class="font-semibold text-[11px] block mb-1">Cloudinary Cloud Name</label><input id="cfgCloudName" value="${getCloudCfg().cloudName || ''}" placeholder="e.g., dxyz1234" class="w-full border rounded px-2.5 py-1.5 bg-white font-mono text-[11px]"></div>
+                                <div><label class="font-semibold text-[11px] block mb-1">Unsigned Upload Preset</label><input id="cfgUploadPreset" value="${getCloudCfg().uploadPreset || ''}" placeholder="e.g., iti_upload" class="w-full border rounded px-2.5 py-1.5 bg-white font-mono text-[11px]"></div>
+                            </div>
+                            <button type="button" onclick="saveCloudCfg({ cloudName: (document.getElementById('cfgCloudName').value||'').trim(), uploadPreset: (document.getElementById('cfgUploadPreset').value||'').trim() })" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-1.5 rounded text-[11px]">Save Cloudinary Setup</button>
+                            <div class="pt-2 border-t border-blue-200">
+                                <label class="font-semibold text-[11px] block mb-1">Firebase Write Auth Token / Database Secret (Optional, Security Rules लागू करने के बाद)</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <input id="cfgFbToken" type="password" value="${getFbAuthToken()}" placeholder="Database Secret / Auth Token" class="flex-1 min-w-[180px] border rounded px-2.5 py-1.5 bg-white font-mono text-[11px]">
+                                    <button type="button" onclick="saveFbAuthToken(document.getElementById('cfgFbToken').value)" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded text-[11px]">Save Security Token</button>
+                                </div>
+                            </div>
+                        </div>
+`;
             } else {
                 body.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-4 text-xs"><h5 class="font-bold text-sm">Admin Data Export</h5><p>सभी ट्रेड्स की उपस्थिति, मासिक परीक्षा परिणाम (100 अंक), TATA लॉगिन, सूचनाएँ एवं मीडिया अपडेट को सुरक्षित रूप से डाउनलोड करें।</p><button onclick="exportUpdatedSiteData()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-3 rounded-lg text-sm shadow"><i class="fas fa-download mr-1.5"></i> Download Updated site-data.js</button></div>`;
             }
@@ -1678,7 +1785,17 @@ ${msg}`)}`;
                             <div class="font-bold text-emerald-950">नया Notice / Video / PDF / Photo जोड़ें</div>
                             <div><label class="font-bold block mb-1">Content Type</label><select id="mcType" onchange="toggleMcFields()" class="w-full border rounded-lg px-3 py-2 bg-white font-semibold"><option value="notice">Notice</option><option value="video">Video Lecture</option><option value="pdf">PDF Notes</option><option value="photo">Photo</option></select></div>
                             <div><label class="font-bold block mb-1">Title</label><input id="mcTitle" required type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div>
-                            <div id="mcFileWrap" class="hidden"><label class="font-bold block mb-1">File Link / URL</label><input id="mcFile" type="text" class="w-full border rounded-lg px-3 py-2 bg-white"></div>
+                            <div id="mcFileWrap" class="hidden space-y-2">
+                                <div><label class="font-bold block mb-1">File Link / URL (या नीचे से सीधे Upload करें)</label><input id="mcFile" type="text" placeholder="https://... या media/..." class="w-full border rounded-lg px-3 py-2 bg-white"></div>
+                                <div class="bg-emerald-50 border border-dashed border-emerald-400 rounded-lg p-2.5">
+                                    <label class="font-bold block mb-1 text-emerald-950 text-[11px]"><i class="fas fa-cloud-upload-alt mr-1 text-emerald-700"></i> Direct Upload from Phone / PC (Photo, PDF, Video)</label>
+                                    <div class="flex flex-wrap gap-2 items-center">
+                                        <input type="file" id="mcFileInput" accept="image/*,application/pdf,video/*" class="text-[11px] flex-1 min-w-[160px] bg-white border rounded px-2 py-1">
+                                        <button type="button" onclick="uploadFileToCloudinary('mcFileInput', 'mcFile', 'mcUploadStatus')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-[11px]"><i class="fas fa-upload mr-1"></i> Upload</button>
+                                    </div>
+                                    <p id="mcUploadStatus" class="hidden text-[11px] mt-1"></p>
+                                </div>
+                            </div>
                             <div id="mcDetailsWrap"><label class="font-bold block mb-1">Notice Details</label><textarea id="mcDetails" rows="3" class="w-full border rounded-lg px-3 py-2 bg-white"></textarea></div>
                             <button type="submit" class="w-full bg-emerald-900 text-white font-bold py-2.5 rounded-lg">पोर्टल पर जोड़ें</button>
                             <p id="mcFeedback" class="hidden text-emerald-700 font-bold text-center"></p>
