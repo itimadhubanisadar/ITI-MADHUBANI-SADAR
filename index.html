@@ -1395,24 +1395,41 @@
                 ? `${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}`
                 : `${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}${tabBtn('doubt', 'Ask Doubt (Email)', 'fa-envelope')}${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}`;
 
-            const _sliderPhotos = (m.photos || []).filter(p => p && p.file);
-            const _tradeSliderHtml = _sliderPhotos.length ? `
-                <div id="pubTradeSliderWrap" class="relative h-44 sm:h-56 rounded-xl overflow-hidden bg-emerald-950 border border-emerald-800/40 shadow-md mb-2">
-                    ${_sliderPhotos.map((ph, si) => `
+            const _sliderPhotos = (m.photos || []).filter(p => p && p.file).map(p => ({ type: 'photo', title: p.title || t.name, file: p.file }));
+            const _sliderNotices = (m.notices || []).map(nt => ({ type: 'notice', title: nt.title || 'सूचना (Notice)', details: nt.details || '', date: nt.date || '' }));
+            const _allPubSlides = [..._sliderPhotos, ..._sliderNotices];
+            const _pubNoticeTickerHtml = _sliderNotices.length ? `
+                <div class="bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1.5 flex items-center gap-2 overflow-hidden mb-2">
+                    <span class="bg-amber-500 text-emerald-950 text-[10px] font-black px-2 py-0.5 rounded uppercase flex-shrink-0"><i class="fas fa-bullhorn mr-1"></i> Notice</span>
+                    <marquee behavior="scroll" direction="left" scrollamount="4" class="text-[11px] font-bold text-emerald-950" onmouseover="this.stop()" onmouseout="this.start()">
+                        ${_sliderNotices.map(n => `★ ${n.title}${n.date ? ' ('+n.date+')' : ''}${n.details ? ' — ' + n.details : ''}`).join(' &nbsp;&nbsp;|&nbsp;&nbsp; ')}
+                    </marquee>
+                </div>` : '';
+            const _tradeSliderHtml = _allPubSlides.length ? `
+                <div id="pubTradeSliderWrap" class="relative h-44 sm:h-56 rounded-xl overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 border border-emerald-800/40 shadow-md mb-2">
+                    ${_allPubSlides.map((sl, si) => sl.type === 'photo' ? `
                         <div class="pub-trade-slide absolute inset-0 transition-opacity duration-700 ${si === 0 ? 'opacity-100' : 'opacity-0'}" data-slide-idx="${si}">
-                            <img src="${ph.file}" alt="${ph.title || t.name}" class="w-full h-full object-cover" onerror="this.style.display='none'">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
-                            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
-                                <span class="text-xs font-bold truncate">${ph.title || t.name}</span>
-                                <span class="text-[10px] bg-black/50 px-2 py-0.5 rounded-full">${si + 1} / ${_sliderPhotos.length}</span>
+                            <img src="${sl.file}" alt="${sl.title}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+                            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white gap-2">
+                                <span class="text-xs font-bold truncate"><i class="fas fa-image text-amber-300 mr-1"></i> ${sl.title}</span>
+                                <span class="text-[10px] bg-black/55 px-2 py-0.5 rounded-full flex-shrink-0">${si + 1} / ${_allPubSlides.length}</span>
                             </div>
+                        </div>` : `
+                        <div class="pub-trade-slide absolute inset-0 transition-opacity duration-700 ${si === 0 ? 'opacity-100' : 'opacity-0'} flex flex-col justify-center p-5 text-white" data-slide-idx="${si}">
+                            <div class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase bg-amber-400 text-emerald-950 px-2.5 py-0.5 rounded-full w-fit mb-2">
+                                <i class="fas fa-bullhorn"></i> Trade Notice ${sl.date ? '• ' + sl.date : ''}
+                            </div>
+                            <div class="text-sm sm:text-base font-extrabold leading-snug line-clamp-2">${sl.title}</div>
+                            ${sl.details ? `<p class="text-[11px] sm:text-xs text-emerald-100 mt-1.5 line-clamp-3">${sl.details}</p>` : ''}
+                            <div class="absolute bottom-2.5 right-3 text-[10px] bg-black/45 px-2 py-0.5 rounded-full">${si + 1} / ${_allPubSlides.length}</div>
                         </div>`).join('')}
-                    ${_sliderPhotos.length > 1 ? `
+                    ${_allPubSlides.length > 1 ? `
                         <button type="button" onclick="stepPubTradeSlide(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white text-xs flex items-center justify-center"><i class="fas fa-chevron-left"></i></button>
                         <button type="button" onclick="stepPubTradeSlide(1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white text-xs flex items-center justify-center"><i class="fas fa-chevron-right"></i></button>` : ''}
-                </div>` : '';
+                </div>${_pubNoticeTickerHtml}` : _pubNoticeTickerHtml;
             document.getElementById('modalContent').innerHTML = `<div class="space-y-3" id="pubTradePortalRoot" data-source="${source}" data-idx="${idx}" data-tab="${activeTab}" data-tata="${isTata ? '1' : '0'}">${backBtn}${_tradeSliderHtml}<div id="pubTradeTabsBar" class="flex overflow-x-auto no-scrollbar gap-1 border-b border-stone-200 scroll-smooth" style="-webkit-overflow-scrolling:touch;">${tabsHtml}</div><div id="pubTradeTabBody">${bodyHtml}</div></div>`;
-            initPubTradeSlider(_sliderPhotos.length);
+            initPubTradeSlider(_allPubSlides.length);
             initPubTradeSwipe(source, idx, isTata, activeTab);
             const _actPubBtn = document.querySelector('#pubTradeTabsBar button.border-emerald-700');
             if (_actPubBtn && typeof _actPubBtn.scrollIntoView === 'function') _actPubBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -1688,18 +1705,64 @@ ${msg}`)}`;
                 const acts = getEffectiveActivities();
                 body.innerHTML = `
                     <div class="space-y-4 text-xs">
+                        <!-- 1. Add New Activity Folder -->
                         <form onsubmit="addAdminActivity(event)" class="bg-stone-50 border rounded-xl p-4 space-y-2.5">
-                            <div class="font-bold text-emerald-950">नया कॉलेज कार्यक्रम (Activity Folder) जोड़ें</div>
+                            <div class="font-bold text-emerald-950"><i class="fas fa-folder-plus text-amber-600 mr-1"></i> नया कॉलेज कार्यक्रम (Activity Folder) जोड़ें</div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <input id="aaTitle" required placeholder="कार्यक्रम का नाम (e.g., Sports Day 2026)" class="border rounded px-2.5 py-2 bg-white">
                                 <input id="aaDate" required placeholder="तिथि (e.g., 12 Jan 2026)" class="border rounded px-2.5 py-2 bg-white">
                             </div>
-                            <input id="aaCover" placeholder="Cover Photo Path (e.g., media/activities/sports/1.jpg)" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
+                            <div class="space-y-1.5">
+                                <input id="aaCover" placeholder="Cover Photo URL (या नीचे से Cloudinary upload करें)" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
+                                <div class="flex flex-wrap gap-2 items-center bg-emerald-50 border border-dashed border-emerald-400 rounded-lg p-2">
+                                    <input type="file" id="aaCoverFile" accept="image/*" class="text-[11px] flex-1 min-w-[140px]">
+                                    <button type="button" onclick="uploadFileToCloudinary('aaCoverFile','aaCover','aaCoverStatus')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fas fa-cloud-upload-alt mr-1"></i> Upload Cover</button>
+                                    <span id="aaCoverStatus" class="hidden text-[11px] font-bold"></span>
+                                </div>
+                            </div>
                             <textarea id="aaDesc" rows="2" placeholder="कार्यक्रम का संक्षिप्त विवरण..." class="w-full border rounded px-2.5 py-2 bg-white"></textarea>
-                            <button type="submit" class="w-full bg-emerald-900 text-white font-bold py-2 rounded-lg"><i class="fas fa-folder-plus mr-1"></i> Add Activity Folder</button>
+                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-folder-plus mr-1"></i> Add Activity Folder</button>
                         </form>
-                        <div class="space-y-1.5 max-h-56 overflow-y-auto border rounded-lg p-2">
-                            ${acts.map((a,i)=>`<div class="flex items-center justify-between p-2 bg-white border rounded"><div class="truncate"><strong>${a.title}</strong> (${a.date})</div><button onclick="deleteAdminActivity(${i})" class="text-red-600 hover:underline font-bold px-2">Delete</button></div>`).join('')}
+
+                        <!-- 2. Direct Upload Photo / Video inside any Activity Folder -->
+                        <form onsubmit="addMediaToActivity(event)" class="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5">
+                            <div class="font-bold text-emerald-950"><i class="fas fa-photo-video text-emerald-700 mr-1"></i> किसी कार्यक्रम में Photo या Video जोड़ें (Direct Upload)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <select id="amFolderIdx" class="border rounded px-2.5 py-2 bg-white font-bold">
+                                    ${acts.map((a, i) => `<option value="${i}">${a.title} (${a.date})</option>`).join('')}
+                                </select>
+                                <select id="amType" class="border rounded px-2.5 py-2 bg-white font-bold">
+                                    <option value="photos">Photo (JPG / PNG / WebP)</option>
+                                    <option value="videos">Video (MP4 / YouTube Link)</option>
+                                </select>
+                            </div>
+                            <input id="amTitle" required placeholder="Title / Caption (e.g., Flag Hoisting 2026)" class="w-full border rounded px-2.5 py-2 bg-white">
+                            <input id="amUrl" placeholder="Direct Link / YouTube Link (या नीचे से फ़ाइल अपलोड करें)" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
+                            <div class="flex flex-wrap gap-2 items-center bg-white border border-dashed border-emerald-500 rounded-lg p-2">
+                                <input type="file" id="amFile" accept="image/*,video/*" class="text-[11px] flex-1 min-w-[140px]">
+                                <button type="button" onclick="uploadFileToCloudinary('amFile','amUrl','amStatus')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-[11px]"><i class="fas fa-upload mr-1"></i> Upload Photo / Video</button>
+                                <span id="amStatus" class="hidden text-[11px] font-bold"></span>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-plus-circle mr-1"></i> Save to Activity Folder</button>
+                        </form>
+
+                        <!-- 3. Existing Folders & Their Media -->
+                        <div class="space-y-2 max-h-80 overflow-y-auto border rounded-xl p-2.5 bg-white">
+                            ${acts.map((a, i) => {
+                                const phs = a.photos || [], vids = a.videos || [];
+                                return `
+                                <div class="border border-stone-200 rounded-lg p-2.5 space-y-2 bg-stone-50/60">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="truncate"><strong>${a.title}</strong> (${a.date}) <span class="text-[10px] text-emerald-800 font-bold ml-1">[${phs.length} Photos • ${vids.length} Videos]</span></div>
+                                        <button type="button" onclick="deleteAdminActivity(${i})" class="text-red-600 hover:underline font-bold px-2 flex-shrink-0">Delete Folder</button>
+                                    </div>
+                                    ${(phs.length || vids.length) ? `
+                                        <div class="space-y-1 pl-2 border-l-2 border-emerald-300">
+                                            ${phs.map((p, pi) => `<div class="flex items-center justify-between text-[11px] bg-white px-2 py-1 rounded border"><span class="truncate"><i class="fas fa-image text-emerald-700 mr-1"></i>${p.title || 'Photo'}</span><button type="button" onclick="deleteActivityMedia(${i},'photos',${pi})" class="text-red-600 font-bold ml-2">Remove</button></div>`).join('')}
+                                            ${vids.map((v, vi) => `<div class="flex items-center justify-between text-[11px] bg-white px-2 py-1 rounded border"><span class="truncate"><i class="fas fa-video text-amber-600 mr-1"></i>${v.title || 'Video'}</span><button type="button" onclick="deleteActivityMedia(${i},'videos',${vi})" class="text-red-600 font-bold ml-2">Remove</button></div>`).join('')}
+                                        </div>` : `<div class="text-[10px] text-stone-400 italic pl-2">इस फोल्डर में अभी कोई photo/video नहीं है।</div>`}
+                                </div>`;
+                            }).join('')}
                         </div>
                     </div>`;
             } else if (tab === 'placements') {
@@ -2236,6 +2299,39 @@ ${msg}`)}`;
             const o = getSiteOverrides();
             const list = [...getEffectiveActivities()]; list.splice(idx, 1);
             o.activities = list; saveSiteOverrides(o); switchLeadershipTab('activities');
+        }
+        function addMediaToActivity(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('amFolderIdx').value, 10);
+            const type = document.getElementById('amType').value; // 'photos' or 'videos'
+            const title = (document.getElementById('amTitle').value || '').trim();
+            const fileUrl = (document.getElementById('amUrl').value || '').trim();
+            if (!fileUrl) {
+                if (typeof showToast === 'function') showToast('⚠ कृपया पहले Photo/Video upload करें या link डालें।', 'warning');
+                else alert('कृपया पहले फ़ाइल अपलोड करें या लिंक डालें।');
+                return;
+            }
+            const o = getSiteOverrides();
+            const list = [...getEffectiveActivities()];
+            if (!list[idx]) return;
+            if (!Array.isArray(list[idx][type])) list[idx][type] = [];
+            list[idx][type].unshift({ title: title || 'Media', file: fileUrl });
+            if (type === 'photos' && !list[idx].cover) list[idx].cover = fileUrl;
+            o.activities = list;
+            saveSiteOverrides(o);
+            if (typeof showToast === 'function') showToast('✓ Photo/Video saved to Activity Folder!');
+            switchLeadershipTab('activities');
+        }
+        function deleteActivityMedia(actIdx, type, mediaIdx) {
+            if (!confirm('क्या आप इस फ़ाइल को हटाना चाहते हैं?')) return;
+            const o = getSiteOverrides();
+            const list = [...getEffectiveActivities()];
+            if (!list[actIdx] || !Array.isArray(list[actIdx][type])) return;
+            list[actIdx][type].splice(mediaIdx, 1);
+            o.activities = list;
+            saveSiteOverrides(o);
+            if (typeof showToast === 'function') showToast('Removed from folder');
+            switchLeadershipTab('activities');
         }
         function saveAdminAllEmails(e) {
             e.preventDefault();
