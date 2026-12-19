@@ -841,6 +841,7 @@
                 localStorage.setItem(STORAGE_ATT_LOG, JSON.stringify(remote.attLogs));
             }
             if (remote.cloudinary) { localStorage.setItem(STORAGE_CLOUD_CFG, JSON.stringify(remote.cloudinary)); }
+            if (remote.apprenticeships) { localStorage.setItem(STORAGE_APPRENTICESHIPS, JSON.stringify(remote.apprenticeships)); }
             if (remote.customNotices) {
                 localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(remote.customNotices));
             }
@@ -1409,16 +1410,36 @@ ${msg}`)}`;
             const err = document.getElementById('loginError'); err.innerText = 'गलत यूज़रनेम या पासवर्ड! कृपया दोबारा जाँच करें।'; err.classList.remove('hidden');
         }
         function openDashboard() {
-            const isAdmin = activeSession.role === 'admin', isLeadership = isAdmin || activeSession.role === 'principal' || activeSession.role === 'vp';
+            const isAdmin = activeSession.role === 'admin', isPlacementIncharge = activeSession.role === 'placement_incharge', isTrainingIncharge = activeSession.role === 'training_incharge', isLeadership = isAdmin || activeSession.role === 'principal' || activeSession.role === 'vp' || isPlacementIncharge || isTrainingIncharge;
             document.getElementById('adminOnlyDownloadBtn').classList.toggle('hidden', !isAdmin);
             const tabsBar = document.getElementById('dashTabsBar');
             if (isLeadership) {
                 document.getElementById('dashTitle').innerHTML = `<i class="fas fa-user-shield text-amber-400 mr-1.5"></i> ${activeSession.label} Dashboard`;
-                document.getElementById('dashSubtitle').innerText = isAdmin ? 'Full Admin Access' : 'Leadership View • Overview & Notices';
+                document.getElementById('dashSubtitle').innerText = isAdmin ? 'Full Admin Access' : (isPlacementIncharge ? 'Placement & Apprenticeship Management' : (isTrainingIncharge ? 'Training & Bonafide Certificate Desk' : 'Leadership View • Overview & Notices'));
+                if (isPlacementIncharge) {
+                    tabsBar.innerHTML = `
+                        <button onclick="switchLeadershipTab('placements')" id="ltab-placements" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-briefcase mr-1 text-emerald-700"></i> Placements &amp; Media</button>
+                        <button onclick="switchLeadershipTab('apprenticeship')" id="ltab-apprenticeship" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-industry mr-1 text-amber-600"></i> Apprenticeship</button>
+                        <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-bullhorn mr-1 text-blue-600"></i> Notices</button>`;
+                    switchLeadershipTab('placements');
+                    document.getElementById('dashboardModal').classList.remove('hidden'); pushModalHistory('dashboard');
+                    return;
+                }
+                if (isTrainingIncharge) {
+                    tabsBar.innerHTML = `
+                        <button onclick="switchLeadershipTab('bonafide')" id="ltab-bonafide" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-certificate mr-1 text-amber-600"></i> Bonafide Certificate</button>
+                        <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-chart-line mr-1 text-emerald-700"></i> Attendance Overview</button>
+                        <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>`;
+                    switchLeadershipTab('bonafide');
+                    document.getElementById('dashboardModal').classList.remove('hidden'); pushModalHistory('dashboard');
+                    return;
+                }
                 tabsBar.innerHTML = `
                     <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950">Overview</button>
                     <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Notices</button>
                     <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>
+                    <button onclick="switchLeadershipTab('bonafide')" id="ltab-bonafide" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-certificate mr-1 text-emerald-700"></i> Bonafide</button>
+                    <button onclick="switchLeadershipTab('apprenticeship')" id="ltab-apprenticeship" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-industry mr-1 text-amber-600"></i> Apprenticeship</button>
                     ${isAdmin ? `<button onclick="switchLeadershipTab('plans')" id="ltab-plans" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Plans PDF</button>` : ''}
                     ${isAdmin ? `
                         <button onclick="switchLeadershipTab('siteinfo')" id="ltab-siteinfo" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Site & Banner</button>
@@ -1448,7 +1469,7 @@ ${msg}`)}`;
         function logoutPortal() { activeSession = null; document.getElementById('dashboardModal').classList.add('hidden'); renderSite(); }
 
         function switchLeadershipTab(tab) {
-            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'letters', 'emails', 'tatalogins', 'bulkstudents', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'letters', 'emails', 'tatalogins', 'bulkstudents', 'apprenticeship', 'bonafide', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody');
             if (tab === 'overview') {
                 const buildRows = (arr, source) => arr.map((t, idx) => { const rows = computeStudentAttendance(source, idx); const total = rows.length; const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length; const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0; return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`; }).join('');
@@ -1847,6 +1868,93 @@ ${msg}`)}`;
                             </div>
                         </div>
 `;
+            } else if (tab === 'apprenticeship') {
+                const apps = getCustomApprenticeships();
+                body.innerHTML = `
+                    <div class="space-y-4 text-xs">
+                        <form onsubmit="saveApprenticeshipRecord(event)" class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
+                            <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-industry text-amber-600 mr-1.5"></i> Add / Edit Apprenticeship Detail</h5>
+                            <input type="hidden" id="appEditIdx" value="-1">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                                <div><label class="font-bold block mb-1">Company / Establishment</label><input id="appCompany" required placeholder="e.g. TATA Motors / Railways" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">Trade</label><input id="appTrade" required placeholder="e.g. Fitter / Electrician" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">Trainee Name</label><input id="appStudent" required placeholder="Trainee Name" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">Stipend (₹/month)</label><input id="appStipend" placeholder="e.g. 9000" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">Duration / Session</label><input id="appDuration" placeholder="e.g. 1 Year (2026-27)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">Notice / Offer PDF Link</label><input id="appLink" placeholder="https://... or upload below" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 items-center bg-white border border-dashed border-emerald-400 rounded-lg p-2">
+                                <input type="file" id="appDocFile" accept="image/*,application/pdf" class="text-[11px] flex-1 min-w-[160px]">
+                                <button type="button" onclick="uploadFileToCloudinary('appDocFile','appLink','appDocStatus')" class="bg-emerald-800 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fas fa-upload mr-1"></i> Upload Notice/PDF</button>
+                                <span id="appDocStatus" class="hidden text-[11px] font-bold"></span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="submit" id="appSaveBtn" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-save mr-1"></i> Save Apprenticeship</button>
+                                <button type="button" onclick="resetApprenticeshipForm()" class="bg-stone-200 text-stone-800 font-bold px-3 py-2 rounded-lg">Clear</button>
+                            </div>
+                        </form>
+                        <div class="border rounded-xl overflow-x-auto bg-white">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-emerald-50 font-bold">
+                                    <tr><th class="px-3 py-2">Trainee</th><th class="px-3 py-2">Trade</th><th class="px-3 py-2">Company</th><th class="px-3 py-2">Stipend</th><th class="px-3 py-2">Duration</th><th class="px-3 py-2 text-center">Actions</th></tr>
+                                </thead>
+                                <tbody class="divide-y">
+                                    ${apps.length ? apps.map((a, i) => `
+                                        <tr>
+                                            <td class="px-3 py-2 font-bold">${a.student}${a.link ? ` <a href="${a.link}" target="_blank" class="text-blue-700 underline ml-1"><i class="fas fa-file-pdf"></i></a>` : ''}</td>
+                                            <td class="px-3 py-2">${a.trade}</td>
+                                            <td class="px-3 py-2">${a.company}</td>
+                                            <td class="px-3 py-2">${a.stipend || '-'}</td>
+                                            <td class="px-3 py-2">${a.duration || '-'}</td>
+                                            <td class="px-3 py-2 text-center whitespace-nowrap">
+                                                <button type="button" onclick="editApprenticeship(${i})" class="bg-amber-100 text-amber-900 font-bold px-2 py-1 rounded mr-1">Edit</button>
+                                                <button type="button" onclick="deleteApprenticeship(${i})" class="bg-red-100 text-red-800 font-bold px-2 py-1 rounded">Delete</button>
+                                            </td>
+                                        </tr>`).join('') : '<tr><td colspan="6" class="px-3 py-4 text-center text-stone-500">कोई अप्रेंटिसशिप रिकॉर्ड अभी नहीं जोड़ा गया है।</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>`;
+            } else if (tab === 'bonafide') {
+                const today = new Date();
+                const dStr = String(today.getDate()).padStart(2,'0') + '/' + String(today.getMonth()+1).padStart(2,'0') + '/' + today.getFullYear();
+                body.innerHTML = `
+                    <div class="space-y-4 text-xs">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3">
+                            <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-certificate text-amber-600 mr-1.5"></i> Bonafide Certificate Generator (हिन्दी में — PDF एवं Word)</h5>
+                            <p class="text-[11px] text-stone-700">नीचे प्रशिक्षु (Trainee) का विवरण भरें — लेटरहेड के साथ तैयार <strong>Bonafide Certificate</strong> तुरंत नीचे दिखेगा, जिसे एक क्लिक में <strong>PDF</strong> या <strong>Word (.doc)</strong> में डाउनलोड किया जा सकता है।</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                                <div><label class="font-bold block mb-1">प्रशिक्षु का नाम (Trainee Name) *</label><input id="bfName" oninput="updateBonafidePreview()" placeholder="जैसे: रोहित कुमार" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">पिता का नाम (Father's Name) *</label><input id="bfFather" oninput="updateBonafidePreview()" placeholder="जैसे: राम प्रवेश यादव" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">व्यवसाय / ट्रेड (Trade) *</label>
+                                    <select id="bfTrade" onchange="updateBonafidePreview()" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
+                                        <option value="फिटर (Fitter)">फिटर (Fitter)</option>
+                                        <option value="इलेक्ट्रीशियन (Electrician)">इलेक्ट्रीशियन (Electrician)</option>
+                                        <option value="वेल्डर (Welder)">वेल्डर (Welder)</option>
+                                        <option value="आई०सी०टी०एस०एम० (ICTSM)">आई०सी०टी०एस०एम० (ICTSM)</option>
+                                        <option value="इलेक्ट्रॉनिक मैकेनिक (Electronic Mechanic)">इलेक्ट्रॉनिक मैकेनिक (Electronic Mechanic)</option>
+                                        <option value="डीजल मैकेनिक (Diesel Mechanic)">डीजल मैकेनिक (Diesel Mechanic)</option>
+                                    </select>
+                                </div>
+                                <div><label class="font-bold block mb-1">सत्र (Session) *</label><input id="bfSession" oninput="updateBonafidePreview()" value="2025-27" placeholder="जैसे: 2025-27" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">प्रमाण पत्र / आदेश सं० (Certificate No.) *</label><input id="bfCertNo" oninput="updateBonafidePreview()" placeholder="जैसे: 124/2026" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                                <div><label class="font-bold block mb-1">दिनांक (Date) *</label><input id="bfDate" oninput="updateBonafidePreview()" value="${dStr}" placeholder="DD/MM/YYYY" class="w-full border rounded-lg px-2.5 py-1.5 bg-white"></div>
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1">निर्गत करने का उद्देश्य (Purpose - Optional)</label>
+                                <input id="bfPurpose" oninput="updateBonafidePreview()" value="छात्रवृत्ति / शैक्षणिक कार्य / पहचान सत्यापन" class="w-full border rounded-lg px-2.5 py-1.5 bg-white">
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" onclick="downloadBonafidePDF()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-file-pdf mr-1"></i> Print / Download PDF</button>
+                                <button type="button" onclick="downloadBonafideWord()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-file-word mr-1"></i> Download Word (.doc)</button>
+                            </div>
+                        </div>
+
+                        <div id="bonafidePreviewCard" class="bg-white border-2 border-stone-800 rounded-lg p-6 sm:p-10 shadow-sm text-black" style="font-family: 'Noto Sans Devanagari', 'Mangal', serif; line-height: 1.9;">
+                            <div id="bonafideInnerHTML"></div>
+                        </div>
+                    </div>`;
+                setTimeout(updateBonafidePreview, 50);
             } else if (tab === 'bulkstudents') {
                 body.innerHTML = `
                     <div class="space-y-4 text-xs">
@@ -2308,6 +2416,134 @@ ${msg}`)}`;
                 st.classList.remove('hidden');
             }
         }
+        
+        // ===== v43: APPRENTICESHIP CRUD (Placement Incharge) =====
+        const STORAGE_APPRENTICESHIPS = 'iti_madhubani_apprenticeships_v43';
+        function getCustomApprenticeships() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_APPRENTICESHIPS) || '[]'); } catch(e) { return []; }
+        }
+        function saveCustomApprenticeships(list) {
+            localStorage.setItem(STORAGE_APPRENTICESHIPS, JSON.stringify(list));
+            if (typeof syncToFirebase === 'function') syncToFirebase('apprenticeships', list);
+        }
+        function saveApprenticeshipRecord(e) {
+            e.preventDefault();
+            const list = getCustomApprenticeships();
+            const idx = parseInt(document.getElementById('appEditIdx').value, 10);
+            const rec = {
+                company: document.getElementById('appCompany').value.trim(),
+                trade: document.getElementById('appTrade').value.trim(),
+                student: document.getElementById('appStudent').value.trim(),
+                stipend: document.getElementById('appStipend').value.trim(),
+                duration: document.getElementById('appDuration').value.trim(),
+                link: document.getElementById('appLink').value.trim()
+            };
+            if (idx >= 0 && idx < list.length) { list[idx] = rec; } else { list.push(rec); }
+            saveCustomApprenticeships(list);
+            if (typeof showToast === 'function') showToast('✓ Apprenticeship detail saved!');
+            switchLeadershipTab('apprenticeship');
+        }
+        function editApprenticeship(i) {
+            const list = getCustomApprenticeships();
+            const a = list[i]; if (!a) return;
+            document.getElementById('appEditIdx').value = i;
+            document.getElementById('appCompany').value = a.company || '';
+            document.getElementById('appTrade').value = a.trade || '';
+            document.getElementById('appStudent').value = a.student || '';
+            document.getElementById('appStipend').value = a.stipend || '';
+            document.getElementById('appDuration').value = a.duration || '';
+            document.getElementById('appLink').value = a.link || '';
+            document.getElementById('appSaveBtn').innerHTML = '<i class="fas fa-edit mr-1"></i> Update Apprenticeship';
+        }
+        function resetApprenticeshipForm() {
+            document.getElementById('appEditIdx').value = '-1';
+            ['appCompany','appTrade','appStudent','appStipend','appDuration','appLink'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            document.getElementById('appSaveBtn').innerHTML = '<i class="fas fa-save mr-1"></i> Save Apprenticeship';
+        }
+        function deleteApprenticeship(i) {
+            if (!confirm('क्या आप इस अप्रेंटिसशिप रिकॉर्ड को हटाना चाहते हैं?')) return;
+            const list = getCustomApprenticeships();
+            list.splice(i, 1);
+            saveCustomApprenticeships(list);
+            if (typeof showToast === 'function') showToast('Record deleted');
+            switchLeadershipTab('apprenticeship');
+        }
+
+        // ===== v43: BONAFIDE CERTIFICATE GENERATOR (Training Incharge) =====
+        function getBonafideHTML() {
+            const name = (document.getElementById('bfName')?.value || '').trim() || '........................';
+            const father = (document.getElementById('bfFather')?.value || '').trim() || '........................';
+            const trade = (document.getElementById('bfTrade')?.value || '').trim() || '........................';
+            const session = (document.getElementById('bfSession')?.value || '').trim() || '2025-27';
+            const certNo = (document.getElementById('bfCertNo')?.value || '').trim() || '............';
+            const dt = (document.getElementById('bfDate')?.value || '').trim() || '............';
+            const purpose = (document.getElementById('bfPurpose')?.value || '').trim() || 'छात्रवृत्ति / शैक्षणिक कार्य';
+
+            return `
+                <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:14px;">
+                    <div style="font-size:18px; font-weight:800;">बिहार सरकार</div>
+                    <div style="font-size:16px; font-weight:700;">युवा, रोजगार एवं कौशल विकास विभाग</div>
+                    <div style="font-size:19px; font-weight:800; color:#063729;">राजकीय औद्योगिक प्रशिक्षण संस्थान, मधुबनी सदर।</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:24px;">
+                    <div>आदेश सं० / पत्रांक: ${certNo}</div>
+                    <div>मधुबनी सदर, दिनांक: ${dt}</div>
+                </div>
+                <div style="text-align:center; font-size:18px; font-weight:800; text-decoration:underline; margin-bottom:24px;">
+                    Bonafide Certificate (बोनाफाइड प्रमाण-पत्र)
+                </div>
+                <p style="text-align:justify; font-size:14.5px; text-indent:40px; margin-bottom:16px;">
+                    प्रमाणित किया जाता है कि <strong>श्री/सुश्री ${name}</strong>, पिता- <strong>श्री ${father}</strong>, इस संस्थान <strong>(राजकीय औद्योगिक प्रशिक्षण संस्थान, मधुबनी सदर)</strong> के व्यवसाय <strong>${trade}</strong>, सत्र <strong>${session}</strong> के नियमित प्रशिक्षु (Bonafide Trainee) हैं।
+                </p>
+                <p style="text-align:justify; font-size:14.5px; text-indent:40px; margin-bottom:16px;">
+                    संस्थान के कार्यालय अभिलेखों के अनुसार इनका नाम प्रशिक्षु पंजी में दर्ज है एवं इनका आचरण तथा व्यवहार संतोषजनक है।
+                </p>
+                <p style="text-align:justify; font-size:14.5px; text-indent:40px; margin-bottom:40px;">
+                    यह प्रमाण-पत्र संबंधित प्रशिक्षु के अनुरोध पर (उद्देश्य: <strong>${purpose}</strong>) हेतु निर्गत किया जाता है।
+                </p>
+                <div style="display:flex; justify-content:flex-end; margin-top:55px;">
+                    <div style="text-align:center; font-size:14px; font-weight:700; line-height:1.6;">
+                        प्राचार्य,<br>
+                        राजकीय औद्योगिक प्रशिक्षण संस्थान,<br>
+                        मधुबनी सदर।
+                    </div>
+                </div>
+            `;
+        }
+        function updateBonafidePreview() {
+            const box = document.getElementById('bonafideInnerHTML');
+            if (box) box.innerHTML = getBonafideHTML();
+        }
+        function downloadBonafidePDF() {
+            const content = getBonafideHTML();
+            const w = window.open('', '_blank');
+            if (!w) { alert('कृपया Pop-up allow करें।'); return; }
+            w.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><title>Bonafide Certificate - Govt ITI Madhubani Sadar</title>
+                <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700;800&display=swap" rel="stylesheet">
+                <style>@page{size:A4;margin:20mm;} body{font-family:'Noto Sans Devanagari','Mangal',serif; color:#000; padding:12px; line-height:1.9;}</style>
+                </head><body>${content}<script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`);
+            w.document.close();
+        }
+        function downloadBonafideWord() {
+            const content = getBonafideHTML();
+            const name = (document.getElementById('bfName')?.value || 'Trainee').trim().replace(/\s+/g,'_');
+            const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Bonafide Certificate</title>
+                <style>body{font-family:'Mangal','Noto Sans Devanagari',serif; line-height:1.8; color:#000; padding:18px;}</style>
+                </head><body>${content}</body></html>`;
+            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Bonafide_${name}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
         function downloadTradeStudentsExcel() {
             const { source, index, tradeKey, tradeName } = activeSession;
             const rows = computeStudentAttendance(source, index).map((r, i) => {
@@ -3345,48 +3581,69 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
     </script>
 
 
-    <script id="v41SwipeJS">
-        // ===== v41: Trade Portal Left/Right Screen Swipe Navigation =====
+    <script id="v42SwipeJS">
+        // ===== v42: Fixed Trade Portal Left/Right Screen Swipe Navigation =====
         const ITI_TRADE_TABS = ['att', 'results', 'reports', 'media', 'students', 'plans'];
         let _activeTradeTab = 'att';
         let _swipeStartX = 0;
         let _swipeStartY = 0;
+        let _swipeLocked = false;
 
-        // Hook into switchDashTab to remember current tab & auto-scroll active tab button into view
-        const _origSwitchDashTab = typeof switchDashTab === 'function' ? switchDashTab : null;
-        if (_origSwitchDashTab) {
-            window.switchDashTab = function(tab) {
-                _activeTradeTab = tab;
-                _origSwitchDashTab(tab);
-                const activeBtn = document.getElementById('dtab-' + tab);
-                if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-                    activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        // Detect currently active tab straight from the DOM (fallback-proof)
+        function detectActiveTradeTab() {
+            for (const t of ITI_TRADE_TABS) {
+                const b = document.getElementById('dtab-' + t);
+                if (b && b.className && b.className.includes('border-emerald-700')) {
+                    _activeTradeTab = t;
+                    return t;
                 }
-            };
+            }
+            return _activeTradeTab || 'att';
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        // Safely wrap switchDashTab after DOM & main scripts load
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.switchDashTab === 'function' && !window._v42DashTabWrapped) {
+                const origFn = window.switchDashTab;
+                window.switchDashTab = function(tab) {
+                    _activeTradeTab = tab;
+                    origFn(tab);
+                    const activeBtn = document.getElementById('dtab-' + tab);
+                    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+                        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    }
+                };
+                window._v42DashTabWrapped = true;
+            }
+
             const dashBody = document.getElementById('dashBody');
             if (!dashBody) return;
 
             dashBody.addEventListener('touchstart', (e) => {
+                _swipeLocked = false;
                 if (!e.touches || !e.touches[0]) return;
+                // Ignore swipes starting inside inputs, textareas, selects, or horizontally scrollable tables
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+                    _swipeLocked = true;
+                    return;
+                }
                 _swipeStartX = e.touches[0].clientX;
                 _swipeStartY = e.touches[0].clientY;
             }, { passive: true });
 
             dashBody.addEventListener('touchend', (e) => {
-                if (!activeSession || activeSession.isLeadership) return; // Trade portal only
+                if (_swipeLocked) return;
+                if (typeof activeSession === 'undefined' || !activeSession || activeSession.role !== 'instructor') return;
                 if (!e.changedTouches || !e.changedTouches[0]) return;
-                const endX = e.changedTouches[0].clientX;
-                const endY = e.changedTouches[0].clientY;
-                const diffX = endX - _swipeStartX;
-                const diffY = endY - _swipeStartY;
+                const diffX = e.changedTouches[0].clientX - _swipeStartX;
+                const diffY = e.changedTouches[0].clientY - _swipeStartY;
 
-                // Only trigger if horizontal swipe is clearly dominant (> 65px)
-                if (Math.abs(diffX) < 65 || Math.abs(diffX) < Math.abs(diffY) * 1.4) return;
+                // Trigger on clear horizontal swipe (>= 45px)
+                if (Math.abs(diffX) < 45 || Math.abs(diffX) < Math.abs(diffY) * 1.2) return;
 
-                const curIdx = ITI_TRADE_TABS.indexOf(_activeTradeTab);
+                const curTab = detectActiveTradeTab();
+                const curIdx = ITI_TRADE_TABS.indexOf(curTab);
                 if (curIdx === -1) return;
 
                 if (diffX < 0 && curIdx < ITI_TRADE_TABS.length - 1) {

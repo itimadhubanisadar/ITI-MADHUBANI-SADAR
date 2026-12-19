@@ -1,5 +1,5 @@
 // =========================================================================
-// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v41)
+// GOVERNMENT ITI MADHUBANI SADAR - CENTRAL DATA & BUILDER INSTRUCTIONS (v43)
 // =========================================================================
 // [FOR WEBSITE BUILDER / ADMIN ONLY — Website par ye comments nahi dikhte]
 //
@@ -62,7 +62,9 @@ const SITE_DATA = {
     adminLogins: [
         { username: "admin",     password: "admin@2026",     role: "admin",     label: "Website Admin" },
         { username: "principal", password: "principal@2026", role: "principal", label: "Principal" },
-        { username: "vp",        password: "vp@2026",        role: "vp",        label: "Vice-Principal" }
+        { username: "vp",        password: "vp@2026",        role: "vp",        label: "Vice-Principal" },
+        { username: "placement", password: "placement@2026", role: "placement_incharge", label: "Placement Incharge" },
+        { username: "training",  password: "training@2026",  role: "training_incharge",  label: "Training Incharge" }
     ],
 
     instructorLogins: [
