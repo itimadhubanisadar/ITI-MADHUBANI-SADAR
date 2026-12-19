@@ -1845,6 +1845,7 @@ ${msg}`)}`;
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div class="truncate"><strong>${a.title}</strong> (${a.date}) <span class="text-[10px] text-emerald-800 font-bold ml-1">[${phs.length} Photos • ${vids.length} Videos • ${pdfs.length} PDFs]</span></div>
                                         <div class="flex items-center gap-2 flex-shrink-0">
+                                            <button type="button" onclick="openActivityBulkPicker(${i})" class="bg-emerald-100 text-emerald-900 hover:bg-emerald-200 font-bold px-2.5 py-0.5 rounded"><i class="fas fa-cloud-upload-alt mr-1"></i>Bulk Upload</button>
                                             <button type="button" onclick="editAdminActivity(${i})" class="bg-amber-100 text-amber-900 hover:bg-amber-200 font-bold px-2.5 py-0.5 rounded"><i class="fas fa-edit mr-1"></i>Edit Folder</button>
                                             <button type="button" onclick="deleteAdminActivity(${i})" class="text-red-600 hover:underline font-bold px-1">Delete</button>
                                         </div>
@@ -1890,8 +1891,8 @@ ${msg}`)}`;
                             <div class="space-y-1.5">
                                 <input id="plPhFile" required placeholder="media/placements/1.jpg or URL" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
                                 <div class="flex gap-1.5 items-center">
-                                    <input type="file" id="plPhInput" accept="image/*" class="text-[10px] flex-1 min-w-0">
-                                    <button type="button" onclick="uploadFileToCloudinary('plPhInput', 'plPhFile', 'plPhStatus', 'image')" class="bg-emerald-800 text-white font-bold px-2 py-1 rounded text-[10px] flex-shrink-0">Upload</button>
+                                    <input type="file" id="plPhInput" multiple accept="image/*" class="text-[10px] flex-1 min-w-0">
+                                    <button type="button" onclick="uploadBulkPlacementMedia('plPhInput', 'photos', 'plPhStatus')" class="bg-emerald-800 text-white font-bold px-2 py-1 rounded text-[10px] flex-shrink-0">Upload</button>
                                 </div>
                                 <p id="plPhStatus" class="hidden text-[10px]"></p>
                             </div>
@@ -1908,8 +1909,8 @@ ${msg}`)}`;
                             <div class="space-y-1.5">
                                 <input id="plVidFile" required placeholder="https://youtube.com/... or .mp4" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
                                 <div class="flex gap-1.5 items-center">
-                                    <input type="file" id="plVidInput" accept="video/*" class="text-[10px] flex-1 min-w-0">
-                                    <button type="button" onclick="uploadFileToCloudinary('plVidInput', 'plVidFile', 'plVidStatus', 'video')" class="bg-emerald-800 text-white font-bold px-2 py-1 rounded text-[10px] flex-shrink-0">Upload</button>
+                                    <input type="file" id="plVidInput" multiple accept="video/*" class="text-[10px] flex-1 min-w-0">
+                                    <button type="button" onclick="uploadBulkPlacementMedia('plVidInput', 'videos', 'plVidStatus')" class="bg-emerald-800 text-white font-bold px-2 py-1 rounded text-[10px] flex-shrink-0">Upload</button>
                                 </div>
                                 <p id="plVidStatus" class="hidden text-[10px]"></p>
                             </div>
@@ -2604,8 +2605,8 @@ ${msg}`)}`;
                                 <div class="bg-emerald-50 border border-dashed border-emerald-400 rounded-lg p-2.5">
                                     <label class="font-bold block mb-1 text-emerald-950 text-[11px]"><i class="fas fa-cloud-upload-alt mr-1 text-emerald-700"></i> Direct Upload from Phone / PC (Photo, PDF, Video)</label>
                                     <div class="flex flex-wrap gap-2 items-center">
-                                        <input type="file" id="mcFileInput" accept="image/*,application/pdf,video/*" class="text-[11px] flex-1 min-w-[160px] bg-white border rounded px-2 py-1">
-                                        <button type="button" onclick="uploadFileToCloudinary('mcFileInput', 'mcFile', 'mcUploadStatus')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-[11px]"><i class="fas fa-upload mr-1"></i> Upload</button>
+                                        <input type="file" id="mcFileInput" multiple accept="image/*,application/pdf,video/*" class="text-[11px] flex-1 min-w-[160px] bg-white border rounded px-2 py-1">
+                                        <button type="button" onclick="uploadBulkTradeMedia('mcFileInput', 'mcUploadStatus')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-[11px]"><i class="fas fa-upload mr-1"></i> Upload</button>
                                     </div>
                                     <p id="mcUploadStatus" class="hidden text-[11px] mt-1"></p>
                                 </div>
@@ -4940,6 +4941,128 @@ Ab dusre phone par page refresh karke check karein.`);
                 window._v53ResWrapped = true;
             }
         });
+    </script>
+
+    <script id="v56UniversalBulkSyncJS">
+        // ===== v56: Universal Bulk Upload + Immediate Cloudinary & Firebase Sync =====
+        function openActivityBulkPicker(actIdx) {
+            const sel = document.getElementById('amFolderIdx');
+            if (sel) sel.value = String(actIdx);
+            const inp = document.getElementById('amBulkFiles');
+            if (inp) {
+                inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                inp.onchange = () => {
+                    if (inp.files && inp.files.length) uploadBulkActivityFiles();
+                };
+                inp.click();
+            }
+        }
+
+        async function v56UploadOneToCloudinary(file, forcedType) {
+            const cfg = (typeof getCloudCfg === 'function') ? getCloudCfg() : null;
+            if (!cfg || !cfg.cloudName || !cfg.uploadPreset) {
+                throw new Error('Cloudinary setting nahi mili. Admin -> Cloud Settings check karein.');
+            }
+            const isVid = forcedType === 'video' || (!forcedType && file.type.startsWith('video/'));
+            const isPdf = forcedType === 'raw' || (!forcedType && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')));
+            const rType = isVid ? 'video' : (isPdf ? 'raw' : 'image');
+            const fd = new FormData();
+            fd.append('file', file);
+            fd.append('upload_preset', cfg.uploadPreset);
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/${rType}/upload`, { method: 'POST', body: fd });
+            const data = await res.json();
+            if (!data || !data.secure_url) throw new Error(data?.error?.message || 'Upload failed');
+            return { url: data.secure_url, bucket: isVid ? 'videos' : (isPdf ? 'pdfs' : 'photos') };
+        }
+
+        // Bulk upload for Placement Photos & Videos + Immediate Firebase sync
+        async function uploadBulkPlacementMedia(inputId, bucket, statusId) {
+            const inp = document.getElementById(inputId);
+            const st = document.getElementById(statusId);
+            if (!inp || !inp.files || !inp.files.length) {
+                alert('कृपया कम से कम एक फ़ाइल चुनें।');
+                return;
+            }
+            const files = Array.from(inp.files);
+            if (st) { st.classList.remove('hidden'); st.innerText = `Uploading 0/${files.length}...`; }
+            const titleBase = (document.getElementById(bucket === 'photos' ? 'plPhTitle' : 'plVidTitle')?.value || '').trim();
+            const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+            const pl = (typeof getEffectivePlacements === 'function') ? getEffectivePlacements() : { records: [], photos: [], videos: [] };
+            if (!Array.isArray(pl[bucket])) pl[bucket] = [];
+
+            let ok = 0;
+            for (let i = 0; i < files.length; i++) {
+                if (st) st.innerText = `Uploading ${i + 1}/${files.length}: ${files[i].name}...`;
+                try {
+                    const out = await v56UploadOneToCloudinary(files[i], bucket === 'videos' ? 'video' : 'image');
+                    const lbl = titleBase ? `${titleBase} (${i + 1})` : files[i].name.replace(/\.[^/.]+$/, '');
+                    pl[bucket].unshift({ title: lbl, file: out.url });
+                    ok++;
+                } catch (err) {
+                    console.warn('Placement bulk upload failed:', err);
+                }
+            }
+            o.placements = pl;
+            localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o));
+            const synced = (typeof fbSet === 'function') ? await fbSet('itiPortal/siteOverrides', o) : false;
+            if (typeof renderSite === 'function') renderSite();
+            if (st) st.innerText = `✓ ${ok}/${files.length} uploaded ${synced ? '& Live Synced!' : '(Saved locally — Firebase retry)'}`;
+            if (typeof showToast === 'function') showToast(`✓ ${ok} Placement ${bucket} uploaded & synced!`);
+            if (typeof switchLeadershipTab === 'function') setTimeout(() => switchLeadershipTab('placements'), 700);
+        }
+
+        // Bulk upload for Trade / TATA Course Media + Immediate Firebase sync
+        async function uploadBulkTradeMedia(inputId, statusId) {
+            const inp = document.getElementById(inputId);
+            const st = document.getElementById(statusId);
+            if (!inp || !inp.files || !inp.files.length) {
+                alert('कृपया कम से कम एक फ़ाइल (Photo / Video / PDF) चुनें।');
+                return;
+            }
+            const files = Array.from(inp.files);
+            if (st) { st.classList.remove('hidden'); st.innerText = `Uploading 0/${files.length}...`; }
+            const titleBase = (document.getElementById('mcTitle')?.value || '').trim();
+
+            if (files.length === 1) {
+                // Keep single-file flow updating the URL field directly too
+                try {
+                    const out = await v56UploadOneToCloudinary(files[0]);
+                    const urlEl = document.getElementById('mcFile');
+                    if (urlEl) urlEl.value = out.url;
+                    if (st) st.innerText = '✓ Uploaded to Cloudinary! Ab Save dabayein.';
+                } catch (err) {
+                    if (st) st.innerText = '⚠ Upload error: ' + err.message;
+                }
+                return;
+            }
+
+            // Multi-file direct save into current trade/course customContent + immediate Firebase sync
+            const all = (typeof getCustomContent === 'function') ? getCustomContent() : {};
+            const key = (typeof activeSession !== 'undefined' && activeSession) ? activeSession.folderKey : null;
+            if (!key) {
+                alert('Active trade folder nahi mila.');
+                return;
+            }
+            if (!all[key]) all[key] = { videos: [], pdfs: [], photos: [], notices: [] };
+            let ok = 0;
+            for (let i = 0; i < files.length; i++) {
+                if (st) st.innerText = `Uploading ${i + 1}/${files.length}: ${files[i].name}...`;
+                try {
+                    const out = await v56UploadOneToCloudinary(files[i]);
+                    if (!Array.isArray(all[key][out.bucket])) all[key][out.bucket] = [];
+                    const lbl = titleBase ? `${titleBase} (${i + 1})` : files[i].name.replace(/\.[^/.]+$/, '');
+                    all[key][out.bucket].unshift({ title: lbl, file: out.url, date: new Date().toLocaleDateString('en-IN') });
+                    ok++;
+                } catch (err) {
+                    console.warn('Trade bulk upload failed:', err);
+                }
+            }
+            localStorage.setItem(STORAGE_CUSTOM_CONTENT, JSON.stringify(all));
+            const synced = (typeof fbSet === 'function') ? await fbSet('itiPortal/customContent', all) : false;
+            if (typeof renderSite === 'function') renderSite();
+            if (st) st.innerText = `✓ ${ok}/${files.length} files uploaded ${synced ? '& Live Synced!' : '(Saved locally)'}`;
+            if (typeof showToast === 'function') showToast(`✓ ${ok} Trade files uploaded & synced!`);
+        }
     </script>
 </body>
 </html>
