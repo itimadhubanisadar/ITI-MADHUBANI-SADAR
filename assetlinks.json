@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.itimadhubanisadar.twa",
+        "sha256_cert_fingerprints": ["48:F5:29:16:54:DD:93:66:54:B1:E4:FA:D1:06:97:D2:73:01:FE:AC:86:E8:90:AA:13:25:29:EF:1B:3C:FE:5B"]
+      }
+    }]

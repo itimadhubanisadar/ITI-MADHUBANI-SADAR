@@ -1,0 +1,10 @@
+Keep this file and signing.keystore in a safe place. You'll need these files if you want to upload future versions of your PWA to the Google Play Store.
+
+Key store file: signing.keystore
+Key store password: y27HdVDIjGxY
+Key alias: my-key-alias
+Key password: y27HdVDIjGxY
+Signer's full name: ITI Madhubani Admin
+Signer's organization: Government ITI Madhubani Sadar
+Signer's organizational unit: Engineering
+Signer's country code: US
