@@ -1747,9 +1747,13 @@ ${msg}`)}`;
                 const acts = getEffectiveActivities();
                 body.innerHTML = `
                     <div class="space-y-4 text-xs">
-                        <!-- 1. Add New Activity Folder -->
+                        <!-- 1. Add / Edit Activity Folder -->
                         <form onsubmit="addAdminActivity(event)" class="bg-stone-50 border rounded-xl p-4 space-y-2.5">
-                            <div class="font-bold text-emerald-950"><i class="fas fa-folder-plus text-amber-600 mr-1"></i> नया कॉलेज कार्यक्रम (Activity Folder) जोड़ें</div>
+                            <div class="flex justify-between items-center">
+                                <div class="font-bold text-emerald-950" id="aaFormHeading"><i class="fas fa-folder-plus text-amber-600 mr-1"></i> नया कॉलेज कार्यक्रम (Activity Folder) जोड़ें</div>
+                                <button type="button" onclick="resetActivityFolderForm()" id="aaCancelEditBtn" class="hidden text-[11px] font-bold text-red-600 hover:underline">Cancel Edit</button>
+                            </div>
+                            <input type="hidden" id="aaEditIdx" value="-1">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <input id="aaTitle" required placeholder="कार्यक्रम का नाम (e.g., Sports Day 2026)" class="border rounded px-2.5 py-2 bg-white">
                                 <input id="aaDate" required placeholder="तिथि (e.g., 12 Jan 2026)" class="border rounded px-2.5 py-2 bg-white">
@@ -1763,46 +1767,55 @@ ${msg}`)}`;
                                 </div>
                             </div>
                             <textarea id="aaDesc" rows="2" placeholder="कार्यक्रम का संक्षिप्त विवरण..." class="w-full border rounded px-2.5 py-2 bg-white"></textarea>
-                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-folder-plus mr-1"></i> Add Activity Folder</button>
+                            <button type="submit" id="aaSubmitBtn" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-folder-plus mr-1"></i> Add Activity Folder</button>
                         </form>
 
-                        <!-- 2. Direct Upload Photo / Video inside any Activity Folder -->
+                        <!-- 2. Bulk Multi-File Direct Upload (Photos / Videos / PDFs) into ONE Activity Folder -->
                         <form onsubmit="addMediaToActivity(event)" class="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5">
-                            <div class="font-bold text-emerald-950"><i class="fas fa-photo-video text-emerald-700 mr-1"></i> किसी कार्यक्रम में Photo या Video जोड़ें (Direct Upload)</div>
+                            <div class="font-bold text-emerald-950"><i class="fas fa-photo-video text-emerald-700 mr-1"></i> एक ही कार्यक्रम में एक साथ बहुत सारे Photos / Videos / PDFs जोड़ें</div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <select id="amFolderIdx" class="border rounded px-2.5 py-2 bg-white font-bold">
                                     ${acts.map((a, i) => `<option value="${i}">${a.title} (${a.date})</option>`).join('')}
                                 </select>
                                 <select id="amType" class="border rounded px-2.5 py-2 bg-white font-bold">
-                                    <option value="photos">Photo (JPG / PNG / WebP)</option>
-                                    <option value="videos">Video (MP4 / YouTube Link)</option>
+                                    <option value="photos">Photos (JPG / PNG / WebP — Multi-Select)</option>
+                                    <option value="videos">Videos (MP4 / WebM — Multi-Select or YouTube Link)</option>
+                                    <option value="pdfs">PDFs / Documents (Multi-Select)</option>
                                 </select>
                             </div>
-                            <input id="amTitle" required placeholder="Title / Caption (e.g., Flag Hoisting 2026)" class="w-full border rounded px-2.5 py-2 bg-white">
-                            <input id="amUrl" placeholder="Direct Link / YouTube Link (या नीचे से फ़ाइल अपलोड करें)" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
-                            <div class="flex flex-wrap gap-2 items-center bg-white border border-dashed border-emerald-500 rounded-lg p-2">
-                                <input type="file" id="amFile" accept="image/*,video/*" class="text-[11px] flex-1 min-w-[140px]">
-                                <button type="button" onclick="uploadFileToCloudinary('amFile','amUrl','amStatus')" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-[11px]"><i class="fas fa-upload mr-1"></i> Upload Photo / Video</button>
-                                <span id="amStatus" class="hidden text-[11px] font-bold"></span>
+                            <input id="amTitle" placeholder="Title / Prefix Caption (e.g., Flag Hoisting 2026)" class="w-full border rounded px-2.5 py-2 bg-white">
+                            <div class="space-y-1.5 bg-white border border-dashed border-emerald-500 rounded-lg p-2.5">
+                                <label class="text-[11px] font-bold text-emerald-900 block"><i class="fas fa-layer-group mr-1"></i> एक साथ कई फ़ाइलें चुनें (Multiple Select Supported):</label>
+                                <div class="flex flex-wrap gap-2 items-center">
+                                    <input type="file" id="amBulkFiles" multiple accept="image/*,video/*,application/pdf" class="text-[11px] flex-1 min-w-[160px]">
+                                    <button type="button" onclick="uploadBulkActivityFiles()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded text-[11px]"><i class="fas fa-cloud-upload-alt mr-1"></i> Bulk Upload All</button>
+                                </div>
+                                <div id="amBulkProgress" class="hidden text-[11px] font-bold text-emerald-800 pt-1"></div>
                             </div>
-                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-plus-circle mr-1"></i> Save to Activity Folder</button>
+                            <div class="text-[10px] text-stone-500 font-semibold text-center">— या अकेला Direct Link / YouTube Link नीचे डालें —</div>
+                            <input id="amUrl" placeholder="Direct Link / YouTube Link (single item ke liye)" class="w-full border rounded px-2.5 py-2 bg-white font-mono">
+                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2 rounded-lg"><i class="fas fa-plus-circle mr-1"></i> Save Single Link to Activity Folder</button>
                         </form>
 
-                        <!-- 3. Existing Folders & Their Media -->
-                        <div class="space-y-2 max-h-80 overflow-y-auto border rounded-xl p-2.5 bg-white">
+                        <!-- 3. Existing Folders & Their Media (with EDIT & DELETE on both Folders and Files) -->
+                        <div class="space-y-2 max-h-[28rem] overflow-y-auto border rounded-xl p-2.5 bg-white">
                             ${acts.map((a, i) => {
-                                const phs = a.photos || [], vids = a.videos || [];
+                                const phs = a.photos || [], vids = a.videos || [], pdfs = a.pdfs || [];
                                 return `
                                 <div class="border border-stone-200 rounded-lg p-2.5 space-y-2 bg-stone-50/60">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="truncate"><strong>${a.title}</strong> (${a.date}) <span class="text-[10px] text-emerald-800 font-bold ml-1">[${phs.length} Photos • ${vids.length} Videos]</span></div>
-                                        <button type="button" onclick="deleteAdminActivity(${i})" class="text-red-600 hover:underline font-bold px-2 flex-shrink-0">Delete Folder</button>
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div class="truncate"><strong>${a.title}</strong> (${a.date}) <span class="text-[10px] text-emerald-800 font-bold ml-1">[${phs.length} Photos • ${vids.length} Videos • ${pdfs.length} PDFs]</span></div>
+                                        <div class="flex items-center gap-2 flex-shrink-0">
+                                            <button type="button" onclick="editAdminActivity(${i})" class="bg-amber-100 text-amber-900 hover:bg-amber-200 font-bold px-2.5 py-0.5 rounded"><i class="fas fa-edit mr-1"></i>Edit Folder</button>
+                                            <button type="button" onclick="deleteAdminActivity(${i})" class="text-red-600 hover:underline font-bold px-1">Delete</button>
+                                        </div>
                                     </div>
-                                    ${(phs.length || vids.length) ? `
+                                    ${(phs.length || vids.length || pdfs.length) ? `
                                         <div class="space-y-1 pl-2 border-l-2 border-emerald-300">
-                                            ${phs.map((p, pi) => `<div class="flex items-center justify-between text-[11px] bg-white px-2 py-1 rounded border"><span class="truncate"><i class="fas fa-image text-emerald-700 mr-1"></i>${p.title || 'Photo'}</span><button type="button" onclick="deleteActivityMedia(${i},'photos',${pi})" class="text-red-600 font-bold ml-2">Remove</button></div>`).join('')}
-                                            ${vids.map((v, vi) => `<div class="flex items-center justify-between text-[11px] bg-white px-2 py-1 rounded border"><span class="truncate"><i class="fas fa-video text-amber-600 mr-1"></i>${v.title || 'Video'}</span><button type="button" onclick="deleteActivityMedia(${i},'videos',${vi})" class="text-red-600 font-bold ml-2">Remove</button></div>`).join('')}
-                                        </div>` : `<div class="text-[10px] text-stone-400 italic pl-2">इस फोल्डर में अभी कोई photo/video नहीं है।</div>`}
+                                            ${phs.map((p, pi) => `<div class="flex items-center justify-between gap-2 text-[11px] bg-white px-2 py-1 rounded border"><span class="truncate"><i class="fas fa-image text-emerald-700 mr-1"></i>${p.title || 'Photo'}</span><span class="flex items-center gap-2 flex-shrink-0"><button type="button" onclick="editActivityMedia(${i},'photos',${pi})" class="text-amber-700 hover:underline font-bold">Edit</button><button type="button" onclick="deleteActivityMedia(${i},'photos',${pi})" class="text-red-600 hover:underline font-bold">Remove</button></span></div>`).join('')}
+                                            ${vids.map((v, vi) => `<div class="flex items-center justify-between gap-2 text-[11px] bg-white px-2 py-1 rounded border"><span class="truncate"><i class="fas fa-video text-amber-600 mr-1"></i>${v.title || 'Video'}</span><span class="flex items-center gap-2 flex-shrink-0"><button type="button" onclick="editActivityMedia(${i},'videos',${vi})" class="text-amber-700 hover:underline font-bold">Edit</button><button type="button" onclick="deleteActivityMedia(${i},'videos',${vi})" class="text-red-600 hover:underline font-bold">Remove</button></span></div>`).join('')}
+                                            ${pdfs.map((d, di) => `<div class="flex items-center justify-between gap-2 text-[11px] bg-white px-2 py-1 rounded border"><span class="truncate"><i class="fas fa-file-pdf text-red-600 mr-1"></i>${d.title || 'PDF'}</span><span class="flex items-center gap-2 flex-shrink-0"><button type="button" onclick="editActivityMedia(${i},'pdfs',${di})" class="text-amber-700 hover:underline font-bold">Edit</button><button type="button" onclick="deleteActivityMedia(${i},'pdfs',${di})" class="text-red-600 hover:underline font-bold">Remove</button></span></div>`).join('')}
+                                        </div>` : `<div class="text-[10px] text-stone-400 italic pl-2">इस फोल्डर में अभी कोई photo/video/PDF नहीं है।</div>`}
                                 </div>`;
                             }).join('')}
                         </div>
@@ -2325,17 +2338,47 @@ ${msg}`)}`;
             e.preventDefault();
             const o = getSiteOverrides();
             const list = [...getEffectiveActivities()];
+            const editIdx = parseInt(document.getElementById('aaEditIdx')?.value || '-1', 10);
             const cover = document.getElementById('aaCover').value.trim();
-            list.unshift({
-                title: document.getElementById('aaTitle').value.trim(),
-                date: document.getElementById('aaDate').value.trim(),
-                icon: 'fa-calendar-check',
-                cover: cover,
-                description: document.getElementById('aaDesc').value.trim(),
-                photos: cover ? [{ title: document.getElementById('aaTitle').value.trim(), file: cover }] : [],
-                videos: []
-            });
-            o.activities = list; saveSiteOverrides(o); switchLeadershipTab('activities');
+            const title = document.getElementById('aaTitle').value.trim();
+            const date = document.getElementById('aaDate').value.trim();
+            const desc = document.getElementById('aaDesc').value.trim();
+            if (editIdx >= 0 && list[editIdx]) {
+                list[editIdx] = { ...list[editIdx], title, date, cover: cover || list[editIdx].cover, description: desc };
+                o.activities = list;
+                saveSiteOverrides(o);
+                if (typeof showToast === 'function') showToast('✓ Activity Folder Updated!');
+            } else {
+                list.unshift({
+                    title, date, icon: 'fa-calendar-check', cover, description: desc,
+                    photos: cover ? [{ title, file: cover }] : [], videos: [], pdfs: []
+                });
+                o.activities = list;
+                saveSiteOverrides(o);
+                if (typeof showToast === 'function') showToast('✓ New Activity Folder Added!');
+            }
+            switchLeadershipTab('activities');
+        }
+        function editAdminActivity(idx) {
+            const list = getEffectiveActivities();
+            const a = list[idx];
+            if (!a) return;
+            document.getElementById('aaEditIdx').value = String(idx);
+            document.getElementById('aaTitle').value = a.title || '';
+            document.getElementById('aaDate').value = a.date || '';
+            document.getElementById('aaCover').value = a.cover || '';
+            document.getElementById('aaDesc').value = a.description || '';
+            document.getElementById('aaFormHeading').innerHTML = '<i class="fas fa-edit text-amber-600 mr-1"></i> Edit Activity Folder: ' + (a.title || '');
+            document.getElementById('aaSubmitBtn').innerHTML = '<i class="fas fa-save mr-1"></i> Update Activity Folder';
+            document.getElementById('aaCancelEditBtn').classList.remove('hidden');
+            document.getElementById('aaTitle').focus();
+        }
+        function resetActivityFolderForm() {
+            document.getElementById('aaEditIdx').value = '-1';
+            ['aaTitle','aaDate','aaCover','aaDesc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('aaFormHeading').innerHTML = '<i class="fas fa-folder-plus text-amber-600 mr-1"></i> नया कॉलेज कार्यक्रम (Activity Folder) जोड़ें';
+            document.getElementById('aaSubmitBtn').innerHTML = '<i class="fas fa-folder-plus mr-1"></i> Add Activity Folder';
+            document.getElementById('aaCancelEditBtn').classList.add('hidden');
         }
         function deleteAdminActivity(idx) {
             const o = getSiteOverrides();
@@ -2374,6 +2417,72 @@ ${msg}`)}`;
             saveSiteOverrides(o);
             if (typeof showToast === 'function') showToast('Removed from folder');
             switchLeadershipTab('activities');
+        }
+        function editActivityMedia(actIdx, type, mediaIdx) {
+            const list = [...getEffectiveActivities()];
+            if (!list[actIdx] || !Array.isArray(list[actIdx][type]) || !list[actIdx][type][mediaIdx]) return;
+            const item = list[actIdx][type][mediaIdx];
+            const newTitle = prompt('नया Title / Caption लिखें:', item.title || '');
+            if (newTitle === null) return;
+            const newUrl = prompt('नया File URL / Link लिखें (बदलना न हो तो OK दबाएँ):', item.file || '');
+            if (newUrl === null) return;
+            list[actIdx][type][mediaIdx] = { ...item, title: newTitle.trim() || item.title, file: newUrl.trim() || item.file };
+            const o = getSiteOverrides();
+            o.activities = list;
+            saveSiteOverrides(o);
+            if (typeof showToast === 'function') showToast('✓ Media item updated!');
+            switchLeadershipTab('activities');
+        }
+        async function uploadBulkActivityFiles() {
+            const inp = document.getElementById('amBulkFiles');
+            const prog = document.getElementById('amBulkProgress');
+            const actIdx = parseInt(document.getElementById('amFolderIdx').value, 10);
+            const selectedType = document.getElementById('amType').value;
+            const baseTitle = (document.getElementById('amTitle').value || '').trim();
+            if (!inp || !inp.files || !inp.files.length) {
+                alert('कृपया कम से कम एक फ़ाइल (Photo / Video / PDF) चुनें।');
+                return;
+            }
+            const cfg = (typeof getCloudCfg === 'function') ? getCloudCfg() : null;
+            if (!cfg || !cfg.cloudName || !cfg.uploadPreset) {
+                alert('Cloudinary सेटिंग नहीं मिली। कृपया Admin → Cloud Settings चेक करें।');
+                return;
+            }
+            const files = Array.from(inp.files);
+            prog.classList.remove('hidden');
+            const o = getSiteOverrides();
+            const list = [...getEffectiveActivities()];
+            if (!list[actIdx]) return;
+            let okCount = 0;
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                prog.innerText = `Uploading ${i + 1} / ${files.length}: ${file.name}...`;
+                try {
+                    const isVid = file.type.startsWith('video/');
+                    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                    const rType = isVid ? 'video' : (isPdf ? 'raw' : 'image');
+                    const bucket = isVid ? 'videos' : (isPdf ? 'pdfs' : 'photos');
+                    const fd = new FormData();
+                    fd.append('file', file);
+                    fd.append('upload_preset', cfg.uploadPreset);
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/${rType}/upload`, { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if (data && data.secure_url) {
+                        if (!Array.isArray(list[actIdx][bucket])) list[actIdx][bucket] = [];
+                        const label = baseTitle ? `${baseTitle} (${i + 1})` : file.name.replace(/\.[^/.]+$/, '');
+                        list[actIdx][bucket].unshift({ title: label, file: data.secure_url });
+                        if (bucket === 'photos' && !list[actIdx].cover) list[actIdx].cover = data.secure_url;
+                        okCount++;
+                    }
+                } catch (err) {
+                    console.warn('Bulk upload error:', file.name, err);
+                }
+            }
+            o.activities = list;
+            saveSiteOverrides(o);
+            prog.innerText = `✓ Done! ${okCount} / ${files.length} files uploaded & saved.`;
+            if (typeof showToast === 'function') showToast(`✓ ${okCount} files uploaded to Activity Folder!`);
+            setTimeout(() => switchLeadershipTab('activities'), 700);
         }
         function saveAdminAllEmails(e) {
             e.preventDefault();
