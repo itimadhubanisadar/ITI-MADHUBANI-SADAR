@@ -1339,6 +1339,7 @@
                         <div class="min-w-0 flex-1">
                             <h4 class="text-sm font-bold text-emerald-950 truncate">${f.name}</h4>
                             <p class="text-xs font-semibold text-amber-700 truncate">${f.designation}</p>
+                            ${f.qualification ? `<p class="text-[11px] font-medium text-emerald-800 truncate"><i class="fas fa-graduation-cap mr-1 text-emerald-700"></i>${f.qualification}</p>` : ''}
                             <p class="text-[11px] text-stone-500 mt-0.5 truncate">${f.department}</p>
                         </div>
                     </div>
@@ -1732,11 +1733,17 @@ ${msg}`)}`;
                             ${admins.map((a, i) => `
                                 <div class="p-3 bg-amber-50/60 border border-amber-200 rounded-lg space-y-2">
                                     <div class="font-bold text-amber-900">${a.role}</div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                                         <div><label class="text-[10px] font-semibold text-stone-600">Name</label><input id="ed-adm-name-${i}" value="${a.name || ''}" required class="w-full border rounded px-2 py-1.5 bg-white"></div>
                                         <div><label class="text-[10px] font-semibold text-stone-600">Subtitle</label><input id="ed-adm-sub-${i}" value="${a.subtitle || ''}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                        <div><label class="text-[10px] font-semibold text-stone-600">Qualification</label><input id="ed-adm-qual-${i}" value="${a.qualification || ''}" placeholder="e.g., M.Tech, B.Tech" class="w-full border rounded px-2 py-1.5 bg-white"></div>
                                         <div><label class="text-[10px] font-semibold text-stone-600">Email</label><input id="ed-adm-email-${i}" type="email" value="${a.email || ADMIN_EMAIL}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
-                                        <div><label class="text-[10px] font-semibold text-stone-600">Photo Path</label><input id="ed-adm-photo-${i}" value="${a.photo || ''}" class="w-full border rounded px-2 py-1.5 bg-white font-mono"></div>
+                                        <div><label class="text-[10px] font-semibold text-stone-600">Photo URL</label><input id="ed-adm-photo-${i}" value="${a.photo || ''}" class="w-full border rounded px-2 py-1.5 bg-white font-mono"></div>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2 bg-white border border-dashed border-amber-400 rounded-lg px-2.5 py-1.5">
+                                        <input type="file" id="ed-adm-file-${i}" accept="image/*" class="text-[10px] flex-1 min-w-[140px]">
+                                        <button type="button" onclick="uploadFacultyPhotoToCloudinary('ed-adm-file-${i}','ed-adm-photo-${i}','ed-adm-stat-${i}', 'admin', ${i})" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-2.5 py-1 rounded text-[10px]"><i class="fas fa-cloud-upload-alt mr-1"></i> Upload Photo &amp; Sync</button>
+                                        <span id="ed-adm-stat-${i}" class="hidden text-[10px] font-bold text-emerald-700"></span>
                                     </div>
                                 </div>
                             `).join('')}
@@ -1751,9 +1758,10 @@ ${msg}`)}`;
                                             <span class="font-bold text-emerald-950">#${i + 1} — ${f.name || 'Instructor'}</span>
                                             <button type="button" onclick="deleteAdminFaculty(${i})" class="text-red-600 hover:underline font-bold text-[11px]"><i class="fas fa-trash-alt mr-1"></i> Delete</button>
                                         </div>
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
                                             <div><label class="text-[10px] font-semibold text-stone-600">Name</label><input id="ed-fac-name-${i}" value="${f.name || ''}" required class="w-full border rounded px-2 py-1.5 bg-white"></div>
                                             <div><label class="text-[10px] font-semibold text-stone-600">Designation</label><input id="ed-fac-desig-${i}" value="${f.designation || ''}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                                            <div><label class="text-[10px] font-semibold text-stone-600">Qualification</label><input id="ed-fac-qual-${i}" value="${f.qualification || ''}" placeholder="e.g., B.Tech / M.Tech / CITS" class="w-full border rounded px-2 py-1.5 bg-white"></div>
                                             <div><label class="text-[10px] font-semibold text-stone-600">Department</label><input id="ed-fac-dept-${i}" value="${f.department || ''}" class="w-full border rounded px-2 py-1.5 bg-white"></div>
                                             <div><label class="text-[10px] font-semibold text-stone-600">Category</label>
                                                 <select id="ed-fac-cat-${i}" class="w-full border rounded px-2 py-1.5 bg-white">
@@ -1762,7 +1770,12 @@ ${msg}`)}`;
                                                     <option value="IT & Allied" ${f.category === 'IT & Allied' ? 'selected' : ''}>IT & Allied</option>
                                                 </select>
                                             </div>
-                                            <div><label class="text-[10px] font-semibold text-stone-600">Photo Path</label><input id="ed-fac-photo-${i}" value="${f.photo || ''}" class="w-full border rounded px-2 py-1.5 bg-white font-mono"></div>
+                                            <div><label class="text-[10px] font-semibold text-stone-600">Photo URL</label><input id="ed-fac-photo-${i}" value="${f.photo || ''}" class="w-full border rounded px-2 py-1.5 bg-white font-mono"></div>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-2 bg-white border border-dashed border-emerald-400 rounded-lg px-2.5 py-1.5">
+                                            <input type="file" id="ed-fac-file-${i}" accept="image/*" class="text-[10px] flex-1 min-w-[140px]">
+                                            <button type="button" onclick="uploadFacultyPhotoToCloudinary('ed-fac-file-${i}','ed-fac-photo-${i}','ed-fac-stat-${i}', 'faculty', ${i})" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded text-[10px]"><i class="fas fa-cloud-upload-alt mr-1"></i> Upload Photo &amp; Sync</button>
+                                            <span id="ed-fac-stat-${i}" class="hidden text-[10px] font-bold text-emerald-700"></span>
                                         </div>
                                     </div>
                                 `).join('')}
@@ -2272,6 +2285,7 @@ ${msg}`)}`;
                 ...a,
                 name: (document.getElementById(`ed-adm-name-${i}`)?.value || a.name).trim(),
                 subtitle: (document.getElementById(`ed-adm-sub-${i}`)?.value || a.subtitle || '').trim(),
+                qualification: (document.getElementById(`ed-adm-qual-${i}`)?.value || a.qualification || '').trim(),
                 email: (document.getElementById(`ed-adm-email-${i}`)?.value || a.email || ADMIN_EMAIL).trim(),
                 photo: (document.getElementById(`ed-adm-photo-${i}`)?.value || a.photo || '').trim()
             }));
@@ -2279,6 +2293,7 @@ ${msg}`)}`;
                 ...f,
                 name: (document.getElementById(`ed-fac-name-${i}`)?.value || f.name).trim(),
                 designation: (document.getElementById(`ed-fac-desig-${i}`)?.value || f.designation || '').trim(),
+                qualification: (document.getElementById(`ed-fac-qual-${i}`)?.value || f.qualification || '').trim(),
                 department: (document.getElementById(`ed-fac-dept-${i}`)?.value || f.department || '').trim(),
                 category: (document.getElementById(`ed-fac-cat-${i}`)?.value || f.category || 'Mechanical'),
                 photo: (document.getElementById(`ed-fac-photo-${i}`)?.value || f.photo || '').trim()
@@ -2295,6 +2310,7 @@ ${msg}`)}`;
             list.push({
                 name: document.getElementById('afName').value.trim(),
                 designation: document.getElementById('afDesig').value.trim(),
+                qualification: (document.getElementById('afQual')?.value || '').trim(),
                 department: document.getElementById('afDept').value.trim(),
                 category: document.getElementById('afCat').value,
                 photo: document.getElementById('afPhoto').value.trim() || 'media/faculty-new.jpg'
@@ -5062,6 +5078,62 @@ Ab dusre phone par page refresh karke check karein.`);
             if (typeof renderSite === 'function') renderSite();
             if (st) st.innerText = `✓ ${ok}/${files.length} files uploaded ${synced ? '& Live Synced!' : '(Saved locally)'}`;
             if (typeof showToast === 'function') showToast(`✓ ${ok} Trade files uploaded & synced!`);
+        }
+    </script>
+
+    <script id="v57FacultyUploadSyncJS">
+        // ===== v57: Faculty & Admin Photo Direct Cloudinary Upload + Immediate Firebase Sync =====
+        async function uploadFacultyPhotoToCloudinary(fileInputId, urlInputId, statusId, mode, idx) {
+            const inp = document.getElementById(fileInputId);
+            const urlEl = document.getElementById(urlInputId);
+            const st = document.getElementById(statusId);
+            if (!inp || !inp.files || !inp.files[0]) {
+                alert('कृपया पहले कोई फोटो (JPG / PNG / WebP) चुनें।');
+                return;
+            }
+            if (st) { st.classList.remove('hidden'); st.innerText = 'Uploading to Cloudinary...'; }
+            try {
+                const cfg = (typeof getCloudCfg === 'function') ? getCloudCfg() : null;
+                if (!cfg || !cfg.cloudName || !cfg.uploadPreset) {
+                    throw new Error('Cloudinary setting nahi mili. Admin -> Cloud Settings check karein.');
+                }
+                const fd = new FormData();
+                fd.append('file', inp.files[0]);
+                fd.append('upload_preset', cfg.uploadPreset);
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`, { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!data || !data.secure_url) throw new Error(data?.error?.message || 'Upload failed');
+
+                if (urlEl) urlEl.value = data.secure_url;
+
+                // Immediately update & sync to Firebase for existing Admin/Faculty rows
+                if ((mode === 'faculty' || mode === 'admin') && idx >= 0) {
+                    const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+                    if (mode === 'faculty') {
+                        const list = [...getEffectiveFaculty()];
+                        if (list[idx]) {
+                            list[idx] = { ...list[idx], photo: data.secure_url };
+                            o.faculty = list;
+                        }
+                    } else {
+                        const list = [...getEffectiveAdmin()];
+                        if (list[idx]) {
+                            list[idx] = { ...list[idx], photo: data.secure_url };
+                            o.administration = list;
+                        }
+                    }
+                    localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o));
+                    const synced = (typeof fbSet === 'function') ? await fbSet('itiPortal/siteOverrides', o) : false;
+                    if (typeof renderSite === 'function') renderSite();
+                    if (st) st.innerText = synced ? '✓ Photo Uploaded & Live Synced!' : '✓ Uploaded! (Local saved)';
+                    if (typeof showToast === 'function') showToast('✓ Faculty Photo Uploaded & Synced Live!');
+                } else {
+                    if (st) st.innerText = '✓ Uploaded! Ab Add Faculty dabayein.';
+                }
+            } catch (err) {
+                console.error('Faculty photo upload failed:', err);
+                if (st) st.innerText = '⚠ Error: ' + err.message;
+            }
         }
     </script>
 </body>
