@@ -1321,7 +1321,7 @@
         function openCourseFolderModal(source, idx, activeTab) {
             const isTata = source === 'tata';
             if (isTata && (!activeTab || activeTab === 'attendance' || activeTab === 'doubt')) activeTab = 'videos';
-            if (!activeTab) activeTab = 'attendance';
+            if (!activeTab) activeTab = (m_check => (m_check.photos && m_check.photos.length) ? 'photos' : ((m_check.notices && m_check.notices.length) ? 'notices' : 'photos'))(getMergedMedia(source, idx));
 
             const t = getTradeObj(source, idx), m = getMergedMedia(source, idx);
             document.getElementById('modalTitle').innerHTML = `<i class="fas fa-folder-open text-amber-400"></i> ${t.name} — ${isTata ? 'TATA Course Portal' : 'Trade Portal'}`;
@@ -1393,7 +1393,7 @@
             const backBtn = isTata ? `<button onclick="openAdditionalCoursesModal()" class="text-[11px] font-bold text-emerald-900 underline mb-2">← सभी TATA Courses देखें</button>` : '';
             const tabsHtml = isTata
                 ? `${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}`
-                : `${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}${tabBtn('doubt', 'Ask Doubt (Email)', 'fa-envelope')}${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}`;
+                : `${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}${tabBtn('doubt', 'Ask Doubt (Email)', 'fa-envelope')}`;
 
             const _sliderPhotos = (m.photos || []).filter(p => p && p.file).map(p => ({ type: 'photo', title: p.title || t.name, file: p.file }));
             const _sliderNotices = (m.notices || []).map(nt => ({ type: 'notice', title: nt.title || 'सूचना (Notice)', details: nt.details || '', date: nt.date || '' }));
@@ -3961,7 +3961,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
             if (!root) return;
             const tabOrder = isTata
                 ? ['videos', 'pdfs', 'photos', 'notices']
-                : ['attendance', 'doubt', 'videos', 'pdfs', 'photos', 'notices'];
+                : ['photos', 'notices', 'videos', 'pdfs', 'attendance', 'doubt'];
 
             root.addEventListener('touchstart', (e) => {
                 if (!e.touches || !e.touches[0]) return;
