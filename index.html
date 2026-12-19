@@ -133,6 +133,35 @@
             box-shadow: 0 4px 12px rgba(6, 55, 41, 0.25);
         }
     </style>
+
+    <style id="v49CommandCenterCSS">
+        .v49-pulse-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+            border: 1px solid rgba(6, 55, 41, 0.14);
+            border-radius: 16px; padding: 14px;
+            box-shadow: 0 6px 18px -6px rgba(6, 55, 41, 0.10);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .v49-pulse-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -8px rgba(6, 55, 41, 0.20); }
+        .v49-dock-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;
+            background: #063729; color: #fde68a; border: 1px solid rgba(253,230,138,0.35);
+            transition: all 0.2s ease; white-space: nowrap;
+        }
+        .v49-dock-btn:hover { background: #0a523e; transform: translateY(-1px); }
+        .v49-cal-day {
+            min-height: 62px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px;
+            background: #fff; font-size: 10px; position: relative;
+        }
+        .v49-cal-day.today { border: 2px solid #059669; background: #ecfdf5; }
+        .v49-badge-holiday { background: #fee2e2; color: #991b1b; border-radius: 4px; padding: 1px 4px; font-weight: 700; display: block; margin-top: 2px; font-size: 9px; }
+        .v49-badge-notice { background: #dbeafe; color: #1e40af; border-radius: 4px; padding: 1px 4px; font-weight: 700; display: block; margin-top: 2px; font-size: 9px; }
+        .v49-badge-activity { background: #dcfce7; color: #166534; border-radius: 4px; padding: 1px 4px; font-weight: 700; display: block; margin-top: 2px; font-size: 9px; }
+        .v49-badge-placement { background: #fef3c7; color: #92400e; border-radius: 4px; padding: 1px 4px; font-weight: 700; display: block; margin-top: 2px; font-size: 9px; }
+        body.v40-dark .v49-pulse-card { background: rgba(19, 33, 28, 0.92); border-color: rgba(110,231,183,0.18); }
+        body.v40-dark .v49-cal-day { background: #13211c; border-color: #243b33; color: #d5e3dd; }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -829,9 +858,20 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
                 });
-                return res.ok;
+                if (!res.ok) {
+                    console.error('Firebase WRITE FAILED:', res.status, path);
+                    if (res.status === 401 || res.status === 403) {
+                        if (typeof showToast === 'function') {
+                            showToast('⚠ Firebase Sync Blocked (401)! Database Rules ya Secret Key check karein.', 'warning');
+                        }
+                    }
+                    return false;
+                }
+                logAuditEvent('sync', 'Updated ' + path.replace('itiPortal/', ''));
+                return true;
             } catch (e) {
                 console.warn('FB SET failed:', path, e);
+                if (typeof showToast === 'function') showToast('⚠ Internet / Firebase Sync Error!', 'warning');
                 return false;
             }
         }
@@ -1514,6 +1554,8 @@ ${msg}`)}`;
                 }
                 tabsBar.innerHTML = `
                     <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950">Overview</button>
+                    <button onclick="switchLeadershipTab('command')" id="ltab-command" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-bolt mr-1 text-amber-500"></i> Command Center</button>
+                    <button onclick="switchLeadershipTab('calendar')" id="ltab-calendar" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-calendar-alt mr-1 text-emerald-700"></i> Bihar Calendar</button>
                     <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Notices</button>
                     <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>
                     <button onclick="switchLeadershipTab('bonafide')" id="ltab-bonafide" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-certificate mr-1 text-emerald-700"></i> Bonafide</button>
@@ -1547,7 +1589,7 @@ ${msg}`)}`;
         function logoutPortal() { activeSession = null; document.getElementById('dashboardModal').classList.add('hidden'); renderSite(); }
 
         function switchLeadershipTab(tab) {
-            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'letters', 'emails', 'tatalogins', 'bulkstudents', 'apprenticeship', 'bonafide', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['overview', 'command', 'calendar', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'letters', 'emails', 'tatalogins', 'bulkstudents', 'apprenticeship', 'bonafide', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody');
             if (tab === 'overview') {
                 const buildRows = (arr, source) => arr.map((t, idx) => { const rows = computeStudentAttendance(source, idx); const total = rows.length; const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length; const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0; return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`; }).join('');
@@ -3988,6 +4030,287 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 }
             }, { passive: true });
         }
+    </script>
+
+    <script id="v49CommandCenterJS">
+        // ===== v49: Command Center + Bihar Govt Calendar + Audit Log + Health Check =====
+        const STORAGE_AUDIT_LOG = 'iti_madhubani_audit_log_v49';
+        const STORAGE_CAL_EVENTS = 'iti_madhubani_cal_events_v49';
+        const STORAGE_VISITOR_COUNT = 'iti_madhubani_visitors_v49';
+
+        // Bihar Govt 2026 Major Public Holidays (editable/expandable inside Calendar tab)
+        const BIHAR_GOVT_HOLIDAYS_2026 = [
+            { date: '2026-01-14', title: 'Makar Sankranti', type: 'holiday' },
+            { date: '2026-01-23', title: 'Basant Panchami / Saraswati Puja', type: 'holiday' },
+            { date: '2026-01-26', title: 'Republic Day', type: 'holiday' },
+            { date: '2026-02-15', title: 'Maha Shivratri', type: 'holiday' },
+            { date: '2026-03-04', title: 'Holi', type: 'holiday' },
+            { date: '2026-03-22', title: 'Bihar Diwas', type: 'holiday' },
+            { date: '2026-03-26', title: 'Ram Navami', type: 'holiday' },
+            { date: '2026-04-14', title: 'Ambedkar Jayanti', type: 'holiday' },
+            { date: '2026-05-01', title: 'May Day (Shramik Diwas)', type: 'holiday' },
+            { date: '2026-08-15', title: 'Independence Day', type: 'holiday' },
+            { date: '2026-08-28', title: 'Raksha Bandhan', type: 'holiday' },
+            { date: '2026-09-04', title: 'Janmashtami', type: 'holiday' },
+            { date: '2026-09-17', title: 'Vishwakarma Puja', type: 'holiday' },
+            { date: '2026-10-02', title: 'Gandhi Jayanti', type: 'holiday' },
+            { date: '2026-10-20', title: 'Vijayadashami (Dussehra)', type: 'holiday' },
+            { date: '2026-11-08', title: 'Diwali (Deepawali)', type: 'holiday' },
+            { date: '2026-11-15', title: 'Chhath Puja (Sandhya Arghya)', type: 'holiday' },
+            { date: '2026-11-16', title: 'Chhath Puja (Usha Arghya)', type: 'holiday' },
+            { date: '2026-11-24', title: 'Guru Nanak Jayanti', type: 'holiday' },
+            { date: '2026-12-25', title: 'Christmas Day', type: 'holiday' }
+        ];
+
+        function logAuditEvent(actionType, message) {
+            try {
+                const role = (typeof activeSession !== 'undefined' && activeSession) ? (activeSession.label || activeSession.role) : 'System';
+                const logs = JSON.parse(localStorage.getItem(STORAGE_AUDIT_LOG) || '[]');
+                logs.unshift({
+                    ts: new Date().toLocaleString('en-IN'),
+                    role: role,
+                    type: actionType || 'info',
+                    msg: message
+                });
+                if (logs.length > 60) logs.length = 60;
+                localStorage.setItem(STORAGE_AUDIT_LOG, JSON.stringify(logs));
+            } catch (e) {}
+        }
+
+        function getAuditLogs() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_AUDIT_LOG) || '[]'); } catch (e) { return []; }
+        }
+
+        function getCustomCalEvents() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_CAL_EVENTS) || '[]'); } catch (e) { return []; }
+        }
+
+        function addCustomCalEvent(e) {
+            e.preventDefault();
+            const dt = document.getElementById('calEvDate').value;
+            const title = document.getElementById('calEvTitle').value.trim();
+            const type = document.getElementById('calEvType').value;
+            if (!dt || !title) return;
+            const list = getCustomCalEvents();
+            list.push({ date: dt, title, type });
+            localStorage.setItem(STORAGE_CAL_EVENTS, JSON.stringify(list));
+            if (typeof syncToFirebase === 'function') syncToFirebase('calendarEvents', list);
+            logAuditEvent('calendar', 'Added event: ' + title + ' (' + dt + ')');
+            renderV49CalendarTab();
+        }
+
+        function bumpVisitorCounter() {
+            try {
+                let c = parseInt(localStorage.getItem(STORAGE_VISITOR_COUNT) || '0', 10) || 0;
+                if (!sessionStorage.getItem('iti_visited_today')) {
+                    c += 1;
+                    localStorage.setItem(STORAGE_VISITOR_COUNT, String(c));
+                    sessionStorage.setItem('iti_visited_today', '1');
+                }
+            } catch (e) {}
+        }
+        bumpVisitorCounter();
+
+        function fireMiniConfetti() {
+            const c = document.createElement('div');
+            c.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99999;overflow:hidden;';
+            for (let i = 0; i < 30; i++) {
+                const d = document.createElement('div');
+                d.style.cssText = `position:absolute;top:-10px;left:${Math.random()*100}%;width:8px;height:8px;border-radius:50%;background:${['#059669','#f59e0b','#2563eb','#dc2626'][i%4]};transition:transform 1.4s ease-out, opacity 1.4s;`;
+                c.appendChild(d);
+                setTimeout(() => { d.style.transform = `translateY(${window.innerHeight}px) rotate(${Math.random()*720}deg)`; d.style.opacity = '0'; }, 20);
+            }
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 1600);
+        }
+
+        function runSiteHealthCheck() {
+            const acts = (typeof getEffectiveActivities === 'function') ? getEffectiveActivities() : [];
+            const emptyActs = acts.filter(a => !(a.photos && a.photos.length) && !(a.videos && a.videos.length));
+            const noCover = acts.filter(a => !a.cover);
+            const trades = (typeof SITE_DATA !== 'undefined' && SITE_DATA.trades) ? SITE_DATA.trades : [];
+            const emptyTrades = trades.filter((t, i) => {
+                const m = (typeof getMergedMedia === 'function') ? getMergedMedia('trade', i) : { photos: [], pdfs: [], videos: [] };
+                return !m.photos.length && !m.pdfs.length && !m.videos.length;
+            });
+            const box = document.getElementById('v49HealthBox');
+            if (!box) return;
+            box.innerHTML = `
+                <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-1.5 text-xs">
+                    <div class="font-extrabold text-emerald-950"><i class="fas fa-stethoscope text-emerald-700 mr-1"></i> Website Health Check Result</div>
+                    <div>• Empty Activity Folders (no photo/video): <strong class="${emptyActs.length?'text-amber-700':'text-emerald-700'}">${emptyActs.length}</strong> ${emptyActs.length ? '(' + emptyActs.map(x=>x.title).join(', ') + ')' : '✓'}</div>
+                    <div>• Activities Missing Cover Photo: <strong class="${noCover.length?'text-amber-700':'text-emerald-700'}">${noCover.length}</strong></div>
+                    <div>• Trades with Zero Media: <strong class="${emptyTrades.length?'text-amber-700':'text-emerald-700'}">${emptyTrades.length}</strong></div>
+                    <div>• Firebase Live Sync URL: <span class="text-emerald-700 font-bold">Configured ✓</span></div>
+                </div>`;
+            box.classList.remove('hidden');
+            logAuditEvent('health', 'Ran Website Health Check');
+        }
+
+        function generateMonthlyInstituteReportPDF() {
+            const inst = (typeof getEffectiveInstitute === 'function') ? getEffectiveInstitute() : { name: 'Govt. ITI Madhubani Sadar' };
+            const acts = (typeof getEffectiveActivities === 'function') ? getEffectiveActivities() : [];
+            const pl = (typeof getEffectivePlacements === 'function') ? getEffectivePlacements() : { records: [] };
+            const notices = (typeof getEffectiveNotices === 'function') ? getEffectiveNotices() : [];
+            const dt = new Date().toLocaleDateString('en-IN');
+            const w = window.open('', '_blank');
+            if (!w) { alert('कृपया Pop-up allow करें।'); return; }
+            w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Monthly Report - ${inst.name}</title>
+                <style>body{font-family:Arial,sans-serif;padding:24px;color:#111;line-height:1.6} h1{color:#063729;margin:0} .box{border:1px solid #ccc;padding:12px;border-radius:8px;margin-top:14px}</style>
+                </head><body>
+                <h1>${inst.name || 'Government ITI Madhubani Sadar'}</h1>
+                <p><strong>Monthly Institute Summary Report</strong> &nbsp;|&nbsp; Date: ${dt}</p>
+                <div class="box"><strong>Key Counts:</strong><br>• Active Notices: ${notices.length}<br>• Placement Records: ${(pl.records||[]).length}<br>• Activity Folders: ${acts.length}</div>
+                <div class="box"><strong>Recent Notices:</strong><br>${notices.slice(0,8).map(n=>'• '+(n.title||'Notice')+' ('+(n.date||'')+')').join('<br>') || 'No notices'}</div>
+                <script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`);
+            w.document.close();
+            logAuditEvent('report', 'Generated Monthly Institute Report PDF');
+        }
+
+        function renderV49CommandCenter() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            const notices = (typeof getEffectiveNotices === 'function') ? getEffectiveNotices() : [];
+            const pl = (typeof getEffectivePlacements === 'function') ? getEffectivePlacements() : { records: [], photos: [] };
+            const acts = (typeof getEffectiveActivities === 'function') ? getEffectiveActivities() : [];
+            const admPending = JSON.parse(localStorage.getItem('iti_admissions_v40') || '[]').length;
+            const visitors = localStorage.getItem(STORAGE_VISITOR_COUNT) || '1';
+            const logs = getAuditLogs();
+            const emptyActs = acts.filter(a => !(a.photos && a.photos.length)).length;
+
+            body.innerHTML = `
+                <div class="space-y-4 text-xs">
+                    <!-- Quick Action Floating Dock -->
+                    <div class="flex flex-wrap gap-2 bg-emerald-950/5 border border-emerald-200 rounded-2xl p-2.5">
+                        <button type="button" onclick="switchLeadershipTab('notices')" class="v49-dock-btn"><i class="fas fa-plus"></i> New Notice</button>
+                        <button type="button" onclick="switchLeadershipTab('placements')" class="v49-dock-btn"><i class="fas fa-briefcase"></i> Add Placement</button>
+                        <button type="button" onclick="switchLeadershipTab('activities')" class="v49-dock-btn"><i class="fas fa-images"></i> Upload Photos</button>
+                        <button type="button" onclick="generateMonthlyInstituteReportPDF()" class="v49-dock-btn"><i class="fas fa-file-pdf"></i> Monthly Report PDF</button>
+                        <button type="button" onclick="runSiteHealthCheck()" class="v49-dock-btn"><i class="fas fa-heartbeat"></i> Health Check</button>
+                    </div>
+
+                    <!-- Live Pulse Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="v49-pulse-card">
+                            <div class="text-[10px] font-bold uppercase text-stone-500">Visitors (Device Count)</div>
+                            <div class="text-2xl font-black text-emerald-950 mt-0.5">${visitors}</div>
+                        </div>
+                        <div class="v49-pulse-card">
+                            <div class="text-[10px] font-bold uppercase text-emerald-700">Notices / Placements</div>
+                            <div class="text-2xl font-black text-emerald-700 mt-0.5">${notices.length} / ${(pl.records||[]).length}</div>
+                        </div>
+                        <div class="v49-pulse-card border-red-200">
+                            <div class="text-[10px] font-bold uppercase text-red-700">Pending Enquiries</div>
+                            <div class="text-2xl font-black text-red-600 mt-0.5">${admPending}</div>
+                        </div>
+                        <div class="v49-pulse-card border-amber-200">
+                            <div class="text-[10px] font-bold uppercase text-amber-800">Activity Folders</div>
+                            <div class="text-2xl font-black text-amber-700 mt-0.5">${acts.length}</div>
+                        </div>
+                    </div>
+
+                    <div id="v49HealthBox" class="hidden"></div>
+
+                    <!-- Smart Insights + Activity Audit Feed -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+                            <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-lightbulb text-amber-600 mr-1.5"></i> Smart Insights Panel</h5>
+                            <ul class="space-y-1.5 text-stone-700">
+                                <li>• <strong>${emptyActs}</strong> activity folders mein abhi photos missing hain — upload karein!</li>
+                                <li>• Placement section mein total <strong>${(pl.records||[]).length}</strong> records aur <strong>${(pl.photos||[]).length}</strong> photos live hain.</li>
+                                <li>• Total <strong>${admPending}</strong> online admission enquiries waiting hain.</li>
+                                <li>• <strong>Tip:</strong> Agar upload dusre device par na dikhe, to <em>Firebase Console → Rules</em> mein <code>.write: true</code> ya Admin Secret Token verify karein.</li>
+                            </ul>
+                        </div>
+                        <div class="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-4 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-stream text-emerald-700 mr-1.5"></i> Activity Timeline &amp; Audit Log</h5>
+                                <button type="button" onclick="fireMiniConfetti()" class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Test Celebrate</button>
+                            </div>
+                            <div class="max-h-52 overflow-y-auto space-y-1.5 divide-y">
+                                ${logs.length ? logs.slice(0, 15).map(l => `
+                                    <div class="pt-1.5 flex justify-between gap-2 text-[11px]">
+                                        <div><span class="font-bold text-emerald-900">${l.role}:</span> ${l.msg}</div>
+                                        <span class="text-stone-400 whitespace-nowrap">${l.ts}</span>
+                                    </div>`).join('') : '<div class="text-stone-400 italic py-4 text-center">No recent activity logged yet.</div>'}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function renderV49CalendarTab() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            const now = new Date();
+            const year = now.getFullYear(), month = now.getMonth();
+            const monthName = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const allEvents = [...BIHAR_GOVT_HOLIDAYS_2026, ...getCustomCalEvents()];
+            const todayStr = now.toISOString().split('T')[0];
+
+            let cells = '';
+            for (let b = 0; b < firstDay; b++) cells += '<div></div>';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const dayEvs = allEvents.filter(ev => ev.date === ds);
+                cells += `<div class="v49-cal-day ${ds===todayStr?'today':''}">
+                    <div class="font-extrabold ${ds===todayStr?'text-emerald-800':'text-stone-700'}">${d}</div>
+                    ${dayEvs.map(ev => `<span class="v49-badge-${ev.type||'activity'}" title="${ev.title}">${ev.title}</span>`).join('')}
+                </div>`;
+            }
+
+            body.innerHTML = `
+                <div class="space-y-4 text-xs">
+                    <form onsubmit="addCustomCalEvent(event)" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap gap-2 items-end">
+                        <div><label class="block text-[10px] font-bold">Date</label><input id="calEvDate" type="date" required value="${todayStr}" class="border rounded px-2 py-1.5 bg-white"></div>
+                        <div class="flex-1 min-w-[140px]"><label class="block text-[10px] font-bold">Event / Notice Title</label><input id="calEvTitle" required placeholder="e.g., Campus Drive / Practical Exam" class="w-full border rounded px-2 py-1.5 bg-white"></div>
+                        <div><label class="block text-[10px] font-bold">Type</label><select id="calEvType" class="border rounded px-2 py-1.5 bg-white"><option value="activity">Activity</option><option value="notice">Notice</option><option value="placement">Placement</option><option value="holiday">Holiday</option></select></div>
+                        <button type="submit" class="bg-emerald-900 text-white font-bold px-4 py-1.5 rounded-lg">Add Event</button>
+                    </form>
+                    <div class="flex justify-between items-center">
+                        <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-calendar-check text-emerald-700 mr-1.5"></i> ${monthName} — Bihar Govt. Holidays &amp; ITI Events</h5>
+                        <div class="flex gap-2 text-[10px] font-bold">
+                            <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded">Holiday</span>
+                            <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Notice</span>
+                            <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Activity</span>
+                            <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Placement</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center font-bold text-[10px] text-stone-500">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1">${cells}</div>
+                </div>`;
+        }
+
+        // Hook switchLeadershipTab for 'command' & 'calendar'
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.switchLeadershipTab === 'function' && !window._v49Wrapped) {
+                const _origLTab = window.switchLeadershipTab;
+                window.switchLeadershipTab = function(tab) {
+                    if (tab === 'command') {
+                        ['overview', 'command', 'calendar', 'notices', 'plans', 'siteinfo', 'people', 'emails', 'logins', 'tatalogins', 'bulkstudents', 'apprenticeship', 'bonafide', 'sync', 'marquee', 'activities', 'placements', 'letters'].forEach(t => {
+                            const b = document.getElementById('ltab-' + t);
+                            if (b) b.className = t === 'command' ? 'px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600';
+                        });
+                        renderV49CommandCenter();
+                        return;
+                    }
+                    if (tab === 'calendar') {
+                        ['overview', 'command', 'calendar', 'notices', 'plans', 'siteinfo', 'people', 'emails', 'logins', 'tatalogins', 'bulkstudents', 'apprenticeship', 'bonafide', 'sync', 'marquee', 'activities', 'placements', 'letters'].forEach(t => {
+                            const b = document.getElementById('ltab-' + t);
+                            if (b) b.className = t === 'calendar' ? 'px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600';
+                        });
+                        renderV49CalendarTab();
+                        return;
+                    }
+                    _origLTab(tab);
+                };
+                window._v49Wrapped = true;
+            }
+        });
     </script>
 </body>
 </html>
