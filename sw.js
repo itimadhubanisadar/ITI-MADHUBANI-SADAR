@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iti-madhubani-v40';
+const CACHE_NAME = 'iti-madhubani-v41';
 const CORE_ASSETS = [
   './',
   './index.html',
