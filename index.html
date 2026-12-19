@@ -34,8 +34,88 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ITI Madhubani">
     <link rel="apple-touch-icon" href="media/logo.png">
+
+    <style id="v40UpgradesCSS">
+        /* Loading Progress Bar & Splash */
+        #v40Loader {
+            position: fixed; inset: 0; z-index: 99999;
+            background: linear-gradient(135deg, #063729 0%, #0a4d3a 60%, #04241b 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        #v40Loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+        .v40-progress-track { width: 200px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-top: 14px; }
+        .v40-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #fde68a); border-radius: 99px; animation: v40Load 0.9s ease forwards; }
+        @keyframes v40Load { 0%{width:0%} 60%{width:78%} 100%{width:100%} }
+
+        /* Ken Burns Cinematic Hero Effect */
+        @keyframes kenBurnsZoom {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.08) translate(-1%, -0.5%); }
+            100% { transform: scale(1.02) translate(0.5%, 0.5%); }
+        }
+        #bannerSlidesContainer > div, #bannerSlidesContainer img {
+            animation: kenBurnsZoom 18s ease-in-out infinite alternate;
+            will-change: transform, opacity;
+        }
+
+        /* Glassmorphism Cards & Micro-interactions */
+        .v40-glass {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(6, 55, 41, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .v40-glass:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(6, 55, 41, 0.18);
+            border-color: rgba(245, 158, 11, 0.55);
+        }
+
+        /* Scroll Reveal (Intersection Observer) */
+        .v40-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .v40-reveal.v40-visible { opacity: 1; transform: translateY(0); }
+
+        /* Trusted Companies Logo Marquee */
+        @keyframes v40Marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .v40-marquee-track { display: flex; width: max-content; animation: v40Marquee 26s linear infinite; }
+        .v40-marquee-wrap:hover .v40-marquee-track { animation-play-state: paused; }
+
+        /* Ripple Effect on buttons */
+        .v40-btn-ripple { position: relative; overflow: hidden; }
+        .v40-btn-ripple::after {
+            content: ""; position: absolute; inset: 0;
+            background: radial-gradient(circle, rgba(255,255,255,0.35) 10%, transparent 10.01%);
+            transform: scale(10); opacity: 0; transition: transform 0.45s, opacity 0.6s;
+        }
+        .v40-btn-ripple:active::after { transform: scale(0); opacity: 0.4; transition: 0s; }
+
+        /* Dark Mode Support */
+        body.v40-dark { background-color: #0b1411 !important; color: #e7f0ec !important; }
+        body.v40-dark .bg-white { background-color: #13211c !important; color: #e7f0ec !important; border-color: #243b33 !important; }
+        body.v40-dark .bg-stone-50, body.v40-dark .bg-stone-100 { background-color: #0f1b17 !important; color: #d5e3dd !important; }
+        body.v40-dark .text-stone-600, body.v40-dark .text-stone-700, body.v40-dark .text-stone-800 { color: #b9cdc4 !important; }
+        body.v40-dark .text-emerald-950, body.v40-dark .text-emerald-900 { color: #6ee7b7 !important; }
+        body.v40-dark .border-stone-200, body.v40-dark .border-stone-300 { border-color: #243b33 !important; }
+        body.v40-dark .v40-glass { background: rgba(19, 33, 28, 0.88); border-color: rgba(110, 231, 183, 0.16); }
+        body.v40-dark #v40BottomNav { background: #0a1511 !important; border-color: #1f352c !important; }
+
+        /* Mobile Bottom Sticky Nav padding */
+        @media (max-width: 767px) {
+            body { padding-bottom: 66px; }
+        }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
+    <!-- v40 Cinematic Loading Screen -->
+    <div id="v40Loader">
+        <img src="media/icon-192.png" alt="ITI Logo" onerror="this.style.display='none'" class="w-16 h-16 rounded-full border-2 border-amber-400 shadow-xl bg-white p-1">
+        <div class="text-white font-extrabold tracking-wide text-base mt-3">GOVT. ITI MADHUBANI SADAR</div>
+        <div class="text-amber-300 text-xs font-semibold">कौशलं बलम् • Skill Is Power</div>
+        <div class="v40-progress-track"><div class="v40-progress-bar"></div></div>
+    </div>
+
 
     <!-- Top Government & Accessibility Utility Bar -->
     <div class="theme-deep-green text-white text-xs py-1.5 px-4 border-b border-emerald-900">
@@ -60,6 +140,19 @@
         </div>
     </div>
 
+        <div class="bg-emerald-950/95 border-b border-emerald-800/70 text-white text-[11px] py-1 px-4">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline text-emerald-200"><i class="fas fa-graduation-cap text-amber-400 mr-1"></i> DGT / NCVT Affiliated • Est. 2017</span>
+                <button type="button" onclick="openVirtualTourModal()" class="text-amber-300 hover:text-amber-200 font-bold"><i class="fas fa-street-view mr-1"></i> Virtual Tour</button>
+                <button type="button" onclick="openCertVerifyModal()" class="text-emerald-200 hover:text-white font-bold"><i class="fas fa-certificate mr-1 text-amber-400"></i> Verify Certificate</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleV40Lang()" id="v40LangBtn" class="bg-emerald-800 hover:bg-emerald-700 px-2.5 py-0.5 rounded font-bold border border-emerald-600">हिन्दी / EN</button>
+                <button type="button" onclick="toggleV40DarkMode()" id="v40DarkBtn" class="bg-emerald-800 hover:bg-emerald-700 px-2.5 py-0.5 rounded font-bold border border-emerald-600" title="Dark Mode"><i class="fas fa-moon"></i> Dark</button>
+            </div>
+        </div>
+    </div>
     <!-- Institutional Main Header -->
     <header class="bg-white shadow-sm border-b border-stone-200 py-4 px-4">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
@@ -317,6 +410,192 @@
                 <h2 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">College Activities & Event Folders</h2>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="activitiesGrid"></div>
+        </div>
+    </section>
+
+    
+    <!-- v40 Live Animated Counters -->
+    <section id="v40Counters" class="v40-reveal bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 text-white py-10 px-4 border-y border-emerald-800">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15">
+                <i class="fas fa-users text-amber-400 text-2xl mb-1.5"></i>
+                <div id="cntStudents" class="text-3xl font-black tracking-tight" data-target="420">0</div>
+                <div class="text-xs text-emerald-200 font-semibold mt-0.5" data-hi="कुल प्रशिक्षु (Students)" data-en="Total Trainees">कुल प्रशिक्षु (Students)</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15">
+                <i class="fas fa-briefcase text-amber-400 text-2xl mb-1.5"></i>
+                <div id="cntPlacements" class="text-3xl font-black tracking-tight" data-target="85">0</div>
+                <div class="text-xs text-emerald-200 font-semibold mt-0.5" data-hi="प्लेसमेंट (Placements)" data-en="Placements">प्लेसमेंट (Placements)</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15">
+                <i class="fas fa-building text-amber-400 text-2xl mb-1.5"></i>
+                <div id="cntCompanies" class="text-3xl font-black tracking-tight" data-target="18">0</div>
+                <div class="text-xs text-emerald-200 font-semibold mt-0.5" data-hi="भ्रमण करने वाली कंपनियाँ" data-en="Companies Visited">भ्रमण करने वाली कंपनियाँ</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15">
+                <i class="fas fa-award text-amber-400 text-2xl mb-1.5"></i>
+                <div id="cntYears" class="text-3xl font-black tracking-tight" data-target="9">0</div>
+                <div class="text-xs text-emerald-200 font-semibold mt-0.5" data-hi="उत्कृष्टता के वर्ष (2017 से)" data-en="Years of Excellence">उत्कृष्टता के वर्ष (2017 से)</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- v40 Student/Parent Corner & Online Admission -->
+    <section id="studentCorner" class="v40-reveal py-12 px-4 bg-stone-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-8">
+                <span class="bg-emerald-100 text-emerald-900 text-[11px] font-bold px-3 py-1 rounded-full uppercase">Self-Service &amp; Admission</span>
+                <h2 class="text-2xl md:text-3xl font-black text-emerald-950 mt-2" data-hi="प्रशिक्षु / अभिभावक कॉर्नर एवं प्रवेश" data-en="Student / Parent Corner & Admission">प्रशिक्षु / अभिभावक कॉर्नर एवं प्रवेश</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="v40-glass rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mb-3"><i class="fas fa-user-graduate"></i></div>
+                        <h3 class="font-extrabold text-lg text-emerald-950">Student / Parent Portal</h3>
+                        <p class="text-xs text-stone-600 mt-1.5">Roll No. डालकर अपनी Live Attendance, मासिक परीक्षा Result / Marksheet, एवं Fee Receipt विवरण देखें।</p>
+                    </div>
+                    <button type="button" onclick="openStudentPortalModal()" class="v40-btn-ripple mt-4 w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs"><i class="fas fa-search mr-1.5"></i> Open Student Portal</button>
+                </div>
+                <div class="v40-glass rounded-2xl p-6 flex flex-col justify-between border-amber-300">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl mb-3"><i class="fas fa-file-signature"></i></div>
+                        <h3 class="font-extrabold text-lg text-emerald-950">Online Admission Enquiry</h3>
+                        <p class="text-xs text-stone-600 mt-1.5">नए प्रवेश के लिए Multi-step फॉर्म भरें और Cloudinary के माध्यम से 10वीं अंकपत्र / आधार की कॉपी अपलोड करें।</p>
+                    </div>
+                    <button type="button" onclick="openAdmissionModal()" class="v40-btn-ripple mt-4 w-full bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold py-2.5 rounded-xl text-xs"><i class="fas fa-paper-plane mr-1.5"></i> Apply / Enquiry Form</button>
+                </div>
+                <div class="v40-glass rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center text-xl mb-3"><i class="fas fa-certificate"></i></div>
+                        <h3 class="font-extrabold text-lg text-emerald-950">Certificate Verification</h3>
+                        <p class="text-xs text-stone-600 mt-1.5">Enrollment / Roll No. द्वारा संस्थान के प्रशिक्षु रिकॉर्ड का त्वरित सत्यापन (Verification) करें।</p>
+                    </div>
+                    <button type="button" onclick="openCertVerifyModal()" class="v40-btn-ripple mt-4 w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl text-xs"><i class="fas fa-check-double mr-1.5"></i> Verify Enrollment</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- v40 Trusted Companies Logo Marquee -->
+    <section class="v40-reveal bg-white py-8 border-y border-stone-200 overflow-hidden">
+        <div class="text-center text-[11px] font-bold uppercase tracking-widest text-stone-500 mb-4" data-hi="हमारे प्रमुख भर्ती एवं औद्योगिक सहयोगी" data-en="Our Top Recruiting & Industry Partners">हमारे प्रमुख भर्ती एवं औद्योगिक सहयोगी</div>
+        <div class="v40-marquee-wrap overflow-hidden">
+            <div class="v40-marquee-track items-center gap-10 px-6 font-black text-emerald-950/70 text-lg">
+                <span><i class="fas fa-train text-emerald-700 mr-1.5"></i> Indian Railways</span>
+                <span><i class="fas fa-car text-blue-700 mr-1.5"></i> TATA Motors</span>
+                <span><i class="fas fa-industry text-amber-700 mr-1.5"></i> SAIL</span>
+                <span><i class="fas fa-cogs text-stone-700 mr-1.5"></i> Maruti Suzuki</span>
+                <span><i class="fas fa-bolt text-emerald-700 mr-1.5"></i> L&amp;T Construction</span>
+                <span><i class="fas fa-wrench text-red-700 mr-1.5"></i> Hero MotoCorp</span>
+                <span><i class="fas fa-microchip text-indigo-700 mr-1.5"></i> Siemens</span>
+                <span><i class="fas fa-solar-panel text-amber-600 mr-1.5"></i> NTPC</span>
+                <!-- Repeat for seamless loop -->
+                <span><i class="fas fa-train text-emerald-700 mr-1.5"></i> Indian Railways</span>
+                <span><i class="fas fa-car text-blue-700 mr-1.5"></i> TATA Motors</span>
+                <span><i class="fas fa-industry text-amber-700 mr-1.5"></i> SAIL</span>
+                <span><i class="fas fa-cogs text-stone-700 mr-1.5"></i> Maruti Suzuki</span>
+                <span><i class="fas fa-bolt text-emerald-700 mr-1.5"></i> L&amp;T Construction</span>
+                <span><i class="fas fa-wrench text-red-700 mr-1.5"></i> Hero MotoCorp</span>
+                <span><i class="fas fa-microchip text-indigo-700 mr-1.5"></i> Siemens</span>
+                <span><i class="fas fa-solar-panel text-amber-600 mr-1.5"></i> NTPC</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- v40 Alumni / Success Stories -->
+    <section id="alumniStories" class="v40-reveal py-12 px-4 bg-stone-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-8">
+                <span class="bg-amber-100 text-amber-900 text-[11px] font-bold px-3 py-1 rounded-full uppercase">Alumni &amp; Pride</span>
+                <h2 class="text-2xl md:text-3xl font-black text-emerald-950 mt-2" data-hi="सफलता की कहानियाँ (Success Stories)" data-en="Alumni Success Stories">सफलता की कहानियाँ (Success Stories)</h2>
+            </div>
+            <div id="alumniCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="v40-glass rounded-2xl p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 rounded-full bg-emerald-900 text-amber-300 font-black flex items-center justify-center text-lg">R</div>
+                        <div>
+                            <div class="font-extrabold text-sm text-emerald-950">Rajesh Kumar (Fitter)</div>
+                            <div class="text-[11px] font-bold text-emerald-700">Technician, Indian Railways</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-600 italic">"सरकारी आईटीआई मधुबनी सदर के प्रैक्टिकल वर्कशॉप और प्रशिक्षकों के मार्गदर्शन ने मुझे रेलवे में चयनित होने में बहुत मदद की।"</p>
+                </div>
+                <div class="v40-glass rounded-2xl p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 rounded-full bg-emerald-900 text-amber-300 font-black flex items-center justify-center text-lg">A</div>
+                        <div>
+                            <div class="font-extrabold text-sm text-emerald-950">Amit Yadav (Electrician)</div>
+                            <div class="text-[11px] font-bold text-emerald-700">TATA Motors, Jamshedpur</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-600 italic">"यहाँ के आधुनिक उपकरण और नियमित टेस्ट सिस्टम की वजह से मुझे कैंपस ड्राइव में ही नौकरी मिल गई।"</p>
+                </div>
+                <div class="v40-glass rounded-2xl p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-12 h-12 rounded-full bg-emerald-900 text-amber-300 font-black flex items-center justify-center text-lg">S</div>
+                        <div>
+                            <div class="font-extrabold text-sm text-emerald-950">Sunil Das (Welder)</div>
+                            <div class="text-[11px] font-bold text-emerald-700">L&amp;T Construction</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-600 italic">"वेल्डिंग वर्कशॉप के हैंड्स-ऑन प्रशिक्षण ने मेरा आत्मविश्वास बढ़ाया और मुझे आज बेहतर वेतन मिल रहा है।"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- v40 Horizontal Achievement Timeline -->
+    <section class="v40-reveal py-10 px-4 bg-white border-t border-stone-200">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-xl md:text-2xl font-black text-emerald-950 text-center mb-6" data-hi="हमारी विकास यात्रा (Achievement Timeline)" data-en="Achievement Timeline">हमारी विकास यात्रा (Achievement Timeline)</h2>
+            <div class="flex gap-4 overflow-x-auto pb-4 snap-x">
+                <div class="min-w-[210px] snap-start v40-glass rounded-xl p-4 border-l-4 border-l-emerald-700">
+                    <div class="text-amber-600 font-black text-lg">2017</div>
+                    <div class="font-bold text-xs text-emerald-950 mt-1">संस्थान की स्थापना</div>
+                    <p class="text-[11px] text-stone-600 mt-1">दयालपाली, मधुबनी सदर में मुख्य NCVT ट्रेडों के साथ शुरुआत।</p>
+                </div>
+                <div class="min-w-[210px] snap-start v40-glass rounded-xl p-4 border-l-4 border-l-amber-500">
+                    <div class="text-amber-600 font-black text-lg">2021</div>
+                    <div class="font-bold text-xs text-emerald-950 mt-1">नवीन वर्कशॉप एवं लैब</div>
+                    <p class="text-[11px] text-stone-600 mt-1">ICTSM, Electronics एवं Welder ट्रेड हेतु उन्नत प्रैक्टिकल उपकरण।</p>
+                </div>
+                <div class="min-w-[210px] snap-start v40-glass rounded-xl p-4 border-l-4 border-l-emerald-700">
+                    <div class="text-amber-600 font-black text-lg">2024</div>
+                    <div class="font-bold text-xs text-emerald-950 mt-1">TATA शॉर्ट-टर्म कोर्सेज</div>
+                    <p class="text-[11px] text-stone-600 mt-1">8 उद्योग-उन्मुख TATA संबद्ध अल्पकालिक प्रशिक्षण पाठ्यक्रमों का शुभारंभ।</p>
+                </div>
+                <div class="min-w-[210px] snap-start v40-glass rounded-xl p-4 border-l-4 border-l-amber-500">
+                    <div class="text-amber-600 font-black text-lg">2026</div>
+                    <div class="font-bold text-xs text-emerald-950 mt-1">5वां दीक्षांत एवं डिजिटल पोर्टल</div>
+                    <p class="text-[11px] text-stone-600 mt-1">पांचवां दीक्षांत समारोह 2026 एवं लाइव Firebase + PWA मोबाइल ऐप।</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- v40 Job/Apprenticeship Email Alert & Google Reviews -->
+    <section class="v40-reveal py-10 px-4 bg-emerald-50 border-t border-emerald-200">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="v40-glass rounded-2xl p-6">
+                <h3 class="font-extrabold text-base text-emerald-950"><i class="fas fa-bell text-amber-500 mr-1.5"></i> Job &amp; Apprenticeship Alerts (Email)</h3>
+                <p class="text-xs text-stone-600 mt-1">नवीनतम कैंपस ड्राइव और अप्रेंटिसशिप सूचनाएँ सीधे ईमेल पर प्राप्त करें।</p>
+                <form onsubmit="subscribeJobAlert(event)" class="flex gap-2 mt-3">
+                    <input id="alertEmailInput" type="email" required placeholder="your.email@gmail.com" class="flex-1 border rounded-lg px-3 py-2 text-xs bg-white">
+                    <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg text-xs">Subscribe</button>
+                </form>
+                <p id="alertSubMsg" class="hidden text-xs font-bold text-emerald-700 mt-2"></p>
+            </div>
+            <div class="v40-glass rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-extrabold text-base text-emerald-950"><i class="fab fa-google text-red-500 mr-1.5"></i> Student &amp; Guardian Rating</h3>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span class="text-2xl font-black text-emerald-950">4.6</span>
+                        <div class="text-amber-400 text-sm"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                        <span class="text-xs text-stone-500">(Government ITI Madhubani Sadar)</span>
+                    </div>
+                </div>
+                <p class="text-[11px] text-stone-600 mt-2">दयालपाली, मधुबनी सदर, बिहार — गुणवत्तापूर्ण तकनीकी शिक्षा एवं रोजगारोन्मुख प्रशिक्षण।</p>
+            </div>
         </div>
     </section>
 
@@ -2765,5 +3044,298 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
             });
         }
     </script>
+
+    <!-- v40 Rule-Based ITI Chatbot (Right Bottom, NO WhatsApp) -->
+    <button type="button" onclick="toggleITIChatbot()" id="itiChatFab" class="fixed bottom-20 md:bottom-5 right-5 z-[9990] bg-emerald-900 hover:bg-emerald-800 text-white w-12 h-12 rounded-full shadow-2xl border-2 border-amber-400 flex items-center justify-center text-xl" title="ITI Help Assistant">
+        <i class="fas fa-robot"></i>
+    </button>
+    <div id="itiChatBox" class="hidden fixed bottom-36 md:bottom-20 right-4 z-[9991] w-80 max-w-[92vw] bg-white rounded-2xl shadow-2xl border border-emerald-200 overflow-hidden flex flex-col">
+        <div class="bg-emerald-900 text-white px-4 py-3 flex justify-between items-center">
+            <div class="font-bold text-xs"><i class="fas fa-robot text-amber-400 mr-1.5"></i> ITI Madhubani Sahayak</div>
+            <button type="button" onclick="toggleITIChatbot()" class="text-white/80 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="itiChatMsgs" class="p-3 h-56 overflow-y-auto space-y-2 text-xs bg-stone-50">
+            <div class="bg-emerald-100 text-emerald-950 rounded-lg p-2">नमस्ते! मुझसे पूछें: <em>"Admission kab hoga?"</em>, <em>"Trades"</em>, <em>"Fees"</em>, <em>"Attendance"</em>, ya <em>"Placement"</em>.</div>
+        </div>
+        <form onsubmit="sendITIChat(event)" class="p-2 border-t flex gap-1.5 bg-white">
+            <input id="itiChatInput" type="text" placeholder="अपना सवाल लिखें..." class="flex-1 border rounded-lg px-2.5 py-1.5 text-xs">
+            <button type="submit" class="bg-emerald-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Send</button>
+        </form>
+    </div>
+
+    <!-- v40 Sticky Mobile Bottom Navigation Bar -->
+    <nav id="v40BottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-[9980] bg-white border-t border-stone-200 flex justify-around py-2 text-[10px] font-bold text-stone-600 shadow-lg">
+        <a href="#home" class="flex flex-col items-center text-emerald-900"><i class="fas fa-home text-base"></i><span>Home</span></a>
+        <a href="#notices" class="flex flex-col items-center"><i class="fas fa-bullhorn text-base"></i><span>Notices</span></a>
+        <a href="#trades" class="flex flex-col items-center"><i class="fas fa-tools text-base"></i><span>Trades</span></a>
+        <a href="#studentCorner" class="flex flex-col items-center"><i class="fas fa-user-graduate text-base"></i><span>Student</span></a>
+        <button type="button" onclick="openLoginModal()" class="flex flex-col items-center text-amber-700"><i class="fas fa-sign-in-alt text-base"></i><span>Login</span></button>
+    </nav>
+
+    <!-- v40 Student Portal Modal -->
+    <div id="studentPortalModal" class="hidden fixed inset-0 bg-black/75 z-[9995] flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h4 class="font-extrabold text-emerald-950"><i class="fas fa-user-graduate text-emerald-700 mr-1.5"></i> Student / Parent Portal</h4>
+                <button type="button" onclick="document.getElementById('studentPortalModal').classList.add('hidden')" class="text-stone-500 hover:text-black"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="flex gap-2">
+                <input id="spRollInput" type="text" placeholder="Enter Roll No. (e.g. FIT-26-01)" class="flex-1 border rounded-lg px-3 py-2 text-xs uppercase">
+                <button type="button" onclick="searchStudentPortal()" class="bg-emerald-900 text-white font-bold px-4 py-2 rounded-lg text-xs">Search</button>
+            </div>
+            <div id="spResultBox" class="text-xs text-stone-700"></div>
+        </div>
+    </div>
+
+    <!-- v40 Multi-Step Online Admission Modal -->
+    <div id="admissionModal" class="hidden fixed inset-0 bg-black/75 z-[9995] flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h4 class="font-extrabold text-emerald-950"><i class="fas fa-file-signature text-amber-600 mr-1.5"></i> Online Admission Enquiry</h4>
+                <button type="button" onclick="document.getElementById('admissionModal').classList.add('hidden')" class="text-stone-500 hover:text-black"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden"><div id="admProgBar" class="bg-emerald-700 h-full w-1/2 transition-all"></div></div>
+            <form onsubmit="submitAdmissionEnquiry(event)" class="space-y-3 text-xs">
+                <input id="admName" required placeholder="Full Name / पूरा नाम" class="w-full border rounded-lg px-3 py-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="admMobile" required placeholder="Mobile Number" class="w-full border rounded-lg px-3 py-2">
+                    <select id="admTrade" class="w-full border rounded-lg px-3 py-2 bg-white">
+                        <option>Fitter</option><option>Electrician</option><option>Welder</option>
+                        <option>ICTSM</option><option>Electronic Mechanic</option><option>Diesel Mechanic</option>
+                    </select>
+                </div>
+                <input id="admDocUrl" placeholder="Document Link (या नीचे से Cloudinary upload करें)" class="w-full border rounded-lg px-3 py-2">
+                <div class="flex gap-2 items-center bg-emerald-50 p-2 rounded-lg border border-dashed border-emerald-400">
+                    <input type="file" id="admDocFile" accept="image/*,application/pdf" class="text-[11px] flex-1">
+                    <button type="button" onclick="uploadFileToCloudinary('admDocFile','admDocUrl','admDocStatus')" class="bg-emerald-800 text-white font-bold px-3 py-1 rounded text-[11px]">Upload</button>
+                </div>
+                <p id="admDocStatus" class="hidden text-[11px]"></p>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold py-2.5 rounded-lg">Submit Admission Enquiry</button>
+            </form>
+            <p id="admSuccessMsg" class="hidden text-xs font-bold text-emerald-700 text-center"></p>
+        </div>
+    </div>
+
+    <!-- v40 Certificate Verification Modal -->
+    <div id="certVerifyModal" class="hidden fixed inset-0 bg-black/75 z-[9995] flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h4 class="font-extrabold text-emerald-950"><i class="fas fa-certificate text-blue-700 mr-1.5"></i> Certificate / Trainee Verification</h4>
+                <button type="button" onclick="document.getElementById('certVerifyModal').classList.add('hidden')" class="text-stone-500 hover:text-black"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="flex gap-2">
+                <input id="cvRollInput" type="text" placeholder="Enrollment / Roll No." class="flex-1 border rounded-lg px-3 py-2 text-xs uppercase">
+                <button type="button" onclick="runCertVerify()" class="bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs">Verify</button>
+            </div>
+            <div id="cvResultBox" class="text-xs"></div>
+        </div>
+    </div>
+
+    <!-- v40 Virtual Tour Modal -->
+    <div id="virtualTourModal" class="hidden fixed inset-0 bg-black/80 z-[9995] flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 text-center">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h4 class="font-extrabold text-emerald-950"><i class="fas fa-street-view text-amber-600 mr-1.5"></i> 360° Campus Virtual Tour</h4>
+                <button type="button" onclick="document.getElementById('virtualTourModal').classList.add('hidden')" class="text-stone-500 hover:text-black"><i class="fas fa-times"></i></button>
+            </div>
+            <p class="text-xs text-stone-600">Govt. ITI Madhubani Sadar के क्लासरूम, वर्कशॉप और लैब का वर्चुअल टूर लिंक जल्द ही यहाँ उपलब्ध होगा।</p>
+            <div class="bg-emerald-50 border border-dashed border-emerald-400 rounded-xl p-6 text-emerald-900 font-bold text-xs">360° Panoramic View / Matterport Link Slot</div>
+        </div>
+    </div>
+
+    <!-- v40 In-Page PDF Viewer Modal -->
+    <div id="v40PdfModal" class="hidden fixed inset-0 bg-black/85 z-[9996] flex items-center justify-center p-3">
+        <div class="bg-white rounded-2xl max-w-4xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="bg-emerald-950 text-white px-4 py-2.5 flex justify-between items-center">
+                <div class="text-xs font-bold"><i class="fas fa-file-pdf text-amber-400 mr-1.5"></i> Document Viewer</div>
+                <button type="button" onclick="document.getElementById('v40PdfModal').classList.add('hidden'); document.getElementById('v40PdfFrame').src='';" class="text-white/80 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <iframe id="v40PdfFrame" src="" class="flex-1 w-full border-0"></iframe>
+        </div>
+    </div>
+
+    <script id="v40UpgradesJS">
+        // Hide loading splash smoothly
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const l = document.getElementById('v40Loader');
+                if (l) l.classList.add('done');
+            }, 650);
+            // Lazy load images
+            document.querySelectorAll('img').forEach(img => { if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy'); });
+        });
+
+        // Intersection Observer for Scroll Reveal + Animated Counters
+        let _countersRan = false;
+        function runV40Counters() {
+            if (_countersRan) return;
+            _countersRan = true;
+            document.querySelectorAll('#v40Counters [data-target]').forEach(el => {
+                const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+                let cur = 0;
+                const step = Math.max(1, Math.ceil(target / 40));
+                const t = setInterval(() => {
+                    cur += step;
+                    if (cur >= target) { el.innerText = target + '+'; clearInterval(t); }
+                    else { el.innerText = cur; }
+                }, 30);
+            });
+        }
+        const _v40Obs = new IntersectionObserver((entries) => {
+            entries.forEach(en => {
+                if (en.isIntersecting) {
+                    en.target.classList.add('v40-visible');
+                    if (en.target.id === 'v40Counters') runV40Counters();
+                }
+            });
+        }, { threshold: 0.12 });
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.v40-reveal').forEach(el => _v40Obs.observe(el));
+        });
+
+        // Dark Mode Toggle
+        function toggleV40DarkMode() {
+            const isDark = document.body.classList.toggle('v40-dark');
+            localStorage.setItem('iti_v40_dark', isDark ? '1' : '0');
+            const btn = document.getElementById('v40DarkBtn');
+            if (btn) btn.innerHTML = isDark ? '<i class="fas fa-sun"></i> Light' : '<i class="fas fa-moon"></i> Dark';
+        }
+        if (localStorage.getItem('iti_v40_dark') === '1') {
+            document.addEventListener('DOMContentLoaded', () => { document.body.classList.add('v40-dark'); const b = document.getElementById('v40DarkBtn'); if (b) b.innerHTML = '<i class="fas fa-sun"></i> Light'; });
+        }
+
+        // Hindi <-> English Smooth Toggle
+        let _v40Lang = 'hi';
+        function toggleV40Lang() {
+            _v40Lang = (_v40Lang === 'hi') ? 'en' : 'hi';
+            document.querySelectorAll('[data-hi][data-en]').forEach(el => {
+                el.innerText = el.getAttribute(_v40Lang === 'hi' ? 'data-hi' : 'data-en');
+            });
+            if (typeof showToast === 'function') showToast(_v40Lang === 'hi' ? 'भाषा: हिन्दी' : 'Language: English');
+        }
+
+        // Modals Openers
+        function openVirtualTourModal() { document.getElementById('virtualTourModal').classList.remove('hidden'); if (typeof pushModalHistory === 'function') pushModalHistory('vtour'); }
+        function openCertVerifyModal() { document.getElementById('certVerifyModal').classList.remove('hidden'); if (typeof pushModalHistory === 'function') pushModalHistory('cert'); }
+        function openStudentPortalModal() { document.getElementById('studentPortalModal').classList.remove('hidden'); if (typeof pushModalHistory === 'function') pushModalHistory('sp'); }
+        function openAdmissionModal() { document.getElementById('admissionModal').classList.remove('hidden'); if (typeof pushModalHistory === 'function') pushModalHistory('adm'); }
+        function openV40PdfViewer(url) {
+            document.getElementById('v40PdfFrame').src = url;
+            document.getElementById('v40PdfModal').classList.remove('hidden');
+            if (typeof pushModalHistory === 'function') pushModalHistory('pdf');
+        }
+
+        // Student Portal Search (Attendance + Result)
+        function searchStudentPortal() {
+            const roll = (document.getElementById('spRollInput').value || '').trim().toUpperCase();
+            const box = document.getElementById('spResultBox');
+            if (!roll) { box.innerHTML = '<p class="text-red-600 font-bold">कृपया Roll No. दर्ज करें।</p>'; return; }
+            let found = null;
+            if (typeof SITE_DATA !== 'undefined' && typeof computeStudentAttendance === 'function') {
+                SITE_DATA.trades.forEach((tr, idx) => {
+                    const rows = computeStudentAttendance('trade', idx) || [];
+                    const match = rows.find(r => String(r.rollNo).toUpperCase() === roll);
+                    if (match) found = { trade: tr.name, row: match };
+                });
+            }
+            if (found) {
+                const pct = found.row.total ? Math.round((found.row.present / found.row.total) * 100) : 0;
+                box.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1">
+                    <div class="font-extrabold text-emerald-950">${found.row.name} (${found.row.rollNo})</div>
+                    <div><strong>Trade:</strong> ${found.trade}</div>
+                    <div><strong>Attendance:</strong> ${found.row.present} / ${found.row.total} (${pct}%) — <span class="${pct >= 80 ? 'text-emerald-700' : 'text-red-700'} font-bold">${pct >= 80 ? 'Eligible (80%+)' : 'Below 80%'}</span></div>
+                    <div class="text-[11px] text-stone-500 pt-1">Fee Receipt एवं मार्कशीट के लिए संस्थान कार्यालय से संपर्क करें।</div>
+                </div>`;
+            } else {
+                box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-900">Roll No. <strong>${roll}</strong> का रिकॉर्ड अभी नहीं मिला।</div>`;
+            }
+        }
+
+        // Certificate Verification
+        function runCertVerify() {
+            const roll = (document.getElementById('cvRollInput').value || '').trim().toUpperCase();
+            const box = document.getElementById('cvResultBox');
+            if (!roll) { box.innerHTML = '<p class="text-red-600 font-bold">Roll / Enrollment No. डालें।</p>'; return; }
+            let found = null;
+            if (typeof SITE_DATA !== 'undefined' && typeof computeStudentAttendance === 'function') {
+                SITE_DATA.trades.forEach((tr, idx) => {
+                    const rows = computeStudentAttendance('trade', idx) || [];
+                    const m = rows.find(r => String(r.rollNo).toUpperCase() === roll);
+                    if (m) found = { trade: tr.name, row: m };
+                });
+            }
+            if (found) {
+                box.innerHTML = `<div class="bg-emerald-50 border border-emerald-300 rounded-lg p-3 text-emerald-950"><i class="fas fa-check-circle text-emerald-700 mr-1"></i> <strong>Verified!</strong><br>Name: ${found.row.name}<br>Trade: ${found.trade}<br>Institute: Govt. ITI Madhubani Sadar</div>`;
+            } else {
+                box.innerHTML = `<div class="bg-red-50 border border-red-200 rounded-lg p-3 text-red-800">कोई मिलान रिकॉर्ड नहीं मिला। कृपया सही Roll No. जांचें।</div>`;
+            }
+        }
+
+        // Admission Enquiry Submit -> Firebase
+        function submitAdmissionEnquiry(e) {
+            e.preventDefault();
+            const rec = {
+                name: document.getElementById('admName').value.trim(),
+                mobile: document.getElementById('admMobile').value.trim(),
+                trade: document.getElementById('admTrade').value,
+                docUrl: document.getElementById('admDocUrl').value.trim(),
+                ts: new Date().toISOString()
+            };
+            const list = JSON.parse(localStorage.getItem('iti_admissions_v40') || '[]');
+            list.push(rec);
+            localStorage.setItem('iti_admissions_v40', JSON.stringify(list));
+            if (typeof syncToFirebase === 'function') syncToFirebase('admissions', list);
+            document.getElementById('admProgBar').style.width = '100%';
+            const msg = document.getElementById('admSuccessMsg');
+            msg.innerText = '✓ आपका प्रवेश आवेदन/पूछताछ सुरक्षित दर्ज हो गई है!';
+            msg.classList.remove('hidden');
+            e.target.reset();
+        }
+
+        // Job Alert Email Subscribe -> Firebase
+        function subscribeJobAlert(e) {
+            e.preventDefault();
+            const email = document.getElementById('alertEmailInput').value.trim();
+            if (!email) return;
+            const list = JSON.parse(localStorage.getItem('iti_job_alerts_v40') || '[]');
+            if (!list.includes(email)) list.push(email);
+            localStorage.setItem('iti_job_alerts_v40', JSON.stringify(list));
+            if (typeof syncToFirebase === 'function') syncToFirebase('jobAlerts', list);
+            const m = document.getElementById('alertSubMsg');
+            m.innerText = '✓ Subscribed! अब आपको Job/Apprenticeship अलर्ट ईमेल पर मिलेंगे।';
+            m.classList.remove('hidden');
+            e.target.reset();
+        }
+
+        // Rule-Based ITI Chatbot
+        function toggleITIChatbot() { document.getElementById('itiChatBox').classList.toggle('hidden'); }
+        function sendITIChat(e) {
+            e.preventDefault();
+            const inp = document.getElementById('itiChatInput');
+            const q = (inp.value || '').trim();
+            if (!q) return;
+            const box = document.getElementById('itiChatMsgs');
+            box.innerHTML += `<div class="bg-stone-200 text-stone-900 rounded-lg p-2 text-right">${q}</div>`;
+            const ql = q.toLowerCase();
+            let ans = 'कृपया अधिक जानकारी के लिए कॉलेज कार्यालय (दयालपाली, मधुबनी सदर) से संपर्क करें या ऊपर Student Portal देखें।';
+            if (ql.includes('admission') || ql.includes('pravesh') || ql.includes('kab')) {
+                ans = 'नामांकन के लिए Online Admission Enquiry फॉर्म भरें या आधिकारिक ITICAT बिहार पोर्टल के निर्देश देखें।';
+            } else if (ql.includes('fee') || ql.includes('paisa') || ql.includes('शुल्क')) {
+                ans = 'सरकारी आईटीआई होने के कारण शुल्क बहुत ही न्यूनतम है। सटीक विवरण के लिए प्रवेश शाखा से संपर्क करें।';
+            } else if (ql.includes('trade') || ql.includes('course')) {
+                ans = 'हमारे यहाँ Fitter, Electrician, Welder, ICTSM, Electronic Mechanic, Diesel Mechanic एवं 8 TATA संबद्ध कोर्स उपलब्ध हैं।';
+            } else if (ql.includes('attendance') || ql.includes('80')) {
+                ans = 'NCVT परीक्षा में बैठने के लिए कम से कम 80% उपस्थिति अनिवार्य है।';
+            } else if (ql.includes('placement') || ql.includes('job') || ql.includes('company')) {
+                ans = 'TATA Motors, Indian Railways, L&T, Maruti Suzuki आदि कंपनियाँ नियमित प्लेसमेंट करती हैं।';
+            }
+            setTimeout(() => {
+                box.innerHTML += `<div class="bg-emerald-100 text-emerald-950 rounded-lg p-2">${ans}</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 250);
+            inp.value = '';
+        }
+    </script>
+
 </body>
 </html>
