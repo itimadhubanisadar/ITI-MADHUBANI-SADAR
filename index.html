@@ -125,9 +125,9 @@
     </div>
 
     <!-- Hero Banner Section -->
-    <section id="home" class="relative hero-pattern text-white py-14 md:py-20 px-4 overflow-hidden min-h-[380px] flex items-center">
+    <section id="home" class="relative hero-pattern text-white py-14 md:py-20 px-4 overflow-hidden min-h-[460px] md:min-h-[540px] flex items-center">
         <div id="bannerSlidesContainer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-950/65 to-emerald-950/50 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/75 via-emerald-950/35 to-emerald-950/20 pointer-events-none"></div>
         <button id="bannerPrevBtn" onclick="changeBannerSlide(-1)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition"><i class="fas fa-chevron-left text-xs"></i></button>
         <button id="bannerNextBtn" onclick="changeBannerSlide(1)" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center border border-white/25 transition"><i class="fas fa-chevron-right text-xs"></i></button>
         <div id="bannerDots" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
@@ -265,7 +265,7 @@
                     <h3 class="font-bold text-sm flex items-center gap-2"><i class="fas fa-table text-amber-400"></i> Monthly Placement Record</h3>
                     <div class="flex items-center gap-2">
                         <span id="placementCountBadge" class="bg-amber-500 text-emerald-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">0 Records</span>
-                        <button type="button" onclick="downloadPlacementExcel()" class="bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded flex items-center gap-1 transition"><i class="fas fa-file-excel text-amber-300"></i> Excel</button>
+                        
                     </div>
                 </div>
                 <div class="overflow-x-auto max-h-72 overflow-y-auto">
@@ -392,8 +392,8 @@
     </div>
 
     <!-- ROLE-BASED DASHBOARD MODAL -->
-    <div id="dashboardModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white rounded-xl max-w-4xl w-full shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]">
+    <div id="dashboardModal" class="hidden fixed inset-0 bg-white z-50 flex flex-col">
+        <div class="bg-white w-full h-full flex flex-col overflow-hidden">
             <div class="theme-deep-green text-white px-5 py-3.5 flex justify-between items-center gap-2 flex-shrink-0">
                 <div class="min-w-0">
                     <h4 id="dashTitle" class="font-bold text-sm md:text-base truncate"><i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> Dashboard</h4>
@@ -703,7 +703,7 @@
                         </div>
                     </div>
                 </div>`;
-            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
             renderPublicResults();
         }
 
@@ -791,7 +791,7 @@
                     <div class="text-center"><button onclick="openResultsModal()" class="text-xs font-bold text-emerald-900 underline">← सभी परिणाम देखें</button></div>
                     <p class="text-[10px] text-center text-stone-400">प्रिंट बटन से इस अंकपत्र को PDF या प्रिंट के रूप में सुरक्षित करें।</p>
                 </div>`;
-            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
         }
 
         // ===== ADDITIONAL COURSES → TATA COURSES MODAL =====
@@ -828,7 +828,7 @@
                         }).join('')}
                     </div>
                 </div>`;
-            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
         }
 
         // ===== PURE HINDI MOTIVATIONAL QUOTES =====
@@ -875,7 +875,7 @@
         function showBannerSlide(index) {
             if (!loadedBanners.length) return;
             currentBannerIdx = (index + loadedBanners.length) % loadedBanners.length;
-            loadedBanners.forEach((b, i) => { b.el.style.opacity = (i === currentBannerIdx) ? '0.42' : '0'; });
+            loadedBanners.forEach((b, i) => { b.el.style.opacity = (i === currentBannerIdx) ? '0.88' : '0'; });
             updateBannerControls();
         }
         function changeBannerSlide(step) {
@@ -1080,7 +1080,7 @@
                 : `${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}${tabBtn('doubt', 'Ask Doubt (Email)', 'fa-envelope')}${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}`;
 
             document.getElementById('modalContent').innerHTML = `<div class="space-y-3">${backBtn}<div class="flex flex-wrap gap-1 border-b border-stone-200">${tabsHtml}</div><div>${bodyHtml}</div></div>`;
-            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
 
             if (!isTata && activeTab === 'attendance') {
                 const rows = currentCourseAttendanceRows;
@@ -1111,7 +1111,7 @@ ${msg}`)}`;
         }
 
         // ===== UNIFIED LOGIN =====
-        function openLoginModal() { document.getElementById('loginError').classList.add('hidden'); document.getElementById('loginModal').classList.remove('hidden'); }
+        function openLoginModal() { document.getElementById('loginError').classList.add('hidden'); document.getElementById('loginModal').classList.remove('hidden'); pushModalHistory('login'); }
         function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
         function handleLogin(e) {
             e.preventDefault();
@@ -1132,6 +1132,7 @@ ${msg}`)}`;
                 tabsBar.innerHTML = `
                     <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950">Overview</button>
                     <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Notices</button>
+                    <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>
                     ${isAdmin ? `<button onclick="switchLeadershipTab('plans')" id="ltab-plans" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Plans PDF</button>` : ''}
                     ${isAdmin ? `
                         <button onclick="switchLeadershipTab('siteinfo')" id="ltab-siteinfo" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Site & Banner</button>
@@ -1139,33 +1140,74 @@ ${msg}`)}`;
                         <button onclick="switchLeadershipTab('people')" id="ltab-people" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Admin & Faculty</button>
                         <button onclick="switchLeadershipTab('activities')" id="ltab-activities" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Activities</button>
                         <button onclick="switchLeadershipTab('placements')" id="ltab-placements" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-briefcase mr-1 text-emerald-700"></i> Placements</button>
-                        <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>
                         <button onclick="switchLeadershipTab('emails')" id="ltab-emails" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-envelope mr-1 text-emerald-700"></i> Emails</button>
                         <button onclick="switchLeadershipTab('tatalogins')" id="ltab-tatalogins" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-key mr-1 text-amber-600"></i> ID &amp; Passwords</button>
+                        <button onclick="switchLeadershipTab('bulkstudents')" id="ltab-bulkstudents" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-import mr-1 text-emerald-700"></i> Bulk Students</button>
                         <button onclick="switchLeadershipTab('sync')" id="ltab-sync" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Data Export</button>
                     ` : ''}`;
-                document.getElementById('dashboardModal').classList.remove('hidden'); switchLeadershipTab('overview');
+                document.getElementById('dashboardModal').classList.remove('hidden'); pushModalHistory('dashboard'); switchLeadershipTab('overview');
             } else {
                 const isTata = activeSession.source === 'tata';
                 document.getElementById('dashTitle').innerHTML = `<i class="fas fa-chalkboard-teacher text-amber-400 mr-1.5"></i> ${activeSession.tradeName}`;
                 document.getElementById('dashSubtitle').innerText = `${isTata ? 'TATA Course' : 'Trade'} Instructor: ${activeSession.username}`;
                 if (isTata) {
                     tabsBar.innerHTML = `<button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button>`;
-                    document.getElementById('dashboardModal').classList.remove('hidden'); switchDashTab('media');
+                    document.getElementById('dashboardModal').classList.remove('hidden'); pushModalHistory('dashboard'); switchDashTab('media');
                 } else {
                     tabsBar.innerHTML = `<button onclick="switchDashTab('att')" id="dtab-att" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-user-check mr-1"></i> Attendance</button><button onclick="switchDashTab('results')" id="dtab-results" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-trophy mr-1 text-amber-600"></i> Monthly Test (100)</button><button onclick="switchDashTab('reports')" id="dtab-reports" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-green-700"></i> Excel Reports</button><button onclick="switchDashTab('media')" id="dtab-media" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-plus-circle mr-1"></i> Media / Notice</button><button onclick="switchDashTab('students')" id="dtab-students" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-users mr-1"></i> Students</button><button onclick="switchDashTab('plans')" id="dtab-plans" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-pdf mr-1 text-red-600"></i> Lesson / Demo Plan</button>`;
-                    document.getElementById('dashboardModal').classList.remove('hidden'); switchDashTab('att');
+                    document.getElementById('dashboardModal').classList.remove('hidden'); pushModalHistory('dashboard'); switchDashTab('att');
                 }
             }
         }
         function logoutPortal() { activeSession = null; document.getElementById('dashboardModal').classList.add('hidden'); renderSite(); }
 
         function switchLeadershipTab(tab) {
-            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'letters', 'emails', 'tatalogins', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
+            ['overview', 'notices', 'plans', 'siteinfo', 'marquee', 'people', 'activities', 'placements', 'letters', 'emails', 'tatalogins', 'bulkstudents', 'sync'].forEach(t => { const b = document.getElementById('ltab-' + t); if (b) b.className = t === tab ? 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950' : 'px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600'; });
             const body = document.getElementById('dashBody');
             if (tab === 'overview') {
                 const buildRows = (arr, source) => arr.map((t, idx) => { const rows = computeStudentAttendance(source, idx); const total = rows.length; const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length; const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0; return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`; }).join('');
-                body.innerHTML = `<div class="overflow-x-auto border rounded-lg"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">NCVT Trade</th><th class="px-3 py-2 text-center">Students</th><th class="px-3 py-2 text-center">80%+ Eligible</th><th class="px-3 py-2 text-center">Below 80%</th><th class="px-3 py-2 text-center">Avg %</th></tr></thead><tbody class="divide-y">${buildRows(SITE_DATA.trades, 'trade')}</tbody></table></div>`;
+                const todayISO = new Date().toISOString().split('T')[0];
+                const allAttLogs = getAttLogs();
+                let todayPresent = 0, todayAbsent = 0, todayTotalMarked = 0;
+                SITE_DATA.trades.forEach((tr, i) => {
+                    const key = getTradeKey('trade', i);
+                    const dayObj = (allAttLogs[key] && allAttLogs[key][todayISO]) ? allAttLogs[key][todayISO] : {};
+                    Object.values(dayObj).forEach(st => {
+                        if (st === 'P') { todayPresent++; todayTotalMarked++; }
+                        else if (st === 'A') { todayAbsent++; todayTotalMarked++; }
+                    });
+                });
+                const todayBanner = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-center">
+                            <div class="text-[10px] font-bold uppercase text-emerald-800">Today (${todayISO}) Present</div>
+                            <div class="text-2xl font-black text-emerald-900 mt-0.5">${todayPresent}</div>
+                        </div>
+                        <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 text-center">
+                            <div class="text-[10px] font-bold uppercase text-red-800">Today Absent</div>
+                            <div class="text-2xl font-black text-red-700 mt-0.5">${todayAbsent}</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-center">
+                            <div class="text-[10px] font-bold uppercase text-amber-900">Total Marked Today</div>
+                            <div class="text-2xl font-black text-amber-800 mt-0.5">${todayTotalMarked}</div>
+                        </div>
+                    </div>`;
+                const buildDailyRows = SITE_DATA.trades.map((t, idx) => {
+                    const key = getTradeKey('trade', idx);
+                    const dayObj = (allAttLogs[key] && allAttLogs[key][todayISO]) ? allAttLogs[key][todayISO] : {};
+                    const p = Object.values(dayObj).filter(x => x === 'P').length;
+                    const a = Object.values(dayObj).filter(x => x === 'A').length;
+                    return { p, a };
+                });
+                const buildRowsWithDaily = SITE_DATA.trades.map((t, idx) => {
+                    const rows = computeStudentAttendance('trade', idx);
+                    const total = rows.length;
+                    const eligible = rows.filter(r => (r.total ? (r.present / r.total) * 100 : 0) >= 80).length;
+                    const avg = total ? Math.round(rows.reduce((a, r) => a + (r.total ? (r.present / r.total) * 100 : 0), 0) / total) : 0;
+                    const d = buildDailyRows[idx];
+                    return `<tr><td class="px-3 py-2 font-bold">${t.name}</td><td class="px-3 py-2 text-center">${total}</td><td class="px-3 py-2 text-center font-bold text-emerald-700">${d.p} P / ${d.a} A</td><td class="px-3 py-2 text-center text-emerald-700 font-bold">${eligible}</td><td class="px-3 py-2 text-center text-red-700 font-bold">${total - eligible}</td><td class="px-3 py-2 text-center font-bold">${avg}%</td></tr>`;
+                }).join('');
+                body.innerHTML = todayBanner + `<div class="overflow-x-auto border rounded-lg"><table class="w-full text-xs text-left"><thead class="bg-emerald-50 font-bold"><tr><th class="px-3 py-2">NCVT Trade</th><th class="px-3 py-2 text-center">Students</th><th class="px-3 py-2 text-center">Today (Live)</th><th class="px-3 py-2 text-center">80%+ Eligible</th><th class="px-3 py-2 text-center">Below 80%</th><th class="px-3 py-2 text-center">Avg %</th></tr></thead><tbody class="divide-y">${buildRowsWithDaily}</tbody></table></div>`;
             } else if (tab === 'notices') {
                 body.innerHTML = `<form onsubmit="addMasterNotice(event)" class="bg-stone-50 border rounded-xl p-4 space-y-3 text-xs"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="mnTitle" required placeholder="सूचना का शीर्षक (Notice Title)" class="border rounded-lg px-3 py-2 bg-white"><select id="mnCat" class="border rounded-lg px-3 py-2 bg-white font-semibold"><option value="exam">Exam</option><option value="admission">Admission</option><option value="event">Event</option><option value="apprenticeship">Apprenticeship</option></select></div><input id="mnSummary" placeholder="संक्षिप्त विवरण (Short summary)" class="w-full border rounded-lg px-3 py-2 bg-white"><textarea id="mnDetails" required rows="3" placeholder="पूर्ण सूचना विवरण..." class="w-full border rounded-lg px-3 py-2 bg-white"></textarea><button type="submit" class="bg-emerald-900 text-white font-bold px-5 py-2 rounded-lg">सूचना प्रकाशित करें</button><p id="mnFeedback" class="hidden text-emerald-700 font-bold"></p></form>`;
             } else if (tab === 'plans') {
@@ -1519,6 +1561,22 @@ ${msg}`)}`;
                             </div>
                         </div>
 `;
+            } else if (tab === 'bulkstudents') {
+                body.innerHTML = `
+                    <div class="space-y-4 text-xs">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+                            <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-file-import text-emerald-700 mr-1.5"></i> Bulk Student Import (Excel / CSV / Word)</h5>
+                            <p class="text-stone-700">एक ही Excel (<code>.xlsx</code> / <code>.csv</code>) या Word (<code>.doc</code> / <code>.docx</code> / <code>.txt</code>) फ़ाइल अपलोड करें — सिस्टम <strong>Trade</strong> के नाम से छात्रों को अपने-अपने ट्रेड में ऑटोमैटिक जोड़ देगा।</p>
+                            <p class="text-[11px] text-stone-600"><strong>Excel Columns:</strong> <code>Trade</code> | <code>Roll No</code> | <code>Student Name</code> &nbsp; (Word/Text format: हर लाइन में <code>Fitter, FIT-26-10, Amit Kumar</code>)</p>
+                            <button type="button" onclick="downloadStudentTemplateExcel()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-lg text-[11px]"><i class="fas fa-download mr-1"></i> Download Sample Excel Template</button>
+                        </div>
+                        <div class="bg-white border border-stone-200 rounded-xl p-4 space-y-3">
+                            <label class="font-bold block text-emerald-950">फ़ाइल चुनें (.xlsx, .csv, .txt)</label>
+                            <input type="file" id="bulkStudentFile" accept=".xlsx,.xls,.csv,.txt,.doc,.docx" class="w-full border rounded-lg p-2 bg-stone-50">
+                            <button type="button" onclick="handleBulkStudentUpload()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-5 py-2.5 rounded-lg text-sm"><i class="fas fa-upload mr-1.5"></i> Upload &amp; Auto-Add Students</button>
+                            <p id="bulkImportStatus" class="hidden text-xs font-bold"></p>
+                        </div>
+                    </div>`;
             } else {
                 body.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-4 text-xs"><h5 class="font-bold text-sm">Admin Data Export</h5><p>सभी ट्रेड्स की उपस्थिति, मासिक परीक्षा परिणाम (100 अंक), TATA लॉगिन, सूचनाएँ एवं मीडिया अपडेट को सुरक्षित रूप से डाउनलोड करें।</p><button onclick="exportUpdatedSiteData()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-5 py-3 rounded-lg text-sm shadow"><i class="fas fa-download mr-1.5"></i> Download Updated site-data.js</button></div>`;
             }
@@ -1660,6 +1718,12 @@ ${msg}`)}`;
             o.placements = pl; saveSiteOverrides(o); switchLeadershipTab('placements');
         }
         function downloadPlacementExcel() {
+            if (!activeSession) {
+                if (typeof showToast === 'function') showToast('⚠ Placement Excel डाउनलोड करने के लिए कृपया पहले Login करें।', 'warning');
+                else alert('कृपया पहले Login करें।');
+                if (typeof openLoginModal === 'function') openLoginModal();
+                return;
+            }
             const data = getEffectivePlacements();
             const records = data.records || [];
             if (!records.length) {
@@ -1767,7 +1831,8 @@ ${msg}`)}`;
                     </form>`;
             } else if (tab === 'reports') {
                 const today = new Date().toISOString().split('T')[0], month = today.slice(0, 7);
-                body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Daily Excel Report</div><input type="date" id="repDailyDate" value="${today}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('daily')" class="w-full bg-emerald-800 text-white font-bold py-2 rounded-lg text-xs">Download Daily .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Weekly Report (Last 7 Days)</div><p class="text-[11px] text-stone-500">पिछले 7 दिनों का सारांश।</p><button onclick="downloadExcelReport('weekly')" class="w-full bg-amber-600 text-white font-bold py-2 rounded-lg text-xs">Download Weekly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Monthly Excel Report</div><input type="month" id="repMonth" value="${month}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('monthly')" class="w-full bg-teal-800 text-white font-bold py-2 rounded-lg text-xs">Download Monthly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Overall Summary Report</div><p class="text-[11px] text-stone-500">संपूर्ण उपस्थिति एवं प्रतिशत।</p><button onclick="downloadExcelReport('overall')" class="w-full bg-stone-800 text-white font-bold py-2 rounded-lg text-xs">Download Overall .xlsx</button></div></div>`;
+                body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Daily Excel Report</div><input type="date" id="repDailyDate" value="${today}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('daily')" class="w-full bg-emerald-800 text-white font-bold py-2 rounded-lg text-xs">Download Daily .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Weekly Report (Last 7 Days)</div><p class="text-[11px] text-stone-500">पिछले 7 दिनों का सारांश।</p><button onclick="downloadExcelReport('weekly')" class="w-full bg-amber-600 text-white font-bold py-2 rounded-lg text-xs">Download Weekly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Monthly Excel Report</div><input type="month" id="repMonth" value="${month}" class="w-full border rounded px-2 py-1.5 text-xs bg-white"><button onclick="downloadExcelReport('monthly')" class="w-full bg-teal-800 text-white font-bold py-2 rounded-lg text-xs">Download Monthly .xlsx</button></div><div class="border rounded-xl p-4 bg-stone-50 space-y-2"><div class="font-bold text-xs">Overall Summary Report</div><p class="text-[11px] text-stone-500">संपूर्ण उपस्थिति एवं प्रतिशत।</p><button onclick="downloadExcelReport('overall')" class="w-full bg-stone-800 text-white font-bold py-2 rounded-lg text-xs">Download Overall .xlsx</button></div>
+                    <div class="border rounded-xl p-4 bg-emerald-50 border-emerald-200 space-y-2 sm:col-span-2"><div class="font-bold text-xs text-emerald-950">Students Details List (.xlsx)</div><p class="text-[11px] text-stone-600">इस ट्रेड के सभी छात्रों का Roll No., Name, Present, Total एवं % Excel में डाउनलोड करें।</p><button onclick="downloadTradeStudentsExcel()" class="w-full bg-emerald-900 text-white font-bold py-2 rounded-lg text-xs"><i class="fas fa-users mr-1"></i> Download Students Details .xlsx</button></div></div>`;
             } else if (tab === 'media') {
                 const m = getMergedMedia(source, index);
                 const listBlock = (label, icon, kind, arr) => `
@@ -1888,6 +1953,96 @@ ${msg}`)}`;
             logs[tradeKey][date] = dayObj; saveAttLogs(logs); window._tempDayStatus = {}; showToast('✓ Attendance Saved! (' + date + ')');
             const msg = document.getElementById('dashAttSavedMsg'); const ml = notifyAdminUpdate('Daily Attendance Saved', `Attendance marked for ${date}`); msg.innerHTML = `✓ ${date} की उपस्थिति सुरक्षित हो गई। <a href="${ml}" class="underline font-bold ml-1 text-amber-800">Notify Admin (Email)</a>`; msg.classList.remove('hidden');
         }
+        
+        // ===== BULK STUDENT IMPORT (Excel / CSV / Word-Text) + STUDENT EXCEL EXPORT (v39) =====
+        function downloadStudentTemplateExcel() {
+            const sample = [
+                { Trade: 'Fitter', 'Roll No': 'FIT-26-10', 'Student Name': 'Amit Kumar' },
+                { Trade: 'Electrician', 'Roll No': 'ELC-26-10', 'Student Name': 'Raju Yadav' },
+                { Trade: 'Welder', 'Roll No': 'WLD-26-10', 'Student Name': 'Sohan Das' }
+            ];
+            const ws = XLSX.utils.json_to_sheet(sample);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Students');
+            XLSX.writeFile(wb, 'ITI_Bulk_Students_Template.xlsx');
+        }
+        function matchTradeIndexByName(rawTrade) {
+            const q = String(rawTrade || '').toLowerCase().trim();
+            if (!q) return -1;
+            return SITE_DATA.trades.findIndex(t => t.name.toLowerCase().includes(q) || q.includes(t.name.split(' (')[0].toLowerCase()));
+        }
+        async function handleBulkStudentUpload() {
+            const inp = document.getElementById('bulkStudentFile');
+            const st = document.getElementById('bulkImportStatus');
+            if (!inp || !inp.files || !inp.files[0]) {
+                if (typeof showToast === 'function') showToast('कृपया पहले फ़ाइल चुनें!', 'warning');
+                return;
+            }
+            const file = inp.files[0];
+            const ext = file.name.split('.').pop().toLowerCase();
+            let rows = [];
+            try {
+                if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+                    const buf = await file.arrayBuffer();
+                    const wb = XLSX.read(buf, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+                    rows = json.map(r => ({
+                        trade: r.Trade || r.trade || r['TRADE'] || '',
+                        roll: r['Roll No'] || r['Roll'] || r['RollNo'] || r.rollNo || '',
+                        name: r['Student Name'] || r['Name'] || r.name || ''
+                    }));
+                } else {
+                    const txt = await file.text();
+                    rows = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+                        const parts = line.split(/,|\t|\|/).map(p => p.trim());
+                        return { trade: parts[0] || '', roll: parts[1] || '', name: parts[2] || '' };
+                    });
+                }
+                const store = getCustomStudents();
+                let added = 0, skipped = 0;
+                rows.forEach(r => {
+                    const idx = matchTradeIndexByName(r.trade);
+                    if (idx === -1 || !r.roll || !r.name) { skipped++; return; }
+                    const key = getTradeKey('trade', idx);
+                    if (!store[key]) store[key] = [];
+                    const exists = store[key].some(s => String(s.rollNo).toLowerCase() === String(r.roll).toLowerCase());
+                    if (!exists) {
+                        store[key].push({ rollNo: String(r.roll).trim().toUpperCase(), name: String(r.name).trim() });
+                        added++;
+                    }
+                });
+                saveCustomStudents(store);
+                st.innerText = `✓ Successfully imported ${added} students into their respective trades! (${skipped} skipped)`;
+                st.className = 'text-xs font-bold text-emerald-700 mt-2';
+                st.classList.remove('hidden');
+            } catch (e) {
+                st.innerText = '✖ File read error. Please use the sample .xlsx template.';
+                st.className = 'text-xs font-bold text-red-700 mt-2';
+                st.classList.remove('hidden');
+            }
+        }
+        function downloadTradeStudentsExcel() {
+            const { source, index, tradeKey, tradeName } = activeSession;
+            const rows = computeStudentAttendance(source, index).map((r, i) => {
+                const pct = r.total ? Math.round((r.present / r.total) * 100) : 0;
+                return {
+                    'S.No.': i + 1,
+                    'Trade': tradeName.split(' (')[0],
+                    'Roll No': r.rollNo,
+                    'Student Name': r.name,
+                    'Present': r.present,
+                    'Total Classes': r.total,
+                    'Attendance %': pct + '%',
+                    'Status': pct >= 80 ? 'Eligible (80%+)' : 'Below 80%'
+                };
+            });
+            const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Info: 'No students yet.' }]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Students');
+            XLSX.writeFile(wb, `${tradeKey}_students_details.xlsx`);
+        }
+
         function downloadExcelReport(type) {
             const { source, index, tradeKey } = activeSession, logs = getAttLogs()[tradeKey] || {}, students = getMergedStudents(source, index), allDates = Object.keys(logs).sort();
             let sheetRows = [], fileName = `${tradeKey}_${type}_attendance.xlsx`;
@@ -1943,7 +2098,7 @@ ${msg}`)}`;
                 ? (photos.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">` + photos.map(ph => `<div onclick="openImageViewer('${ph.file}', '${ph.title.replace(/'/g, "\'")}', '${act.title}')" class="cursor-pointer bg-stone-50 border rounded-lg overflow-hidden"><div class="h-40 bg-emerald-950 flex items-center justify-center relative"><i class="fas fa-camera text-2xl text-amber-400"></i><img src="${ph.file}" class="hidden absolute inset-0 w-full h-full object-cover" onload="this.classList.remove('hidden');"></div><div class="p-2 text-xs font-bold truncate">${ph.title}</div></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">अभी कोई फोटो उपलब्ध नहीं है।</p>`)
                 : (videos.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + videos.map(v => `<div class="bg-stone-50 border rounded-lg p-3"><div class="text-xs font-bold mb-2">${v.title}</div><video src="${v.file}" controls class="w-full rounded bg-black max-h-48"></video></div>`).join('') + `</div>` : `<p class="text-xs text-stone-500 italic p-4 text-center">अभी कोई वीडियो उपलब्ध नहीं है।</p>`);
             document.getElementById('modalContent').innerHTML = `<div class="space-y-4"><p class="text-xs bg-emerald-50 border border-emerald-200 p-3 rounded-lg"><strong>${act.date || ''}:</strong> ${act.description}</p><div class="flex gap-1 border-b">${tabBtn('photos', 'Photos', 'fa-images', photos.length)}${tabBtn('videos', 'Videos', 'fa-video', videos.length)}</div><div>${bodyHtml}</div></div>`;
-            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
         }
         function filterNotices(cat, btn) { document.querySelectorAll('.notice-tab').forEach(t => { t.classList.remove('bg-amber-500', 'text-emerald-950', 'font-bold'); t.classList.add('bg-emerald-900', 'text-white'); }); btn.classList.remove('bg-emerald-900', 'text-white'); btn.classList.add('bg-amber-500', 'text-emerald-950', 'font-bold'); document.querySelectorAll('.notice-item').forEach(i => { i.style.display = (cat === 'all' || i.getAttribute('data-category') === cat) ? 'flex' : 'none'; }); }
         function filterFaculty(dept, btn) { document.querySelectorAll('.fac-tab').forEach(t => { t.classList.remove('bg-emerald-950', 'text-white', 'font-bold'); t.classList.add('bg-stone-100', 'text-stone-800'); }); btn.classList.remove('bg-stone-100', 'text-stone-800'); btn.classList.add('bg-emerald-950', 'text-white', 'font-bold'); document.querySelectorAll('.faculty-card').forEach(c => { c.style.display = (dept === 'all' || c.getAttribute('data-dept') === dept) ? 'flex' : 'none'; }); }
@@ -1952,7 +2107,7 @@ ${msg}`)}`;
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalContent').innerHTML = `<div class="flex flex-col items-center"><div id="modalFallbackAvatar" class="w-32 h-32 rounded-full bg-emerald-950 text-amber-400 border-4 border-amber-500 flex items-center justify-center text-3xl font-extrabold mb-3">${fallbackInitials || '<i class="fas fa-image"></i>'}</div><img src="${photoPath}" class="hidden w-full rounded-lg mb-3 max-h-[60vh] object-contain bg-stone-100 border" onload="this.classList.remove('hidden'); document.getElementById('modalFallbackAvatar').classList.add('hidden');"><p class="text-sm font-medium text-center">${subtitle}</p></div>`;
             const dl = document.getElementById('modalDownloadBtn'); dl.href = photoPath; dl.classList.remove('hidden');
-            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
         }
         function openAdminModal(i) { const p = getEffectiveAdmin()[i]; openImageViewer(p.photo, `${p.name} (${p.role})`, p.subtitle, p.initials || getInitials(p.name)); }
         function openFacultyModal(i) { const f = getEffectiveFaculty()[i]; openImageViewer(f.photo, f.name, `${f.designation} | ${f.department}`, getInitials(f.name)); }
@@ -1962,7 +2117,7 @@ ${msg}`)}`;
             document.getElementById('modalContent').innerHTML = `<p class="text-xs text-stone-500 mb-3">Date: ${n.date}</p><p>${n.details}</p>`;
             const dl = document.getElementById('modalDownloadBtn');
             if (n.pdfFile) { dl.href = n.pdfFile; dl.classList.remove('hidden'); } else dl.classList.add('hidden');
-            document.getElementById('infoModal').classList.remove('hidden');
+            document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
         }
         
         // ===== DGT LESSON PLAN & DEMONSTRATION PLAN PDF GENERATOR (1–2 Pages Max) =====
@@ -2427,6 +2582,34 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
         }
 
         function closeModal() { document.getElementById('infoModal').classList.add('hidden'); }
+
+        // ===== MOBILE / PWA BACK-BUTTON HANDLER (1 Step Back, No App Close) (v39) =====
+        function pushModalHistory(stateName) {
+            try {
+                history.pushState({ itiModal: stateName }, '', '');
+            } catch (e) {}
+        }
+        window.addEventListener('popstate', function(e) {
+            // Close top-most open modal instead of exiting app/website
+            const infoModal = document.getElementById('infoModal');
+            const loginModal = document.getElementById('loginModal');
+            const dashModal = document.getElementById('dashboardModal');
+            if (infoModal && !infoModal.classList.contains('hidden')) {
+                infoModal.classList.add('hidden');
+                return;
+            }
+            if (loginModal && !loginModal.classList.contains('hidden')) {
+                loginModal.classList.add('hidden');
+                return;
+            }
+            if (dashModal && !dashModal.classList.contains('hidden')) {
+                dashModal.classList.add('hidden');
+                activeSession = null;
+                if (typeof renderSite === 'function') renderSite();
+                return;
+            }
+        });
+
         
         // ===== PLACEMENT SLIDER & HOMEPAGE RENDER =====
         let loadedPlacementSlides = [], currentPlacementIdx = 0, placementInterval = null;
