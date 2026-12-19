@@ -655,6 +655,33 @@
         </div>
     </section>
 
+    
+    <!-- v51 Public Year-wise Archive (Placements & Students — View Only, NO Download) -->
+    <section id="yearWiseArchive" class="v40-reveal py-12 px-4 bg-white border-t border-stone-200">
+        <div class="max-w-7xl mx-auto space-y-6">
+            <div class="text-center">
+                <span class="bg-emerald-100 text-emerald-900 text-[11px] font-bold px-3 py-1 rounded-full uppercase">Year-Wise Records</span>
+                <h2 class="text-2xl md:text-3xl font-black text-emerald-950 mt-2">सत्र-वार प्लेसमेंट एवं प्रशिक्षु विवरण</h2>
+                <p class="text-xs text-stone-600 mt-1">सत्र (Year/Session) चुनकर चयनित छात्रों एवं नामांकित प्रशिक्षुओं की सूची देखें।</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" id="pubArchTab-placement" onclick="switchPubArchiveTab('placement')" class="px-4 py-2 rounded-full text-xs font-extrabold bg-emerald-900 text-amber-300 shadow">
+                    <i class="fas fa-briefcase mr-1"></i> Placement Records (Company &amp; Salary)
+                </button>
+                <button type="button" id="pubArchTab-student" onclick="switchPubArchiveTab('student')" class="px-4 py-2 rounded-full text-xs font-extrabold bg-stone-100 text-stone-700 border border-stone-300">
+                    <i class="fas fa-user-graduate mr-1"></i> Student Records (Name &amp; Trade)
+                </button>
+            </div>
+            <div class="max-w-md mx-auto flex items-center gap-2">
+                <label class="text-xs font-bold text-emerald-950 whitespace-nowrap">Select Year / Session:</label>
+                <select id="pubArchYearSelect" onchange="renderPubArchiveTable()" class="flex-1 border border-emerald-400 rounded-lg px-3 py-2 text-xs font-bold bg-emerald-50 text-emerald-950"></select>
+            </div>
+            <div id="pubArchTableWrap" class="overflow-x-auto border border-stone-200 rounded-xl shadow-sm bg-white max-h-[26rem] overflow-y-auto">
+                <div class="p-6 text-center text-xs text-stone-500">डेटा लोड हो रहा है...</div>
+            </div>
+        </div>
+    </section>
+    
     <!-- Footer -->
     <footer id="contact" class="bg-stone-900 text-stone-300 pt-12 pb-6 px-4 border-t-4 border-amber-500">
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-stone-800">
@@ -902,6 +929,8 @@
             }
             if (remote.cloudinary) { localStorage.setItem(STORAGE_CLOUD_CFG, JSON.stringify(remote.cloudinary)); }
             if (remote.apprenticeships) { localStorage.setItem(STORAGE_APPRENTICESHIPS, JSON.stringify(remote.apprenticeships)); }
+            if (remote.placementArchive) { localStorage.setItem(STORAGE_PL_ARCHIVE, JSON.stringify(remote.placementArchive)); }
+            if (remote.studentArchive) { localStorage.setItem(STORAGE_ST_ARCHIVE, JSON.stringify(remote.studentArchive)); }
             if (remote.customNotices) {
                 localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(remote.customNotices));
             }
@@ -1537,6 +1566,7 @@ ${msg}`)}`;
                 if (isPlacementIncharge) {
                     tabsBar.innerHTML = `
                         <button onclick="switchLeadershipTab('placements')" id="ltab-placements" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-briefcase mr-1 text-emerald-700"></i> Placements &amp; Media</button>
+                        <button onclick="switchLeadershipTab('archive')" id="ltab-archive" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-emerald-700"></i> Excel Archive</button>
                         <button onclick="switchLeadershipTab('apprenticeship')" id="ltab-apprenticeship" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-industry mr-1 text-amber-600"></i> Apprenticeship</button>
                         <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-bullhorn mr-1 text-blue-600"></i> Notices</button>`;
                     switchLeadershipTab('placements');
@@ -1546,6 +1576,7 @@ ${msg}`)}`;
                 if (isTrainingIncharge) {
                     tabsBar.innerHTML = `
                         <button onclick="switchLeadershipTab('bonafide')" id="ltab-bonafide" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950"><i class="fas fa-certificate mr-1 text-amber-600"></i> Bonafide Certificate</button>
+                        <button onclick="switchLeadershipTab('archive')" id="ltab-archive" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-emerald-700"></i> Excel Archive</button>
                         <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-chart-line mr-1 text-emerald-700"></i> Attendance Overview</button>
                         <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-3 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>`;
                     switchLeadershipTab('bonafide');
@@ -1556,6 +1587,7 @@ ${msg}`)}`;
                     <button onclick="switchLeadershipTab('overview')" id="ltab-overview" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950">Overview</button>
                     <button onclick="switchLeadershipTab('command')" id="ltab-command" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-bolt mr-1 text-amber-500"></i> Command Center</button>
                     <button onclick="switchLeadershipTab('calendar')" id="ltab-calendar" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-calendar-alt mr-1 text-emerald-700"></i> Bihar Calendar</button>
+                    <button onclick="switchLeadershipTab('archive')" id="ltab-archive" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-excel mr-1 text-emerald-700"></i> Excel Archive</button>
                     <button onclick="switchLeadershipTab('notices')" id="ltab-notices" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600">Notices</button>
                     <button onclick="switchLeadershipTab('letters')" id="ltab-letters" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-file-signature mr-1 text-amber-600"></i> कार्यालय पत्र</button>
                     <button onclick="switchLeadershipTab('bonafide')" id="ltab-bonafide" class="px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600"><i class="fas fa-certificate mr-1 text-emerald-700"></i> Bonafide</button>
@@ -4418,6 +4450,306 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                     _origLTab(tab);
                 };
                 window._v49Wrapped = true;
+            }
+        });
+    </script>
+
+    <script id="v51ExcelArchiveJS">
+        // ===== v51: Multi-Tab Year-wise Excel Archive (Placements & Students) =====
+        const STORAGE_PL_ARCHIVE = 'iti_madhubani_pl_archive_v51';
+        const STORAGE_ST_ARCHIVE = 'iti_madhubani_st_archive_v51';
+        let _pubArchTab = 'placement';
+
+        function getPlArchive() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_PL_ARCHIVE) || '{}'); } catch (e) { return {}; }
+        }
+        function savePlArchive(obj) {
+            localStorage.setItem(STORAGE_PL_ARCHIVE, JSON.stringify(obj));
+            if (typeof syncToFirebase === 'function') syncToFirebase('placementArchive', obj);
+            renderPubArchiveYearDropdown();
+            renderPubArchiveTable();
+        }
+        function getStArchive() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_ST_ARCHIVE) || '{}'); } catch (e) { return {}; }
+        }
+        function saveStArchive(obj) {
+            localStorage.setItem(STORAGE_ST_ARCHIVE, JSON.stringify(obj));
+            if (typeof syncToFirebase === 'function') syncToFirebase('studentArchive', obj);
+            renderPubArchiveYearDropdown();
+            renderPubArchiveTable();
+        }
+
+        // Helper: fuzzy-pick a column value from an Excel row object
+        function pickCol(row, keywords) {
+            const keys = Object.keys(row || {});
+            for (const kw of keywords) {
+                const match = keys.find(k => String(k).toLowerCase().replace(/[^a-z0-9]/g, '').includes(kw));
+                if (match !== undefined && row[match] !== undefined && String(row[match]).trim() !== '') {
+                    return String(row[match]).trim();
+                }
+            }
+            return '';
+        }
+
+        // Import Multi-Tab or Single-Sheet Excel for Placements or Students
+        function handleArchiveExcelImport(type) {
+            const inp = document.getElementById(type === 'placement' ? 'plArchFile' : 'stArchFile');
+            const yrOverride = (document.getElementById(type === 'placement' ? 'plArchYear' : 'stArchYear')?.value || '').trim();
+            const status = document.getElementById(type === 'placement' ? 'plArchStatus' : 'stArchStatus');
+            if (!inp || !inp.files || !inp.files[0]) {
+                alert('कृपया Excel फ़ाइल (.xlsx / .xls / .csv) चुनें।');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                alert('Excel library लोड नहीं हो सकी। कृपया पेज रीलोड करें।');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const store = (type === 'placement') ? { ...getPlArchive() } : { ...getStArchive() };
+                    let totalRows = 0;
+                    const sheetNames = wb.SheetNames || [];
+                    sheetNames.forEach(sn => {
+                        const ws = wb.Sheets[sn];
+                        const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+                        if (!json.length) return;
+                        // Use override session name if single sheet and override given; else tab name!
+                        const sessionKey = (sheetNames.length === 1 && yrOverride) ? yrOverride : String(sn).trim();
+                        store[sessionKey] = json;
+                        totalRows += json.length;
+                    });
+                    if (type === 'placement') savePlArchive(store);
+                    else saveStArchive(store);
+
+                    if (status) {
+                        status.innerText = `✓ Imported ${sheetNames.length} tab(s), ${totalRows} rows! Website & Firebase par live update ho gaya.`;
+                        status.classList.remove('hidden');
+                    }
+                    if (typeof logAuditEvent === 'function') logAuditEvent('excel', `Imported ${type} Excel (${sheetNames.length} tabs, ${totalRows} rows)`);
+                    if (typeof showToast === 'function') showToast(`✓ ${type === 'placement' ? 'Placement' : 'Student'} Excel Imported (${totalRows} rows)!`);
+                    renderV51ArchiveTab();
+                } catch (err) {
+                    console.error(err);
+                    alert('Excel पढ़ने में त्रुटि हुई: ' + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(inp.files[0]);
+        }
+
+        function deleteArchiveSession(type, sessionKey) {
+            if (!confirm(`क्या आप सत्र "${sessionKey}" का डेटा हटाना चाहते हैं?`)) return;
+            if (type === 'placement') {
+                const s = { ...getPlArchive() }; delete s[sessionKey]; savePlArchive(s);
+            } else {
+                const s = { ...getStArchive() }; delete s[sessionKey]; saveStArchive(s);
+            }
+            renderV51ArchiveTab();
+        }
+
+        // Export Excel (.xlsx) — Logged-in users ONLY
+        function downloadArchiveExcel(type, sessionKey) {
+            const store = (type === 'placement') ? getPlArchive() : getStArchive();
+            if (typeof XLSX === 'undefined') { alert('Excel library not loaded.'); return; }
+            const wb = XLSX.utils.book_new();
+            if (sessionKey === '__ALL__') {
+                const keys = Object.keys(store);
+                if (!keys.length) { alert('कोई डेटा उपलब्ध नहीं है।'); return; }
+                keys.forEach(k => {
+                    const ws = XLSX.utils.json_to_sheet(store[k] || []);
+                    XLSX.utils.book_append_sheet(wb, ws, String(k).slice(0, 31));
+                });
+                XLSX.writeFile(wb, `ITI_Madhubani_${type}_All_Years.xlsx`);
+            } else {
+                const rows = store[sessionKey] || [];
+                if (!rows.length) { alert('इस सत्र में कोई डेटा नहीं है।'); return; }
+                const ws = XLSX.utils.json_to_sheet(rows);
+                XLSX.utils.book_append_sheet(wb, ws, String(sessionKey).slice(0, 31));
+                XLSX.writeFile(wb, `ITI_Madhubani_${type}_${sessionKey}.xlsx`);
+            }
+        }
+
+        // Export PDF (Print-ready Table) — Logged-in users ONLY
+        function downloadArchivePDF(type, sessionKey) {
+            const store = (type === 'placement') ? getPlArchive() : getStArchive();
+            const rows = store[sessionKey] || [];
+            if (!rows.length) { alert('इस सत्र में कोई डेटा नहीं है।'); return; }
+            const headers = Object.keys(rows[0] || {});
+            const title = `Govt. ITI Madhubani Sadar — ${type === 'placement' ? 'Placement' : 'Student'} Data (${sessionKey})`;
+            const w = window.open('', '_blank');
+            if (!w) { alert('कृपया Pop-up allow करें।'); return; }
+            const tableHtml = `<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:11px;">
+                <thead style="background:#063729;color:#fff;"><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+                <tbody>${rows.map(r => `<tr>${headers.map(h => `<td>${r[h] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>`;
+            w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+                <style>@page{size:A4 landscape;margin:12mm;} body{font-family:Arial,sans-serif;} h2{color:#063729;margin:0 0 8px 0;}</style>
+                </head><body><h2>${title}</h2><p style="font-size:11px;margin:0 0 10px 0;">Total Records: ${rows.length}</p>${tableHtml}<script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`);
+            w.document.close();
+        }
+
+        // Render Logged-in Excel Archive Dashboard Tab
+        function renderV51ArchiveTab() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            const plStore = getPlArchive(), stStore = getStArchive();
+            const plKeys = Object.keys(plStore).sort().reverse();
+            const stKeys = Object.keys(stStore).sort().reverse();
+            const role = (typeof activeSession !== 'undefined' && activeSession) ? activeSession.role : '';
+            const canUploadPl = ['admin', 'principal', 'vp', 'placement_incharge'].includes(role);
+            const canUploadSt = ['admin', 'principal', 'vp', 'training_incharge'].includes(role);
+
+            body.innerHTML = `
+                <div class="space-y-5 text-xs">
+                    <!-- PLACEMENT EXCEL ARCHIVE -->
+                    <div class="bg-amber-50/70 border border-amber-300 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-briefcase text-amber-600 mr-1.5"></i> Year-wise Placement Excel Archive</h5>
+                            ${plKeys.length ? `<button type="button" onclick="downloadArchiveExcel('placement','__ALL__')" class="bg-emerald-900 text-white font-bold px-3 py-1 rounded-lg text-[11px]"><i class="fas fa-file-excel mr-1"></i> Download Combined Excel</button>` : ''}
+                        </div>
+                        ${canUploadPl ? `
+                        <div class="bg-white border border-dashed border-amber-500 rounded-xl p-3 space-y-2">
+                            <div class="font-bold text-emerald-950">Import Placement Excel (Multi-Tab Combined ya Single Sheet):</div>
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <input type="file" id="plArchFile" accept=".xlsx,.xls,.csv" class="text-[11px] flex-1 min-w-[160px]">
+                                <input type="text" id="plArchYear" placeholder="Session (optional e.g. 2025-26)" class="border rounded px-2.5 py-1.5 text-[11px] w-44">
+                                <button type="button" onclick="handleArchiveExcelImport('placement')" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-[11px]"><i class="fas fa-upload mr-1"></i> Import Placement Excel</button>
+                            </div>
+                            <p id="plArchStatus" class="hidden text-[11px] font-bold text-emerald-700"></p>
+                        </div>` : ''}
+                        <div class="space-y-1.5">
+                            ${plKeys.length ? plKeys.map(k => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-lg px-3 py-2">
+                                    <div><strong>Session ${k}</strong> <span class="text-stone-500 ml-1">(${(plStore[k]||[]).length} records)</span></div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" onclick="downloadArchiveExcel('placement','${k.replace(/'/g, "\'")}')" class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-excel mr-1"></i>Excel</button>
+                                        <button type="button" onclick="downloadArchivePDF('placement','${k.replace(/'/g, "\'")}')" class="bg-red-100 text-red-800 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-pdf mr-1"></i>PDF</button>
+                                        ${canUploadPl ? `<button type="button" onclick="deleteArchiveSession('placement','${k.replace(/'/g, "\'")}')" class="bg-stone-100 text-red-600 font-bold px-2 py-1 rounded">Delete</button>` : ''}
+                                    </div>
+                                </div>`).join('') : '<div class="text-stone-500 italic">अभी कोई Placement Excel अपलोड नहीं किया गया है।</div>'}
+                        </div>
+                    </div>
+
+                    <!-- STUDENT EXCEL ARCHIVE -->
+                    <div class="bg-emerald-50/70 border border-emerald-300 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h5 class="font-extrabold text-sm text-emerald-950"><i class="fas fa-user-graduate text-emerald-700 mr-1.5"></i> Year-wise Student Excel Archive</h5>
+                            ${stKeys.length ? `<button type="button" onclick="downloadArchiveExcel('student','__ALL__')" class="bg-emerald-900 text-white font-bold px-3 py-1 rounded-lg text-[11px]"><i class="fas fa-file-excel mr-1"></i> Download Combined Excel</button>` : ''}
+                        </div>
+                        ${canUploadSt ? `
+                        <div class="bg-white border border-dashed border-emerald-500 rounded-xl p-3 space-y-2">
+                            <div class="font-bold text-emerald-950">Import Student Excel (Multi-Tab Combined ya Single Sheet):</div>
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <input type="file" id="stArchFile" accept=".xlsx,.xls,.csv" class="text-[11px] flex-1 min-w-[160px]">
+                                <input type="text" id="stArchYear" placeholder="Session (optional e.g. 2024-26)" class="border rounded px-2.5 py-1.5 text-[11px] w-44">
+                                <button type="button" onclick="handleArchiveExcelImport('student')" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3.5 py-1.5 rounded-lg text-[11px]"><i class="fas fa-upload mr-1"></i> Import Student Excel</button>
+                            </div>
+                            <p id="stArchStatus" class="hidden text-[11px] font-bold text-emerald-700"></p>
+                        </div>` : ''}
+                        <div class="space-y-1.5">
+                            ${stKeys.length ? stKeys.map(k => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-lg px-3 py-2">
+                                    <div><strong>Session ${k}</strong> <span class="text-stone-500 ml-1">(${(stStore[k]||[]).length} students)</span></div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" onclick="downloadArchiveExcel('student','${k.replace(/'/g, "\'")}')" class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-excel mr-1"></i>Excel</button>
+                                        <button type="button" onclick="downloadArchivePDF('student','${k.replace(/'/g, "\'")}')" class="bg-red-100 text-red-800 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-pdf mr-1"></i>PDF</button>
+                                        ${canUploadSt ? `<button type="button" onclick="deleteArchiveSession('student','${k.replace(/'/g, "\'")}')" class="bg-stone-100 text-red-600 font-bold px-2 py-1 rounded">Delete</button>` : ''}
+                                    </div>
+                                </div>`).join('') : '<div class="text-stone-500 italic">अभी कोई Student Excel अपलोड नहीं किया गया है।</div>'}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // Public View-Only Archive Switcher (NO download buttons, ONLY safe public columns!)
+        function switchPubArchiveTab(tab) {
+            _pubArchTab = tab;
+            const bP = document.getElementById('pubArchTab-placement');
+            const bS = document.getElementById('pubArchTab-student');
+            if (bP && bS) {
+                bP.className = tab === 'placement' ? 'px-4 py-2 rounded-full text-xs font-extrabold bg-emerald-900 text-amber-300 shadow' : 'px-4 py-2 rounded-full text-xs font-extrabold bg-stone-100 text-stone-700 border border-stone-300';
+                bS.className = tab === 'student' ? 'px-4 py-2 rounded-full text-xs font-extrabold bg-emerald-900 text-amber-300 shadow' : 'px-4 py-2 rounded-full text-xs font-extrabold bg-stone-100 text-stone-700 border border-stone-300';
+            }
+            renderPubArchiveYearDropdown();
+            renderPubArchiveTable();
+        }
+
+        function renderPubArchiveYearDropdown() {
+            const sel = document.getElementById('pubArchYearSelect');
+            if (!sel) return;
+            const store = (_pubArchTab === 'placement') ? getPlArchive() : getStArchive();
+            const keys = Object.keys(store).sort().reverse();
+            if (!keys.length) {
+                sel.innerHTML = '<option value="">No records uploaded yet</option>';
+                return;
+            }
+            sel.innerHTML = keys.map(k => `<option value="${k}">${k} (${(store[k]||[]).length})</option>`).join('');
+        }
+
+        function renderPubArchiveTable() {
+            const wrap = document.getElementById('pubArchTableWrap');
+            const sel = document.getElementById('pubArchYearSelect');
+            if (!wrap || !sel) return;
+            const key = sel.value;
+            const store = (_pubArchTab === 'placement') ? getPlArchive() : getStArchive();
+            const rows = store[key] || [];
+            if (!rows.length) {
+                wrap.innerHTML = '<div class="p-6 text-center text-xs text-stone-500 italic">इस सत्र के लिए अभी कोई सार्वजनिक सूची उपलब्ध नहीं है।</div>';
+                return;
+            }
+            if (_pubArchTab === 'placement') {
+                // Public ONLY sees: Name, Trade, Company, Salary (NO download!)
+                wrap.innerHTML = `<table class="w-full text-xs text-left select-none">
+                    <thead class="bg-emerald-900 text-white sticky top-0"><tr>
+                        <th class="px-3 py-2">#</th><th class="px-3 py-2">Student Name</th><th class="px-3 py-2">Trade</th><th class="px-3 py-2">Company</th><th class="px-3 py-2">Salary / CTC</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-stone-100">
+                        ${rows.map((r, i) => `<tr class="hover:bg-stone-50">
+                            <td class="px-3 py-2 text-stone-500">${i + 1}</td>
+                            <td class="px-3 py-2 font-bold text-emerald-950">${pickCol(r, ['studentname','traineename','name','student']) || '-'}</td>
+                            <td class="px-3 py-2">${pickCol(r, ['trade','branch','course']) || '-'}</td>
+                            <td class="px-3 py-2 font-semibold">${pickCol(r, ['company','employer','organization','firm']) || '-'}</td>
+                            <td class="px-3 py-2 font-bold text-emerald-700">${pickCol(r, ['salary','ctc','package','stipend','pay']) || '-'}</td>
+                        </tr>`).join('')}
+                    </tbody></table>`;
+            } else {
+                // Public ONLY sees: Name & Trade (NO download!)
+                wrap.innerHTML = `<table class="w-full text-xs text-left select-none">
+                    <thead class="bg-emerald-900 text-white sticky top-0"><tr>
+                        <th class="px-3 py-2">#</th><th class="px-3 py-2">Student Name</th><th class="px-3 py-2">Trade</th>
+                    </tr></thead>
+                    <tbody class="divide-y divide-stone-100">
+                        ${rows.map((r, i) => `<tr class="hover:bg-stone-50">
+                            <td class="px-3 py-2 text-stone-500">${i + 1}</td>
+                            <td class="px-3 py-2 font-bold text-emerald-950">${pickCol(r, ['studentname','traineename','name','student']) || '-'}</td>
+                            <td class="px-3 py-2">${pickCol(r, ['trade','branch','course']) || '-'}</td>
+                        </tr>`).join('')}
+                    </tbody></table>`;
+            }
+        }
+
+        // Hook switchLeadershipTab for 'archive' + add Excel Archive button to Instructor dashTabsBar
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPubArchiveYearDropdown();
+            renderPubArchiveTable();
+
+            if (typeof window.switchLeadershipTab === 'function' && !window._v51LTabWrapped) {
+                const _prevL = window.switchLeadershipTab;
+                window.switchLeadershipTab = function(tab) {
+                    if (tab === 'archive') {
+                        document.querySelectorAll('#dashTabsBar button').forEach(b => {
+                            b.className = b.id === 'ltab-archive'
+                                ? 'px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-emerald-700 bg-white text-emerald-950'
+                                : 'px-2.5 py-2 text-xs font-bold rounded-t-lg border-b-2 border-transparent text-stone-600';
+                        });
+                        renderV51ArchiveTab();
+                        return;
+                    }
+                    _prevL(tab);
+                };
+                window._v51LTabWrapped = true;
             }
         });
     </script>
