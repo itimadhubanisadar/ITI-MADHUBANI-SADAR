@@ -1348,8 +1348,17 @@
                                 <div class="bg-amber-50 border border-amber-200 rounded-lg p-3"><div class="text-xl font-extrabold text-amber-800">${avg}%</div><div class="text-[10px] text-amber-900 uppercase">Trade Avg</div></div>
                             </div>
                         </div>
-                        <input type="text" id="tradeAttSearch" onkeyup="filterTradeAttendanceTable()" placeholder="अपना रोल नं. या नाम खोजें..." class="text-xs border border-stone-300 rounded-lg px-3 py-1.5 w-full sm:w-72">
-                        <div class="overflow-x-auto max-h-60 overflow-y-auto border border-stone-200 rounded-lg">
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-xs font-bold text-emerald-950"><i class="fas fa-user-shield text-emerald-700 mr-1"></i> अपनी उपस्थिति देखने के लिए Roll No. या Name लिखें:</label>
+                                <span class="text-[10px] font-semibold text-stone-500">Privacy Mode • केवल खोजने पर दिखेगा</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="tradeAttSearch" onkeyup="filterTradeAttendanceTable()" placeholder="उदाहरण: FIT-26-01 या राहुल कुमार..." class="text-xs border border-emerald-300 rounded-lg px-3 py-2 flex-1 bg-white focus:outline-none focus:border-emerald-700">
+                                <button type="button" onclick="filterTradeAttendanceTable()" class="bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-lg">Search</button>
+                            </div>
+                        </div>
+                        <div id="tradeAttResultArea" class="overflow-x-auto max-h-64 overflow-y-auto border border-stone-200 rounded-xl bg-white">
                             <table class="w-full text-xs text-left"><thead class="bg-emerald-50 text-emerald-950 font-bold sticky top-0"><tr><th class="px-3 py-2">Roll No</th><th class="px-3 py-2">Student Name</th><th class="px-3 py-2 text-center">Present / Total</th><th class="px-3 py-2 text-center">%</th><th class="px-3 py-2 text-center">Status</th></tr></thead><tbody id="tradeAttTableBody" class="divide-y divide-stone-100"></tbody></table>
                         </div>
                     </div>`;
@@ -1386,7 +1395,27 @@
                 ? `${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}`
                 : `${tabBtn('attendance', 'Attendance (80%)', 'fa-chart-pie')}${tabBtn('doubt', 'Ask Doubt (Email)', 'fa-envelope')}${tabBtn('videos', `Videos (${m.videos.length})`, 'fa-video')}${tabBtn('pdfs', `PDFs (${m.pdfs.length})`, 'fa-file-pdf')}${tabBtn('photos', `Photos (${m.photos.length})`, 'fa-images')}${tabBtn('notices', `Notices (${m.notices.length})`, 'fa-bullhorn')}`;
 
-            document.getElementById('modalContent').innerHTML = `<div class="space-y-3">${backBtn}<div class="flex flex-wrap gap-1 border-b border-stone-200">${tabsHtml}</div><div>${bodyHtml}</div></div>`;
+            const _sliderPhotos = (m.photos || []).filter(p => p && p.file);
+            const _tradeSliderHtml = _sliderPhotos.length ? `
+                <div id="pubTradeSliderWrap" class="relative h-44 sm:h-56 rounded-xl overflow-hidden bg-emerald-950 border border-emerald-800/40 shadow-md mb-2">
+                    ${_sliderPhotos.map((ph, si) => `
+                        <div class="pub-trade-slide absolute inset-0 transition-opacity duration-700 ${si === 0 ? 'opacity-100' : 'opacity-0'}" data-slide-idx="${si}">
+                            <img src="${ph.file}" alt="${ph.title || t.name}" class="w-full h-full object-cover" onerror="this.style.display='none'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+                            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+                                <span class="text-xs font-bold truncate">${ph.title || t.name}</span>
+                                <span class="text-[10px] bg-black/50 px-2 py-0.5 rounded-full">${si + 1} / ${_sliderPhotos.length}</span>
+                            </div>
+                        </div>`).join('')}
+                    ${_sliderPhotos.length > 1 ? `
+                        <button type="button" onclick="stepPubTradeSlide(-1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white text-xs flex items-center justify-center"><i class="fas fa-chevron-left"></i></button>
+                        <button type="button" onclick="stepPubTradeSlide(1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white text-xs flex items-center justify-center"><i class="fas fa-chevron-right"></i></button>` : ''}
+                </div>` : '';
+            document.getElementById('modalContent').innerHTML = `<div class="space-y-3" id="pubTradePortalRoot" data-source="${source}" data-idx="${idx}" data-tab="${activeTab}" data-tata="${isTata ? '1' : '0'}">${backBtn}${_tradeSliderHtml}<div id="pubTradeTabsBar" class="flex overflow-x-auto no-scrollbar gap-1 border-b border-stone-200 scroll-smooth" style="-webkit-overflow-scrolling:touch;">${tabsHtml}</div><div id="pubTradeTabBody">${bodyHtml}</div></div>`;
+            initPubTradeSlider(_sliderPhotos.length);
+            initPubTradeSwipe(source, idx, isTata, activeTab);
+            const _actPubBtn = document.querySelector('#pubTradeTabsBar button.border-emerald-700');
+            if (_actPubBtn && typeof _actPubBtn.scrollIntoView === 'function') _actPubBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             document.getElementById('infoModal').classList.remove('hidden'); pushModalHistory('info');
 
             if (!isTata && activeTab === 'attendance') {
@@ -1395,15 +1424,27 @@
                 const ctx = document.getElementById('attPieChart').getContext('2d');
                 if (currentAttChart) currentAttChart.destroy();
                 currentAttChart = new Chart(ctx, { type: 'doughnut', data: { labels: ['80%+ Eligible', 'Below 80%'], datasets: [{ data: [eligible, short], backgroundColor: ['#059669', '#dc2626'], borderColor: '#fff', borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }, cutout: '58%' } });
-                renderTradeAttendanceRows(rows);
+                renderTradeAttendanceRows([], true);
             }
         }
-        function renderTradeAttendanceRows(rows) {
+        function renderTradeAttendanceRows(rows, isInitialHidden) {
             const tbody = document.getElementById('tradeAttTableBody');
-            if (!rows.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">अभी कोई उपस्थिति रिकॉर्ड नहीं है।</td></tr>`; return; }
+            if (!tbody) return;
+            if (isInitialHidden) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-7 px-4 text-stone-500"><i class="fas fa-lock text-emerald-700 text-lg mb-1.5 block"></i><span class="font-bold text-emerald-950">प्राइवेसी सुरक्षा:</span> सभी छात्रों की सूची स्वतः नहीं दिखती। कृपया ऊपर अपना <strong>Roll No.</strong> या <strong>Name</strong> डालकर खोजें।</td></tr>`;
+                return;
+            }
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-red-600 font-semibold">कोई मिलान रिकॉर्ड नहीं मिला। कृपया सही Roll No. या नाम दर्ज करें।</td></tr>`;
+                return;
+            }
             tbody.innerHTML = rows.map(r => { const pct = r.total ? Math.round((r.present / r.total) * 100) : 0; const ok = pct >= 80; return `<tr class="hover:bg-stone-50"><td class="px-3 py-2 font-semibold">${r.rollNo}</td><td class="px-3 py-2">${r.name}</td><td class="px-3 py-2 text-center">${r.present} / ${r.total}</td><td class="px-3 py-2 text-center font-bold ${ok ? 'text-emerald-700' : 'text-red-700'}">${pct}%</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${ok ? 'Eligible' : 'Low'}</span></td></tr>`; }).join('');
         }
-        function filterTradeAttendanceTable() { const q = document.getElementById('tradeAttSearch').value.toLowerCase(); renderTradeAttendanceRows(currentCourseAttendanceRows.filter(r => String(r.rollNo).toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q))); }
+        function filterTradeAttendanceTable() {
+            const q = (document.getElementById('tradeAttSearch')?.value || '').trim().toLowerCase();
+            if (!q) { renderTradeAttendanceRows([], true); return; }
+            renderTradeAttendanceRows(currentCourseAttendanceRows.filter(r => String(r.rollNo).toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q)), false);
+        }
         function sendEmailDoubt(email, tradeName) {
             const name = document.getElementById('doubtName').value.trim(), roll = document.getElementById('doubtRoll').value.trim(), subj = document.getElementById('doubtSubject').value.trim() || `Doubt - ${tradeName}`, msg = document.getElementById('doubtMsg').value.trim();
             if (!name || !msg) { alert('कृपया अपना नाम और सवाल अवश्य लिखें।'); return; }
@@ -3793,6 +3834,64 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 window._v44Wrapped = true;
             }
         });
+    </script>
+
+    <script id="v45PublicTradePortalJS">
+        // ===== v45: Public Trade Portal Photo Auto-Slider + Left/Right Swipe =====
+        let _pubSlideIdx = 0;
+        let _pubSlideTimer = null;
+        let _pubSwipeX = 0;
+        let _pubSwipeY = 0;
+
+        function initPubTradeSlider(count) {
+            if (_pubSlideTimer) { clearInterval(_pubSlideTimer); _pubSlideTimer = null; }
+            _pubSlideIdx = 0;
+            if (count <= 1) return;
+            _pubSlideTimer = setInterval(() => stepPubTradeSlide(1), 3500);
+        }
+
+        function stepPubTradeSlide(dir) {
+            const slides = document.querySelectorAll('#pubTradeSliderWrap .pub-trade-slide');
+            if (!slides.length) return;
+            slides[_pubSlideIdx].classList.remove('opacity-100');
+            slides[_pubSlideIdx].classList.add('opacity-0');
+            _pubSlideIdx = (_pubSlideIdx + dir + slides.length) % slides.length;
+            slides[_pubSlideIdx].classList.remove('opacity-0');
+            slides[_pubSlideIdx].classList.add('opacity-100');
+        }
+
+        function initPubTradeSwipe(source, idx, isTata, activeTab) {
+            const root = document.getElementById('pubTradeTabBody');
+            if (!root) return;
+            const tabOrder = isTata
+                ? ['videos', 'pdfs', 'photos', 'notices']
+                : ['attendance', 'doubt', 'videos', 'pdfs', 'photos', 'notices'];
+
+            root.addEventListener('touchstart', (e) => {
+                if (!e.touches || !e.touches[0]) return;
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'canvas') {
+                    _pubSwipeX = null;
+                    return;
+                }
+                _pubSwipeX = e.touches[0].clientX;
+                _pubSwipeY = e.touches[0].clientY;
+            }, { passive: true });
+
+            root.addEventListener('touchend', (e) => {
+                if (_pubSwipeX === null || !e.changedTouches || !e.changedTouches[0]) return;
+                const dx = e.changedTouches[0].clientX - _pubSwipeX;
+                const dy = e.changedTouches[0].clientY - _pubSwipeY;
+                if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+                const cur = tabOrder.indexOf(activeTab);
+                if (cur === -1) return;
+                if (dx < 0 && cur < tabOrder.length - 1) {
+                    openCourseFolderModal(source, idx, tabOrder[cur + 1]);
+                } else if (dx > 0 && cur > 0) {
+                    openCourseFolderModal(source, idx, tabOrder[cur - 1]);
+                }
+            }, { passive: true });
+        }
     </script>
 </body>
 </html>
