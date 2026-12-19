@@ -934,8 +934,10 @@
             if (remote.customNotices) {
                 localStorage.setItem(STORAGE_CUSTOM_NOTICES, JSON.stringify(remote.customNotices));
             }
-            // Re-render live homepage with latest Firebase data
+            // Re-render live homepage + Public Year-wise Archive with latest Firebase data
             if (typeof renderSite === 'function') renderSite();
+            if (typeof renderPubArchiveYearDropdown === 'function') renderPubArchiveYearDropdown();
+            if (typeof renderPubArchiveTable === 'function') renderPubArchiveTable();
         }
 
         function syncToFirebase(key, value) {
@@ -4624,9 +4626,9 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                                 <div class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-lg px-3 py-2">
                                     <div><strong>Session ${k}</strong> <span class="text-stone-500 ml-1">(${(plStore[k]||[]).length} records)</span></div>
                                     <div class="flex flex-wrap gap-1.5">
-                                        <button type="button" onclick="downloadArchiveExcel('placement','${k.replace(/'/g, "\'")}')" class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-excel mr-1"></i>Excel</button>
-                                        <button type="button" onclick="downloadArchivePDF('placement','${k.replace(/'/g, "\'")}')" class="bg-red-100 text-red-800 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-pdf mr-1"></i>PDF</button>
-                                        ${canUploadPl ? `<button type="button" onclick="deleteArchiveSession('placement','${k.replace(/'/g, "\'")}')" class="bg-stone-100 text-red-600 font-bold px-2 py-1 rounded">Delete</button>` : ''}
+                                        <button type="button" onclick="downloadArchiveExcel('placement', decodeURIComponent('${encodeURIComponent(k)}'))" class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-excel mr-1"></i>Excel</button>
+                                        <button type="button" onclick="downloadArchivePDF('placement', decodeURIComponent('${encodeURIComponent(k)}'))" class="bg-red-100 text-red-800 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-pdf mr-1"></i>PDF</button>
+                                        ${canUploadPl ? `<button type="button" onclick="deleteArchiveSession('placement', decodeURIComponent('${encodeURIComponent(k)}'))" class="bg-stone-100 text-red-600 font-bold px-2 py-1 rounded">Delete</button>` : ''}
                                     </div>
                                 </div>`).join('') : '<div class="text-stone-500 italic">अभी कोई Placement Excel अपलोड नहीं किया गया है।</div>'}
                         </div>
@@ -4653,9 +4655,9 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                                 <div class="flex flex-wrap items-center justify-between gap-2 bg-white border rounded-lg px-3 py-2">
                                     <div><strong>Session ${k}</strong> <span class="text-stone-500 ml-1">(${(stStore[k]||[]).length} students)</span></div>
                                     <div class="flex flex-wrap gap-1.5">
-                                        <button type="button" onclick="downloadArchiveExcel('student','${k.replace(/'/g, "\'")}')" class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-excel mr-1"></i>Excel</button>
-                                        <button type="button" onclick="downloadArchivePDF('student','${k.replace(/'/g, "\'")}')" class="bg-red-100 text-red-800 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-pdf mr-1"></i>PDF</button>
-                                        ${canUploadSt ? `<button type="button" onclick="deleteArchiveSession('student','${k.replace(/'/g, "\'")}')" class="bg-stone-100 text-red-600 font-bold px-2 py-1 rounded">Delete</button>` : ''}
+                                        <button type="button" onclick="downloadArchiveExcel('student', decodeURIComponent('${encodeURIComponent(k)}'))" class="bg-emerald-100 text-emerald-900 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-excel mr-1"></i>Excel</button>
+                                        <button type="button" onclick="downloadArchivePDF('student', decodeURIComponent('${encodeURIComponent(k)}'))" class="bg-red-100 text-red-800 font-bold px-2.5 py-1 rounded"><i class="fas fa-file-pdf mr-1"></i>PDF</button>
+                                        ${canUploadSt ? `<button type="button" onclick="deleteArchiveSession('student', decodeURIComponent('${encodeURIComponent(k)}'))" class="bg-stone-100 text-red-600 font-bold px-2 py-1 rounded">Delete</button>` : ''}
                                     </div>
                                 </div>`).join('') : '<div class="text-stone-500 italic">अभी कोई Student Excel अपलोड नहीं किया गया है।</div>'}
                         </div>
@@ -4751,6 +4753,73 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 };
                 window._v51LTabWrapped = true;
             }
+        });
+    </script>
+
+    <script id="v52GitHubExcelAutoLoader">
+        // ===== v52: Auto-load Excel directly from GitHub repo (media/) =====
+        async function autoLoadExcelFromGitHub(url, type) {
+            if (typeof XLSX === 'undefined') return;
+            try {
+                const res = await fetch(url + '?t=' + Date.now());
+                if (!res.ok) return;
+                const buf = await res.arrayBuffer();
+                const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+                const store = (type === 'placement')
+                    ? (typeof getPlArchive === 'function' ? { ...getPlArchive() } : {})
+                    : (typeof getStArchive === 'function' ? { ...getStArchive() } : {});
+                let changed = false;
+                (wb.SheetNames || []).forEach(sn => {
+                    const ws = wb.Sheets[sn];
+                    const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+                    if (json.length) {
+                        store[String(sn).trim()] = json;
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    if (type === 'placement') {
+                        localStorage.setItem(STORAGE_PL_ARCHIVE, JSON.stringify(store));
+                    } else {
+                        localStorage.setItem(STORAGE_ST_ARCHIVE, JSON.stringify(store));
+                    }
+                    if (typeof renderPubArchiveYearDropdown === 'function') renderPubArchiveYearDropdown();
+                    if (typeof renderPubArchiveTable === 'function') renderPubArchiveTable();
+                    console.log('✓ Auto-loaded GitHub Excel:', url);
+                }
+            } catch (e) {
+                console.warn('GitHub Excel auto-load skipped:', url, e);
+            }
+        }
+
+        // Force-push ALL local data to Firebase with 1 click (debug / rescue button)
+        async function forceSyncAllToFirebase() {
+            const btn = document.getElementById('v52ForceSyncBtn');
+            if (btn) btn.innerText = 'Syncing...';
+            try {
+                const pairs = [
+                    ['siteOverrides', JSON.parse(localStorage.getItem(STORAGE_SITE_OVERRIDES) || '{}')],
+                    ['studentArchive', JSON.parse(localStorage.getItem(STORAGE_ST_ARCHIVE) || '{}')],
+                    ['placementArchive', JSON.parse(localStorage.getItem(STORAGE_PL_ARCHIVE) || '{}')],
+                    ['customNotices', JSON.parse(localStorage.getItem(STORAGE_CUSTOM_NOTICES) || '[]')],
+                    ['attLogs', JSON.parse(localStorage.getItem(STORAGE_ATT_LOG) || '[]')]
+                ];
+                let ok = 0;
+                for (const [k, v] of pairs) {
+                    const success = await fbSet('itiPortal/' + k, v);
+                    if (success) ok++;
+                }
+                alert(`Firebase Sync Complete! ${ok} / ${pairs.length} sections synced live.
+Ab dusre phone par page refresh karke check karein.`);
+            } catch (e) {
+                alert('Sync error: ' + e.message);
+            }
+            if (btn) btn.innerText = 'Force Sync All to Cloud';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            autoLoadExcelFromGitHub('media/students-all.xlsx', 'student');
+            autoLoadExcelFromGitHub('media/placements-all.xlsx', 'placement');
         });
     </script>
 </body>
