@@ -5054,7 +5054,7 @@ Ab dusre phone par page refresh karke check karein.`);
 
             // Multi-file direct save into current trade/course customContent + immediate Firebase sync
             const all = (typeof getCustomContent === 'function') ? getCustomContent() : {};
-            const key = (typeof activeSession !== 'undefined' && activeSession) ? activeSession.folderKey : null;
+            const key = (typeof activeSession !== 'undefined' && activeSession) ? (activeSession.tradeKey || activeSession.folderKey || activeSession.key || activeSession.trade) : null;
             if (!key) {
                 alert('Active trade folder nahi mila.');
                 return;
@@ -5078,6 +5078,7 @@ Ab dusre phone par page refresh karke check karein.`);
             if (typeof renderSite === 'function') renderSite();
             if (st) st.innerText = `✓ ${ok}/${files.length} files uploaded ${synced ? '& Live Synced!' : '(Saved locally)'}`;
             if (typeof showToast === 'function') showToast(`✓ ${ok} Trade files uploaded & synced!`);
+            if (typeof switchInstructorTab === 'function') setTimeout(() => switchInstructorTab('media'), 600);
         }
     </script>
 
