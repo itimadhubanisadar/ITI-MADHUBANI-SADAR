@@ -6381,5 +6381,273 @@ Ab dusre phone par page refresh karke check karein.`);
             v65OpenEnquiriesManager();
         }
     </script>
+
+    <script id="v67BulkWhatsAppJS">
+        // ===== v67: Bulk WhatsApp Broadcast (Previous Year / Current / Trade-wise / Instructors) =====
+        // + Admin Settings for Sender Number & All Instructor WhatsApp Numbers (Firebase Synced)
+        const V67_SENT_KEY = 'iti_v67_wa_sent_map';
+
+        function v67CleanPhone(raw) {
+            let d = String(raw || '').replace(/\D/g, '');
+            if (d.length === 10) return '91' + d;
+            if (d.length === 12 && d.startsWith('91')) return d;
+            if (d.length === 11 && d.startsWith('0')) return '91' + d.slice(1);
+            return d.length >= 10 ? d : '';
+        }
+
+        function v67GetWaSender() {
+            const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+            return String(o.waSenderNumber || localStorage.getItem('iti_v67_wa_sender') || '').trim();
+        }
+
+        async function v67SaveWaSender() {
+            const el = document.getElementById('v67SenderInput');
+            const num = v67CleanPhone(el ? el.value : '');
+            const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+            o.waSenderNumber = num;
+            localStorage.setItem('iti_v67_wa_sender', num);
+            localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o));
+            const synced = (typeof fbSet === 'function') ? await fbSet('itiPortal/siteOverrides', o) : false;
+            if (typeof showToast === 'function') showToast(synced ? '✓ Sender Number Saved & Live Synced!' : '✓ Sender Number Saved Locally!');
+            const st = document.getElementById('v67SenderStatus');
+            if (st) st.innerText = num ? `Active Sender: +${num}` : 'Not set';
+        }
+
+        async function v67SaveAllInstructorNumbers() {
+            const fac = (typeof getEffectiveFaculty === 'function') ? [...getEffectiveFaculty()] : [];
+            const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+            const updated = fac.map((f, i) => {
+                const inp = document.getElementById(`v67-inst-wa-${i}`);
+                return { ...f, whatsapp: inp ? v67CleanPhone(inp.value) : (f.whatsapp || f.mobile || f.phone || '') };
+            });
+            o.faculty = updated;
+            localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o));
+            const synced = (typeof fbSet === 'function') ? await fbSet('itiPortal/siteOverrides', o) : false;
+            if (typeof showToast === 'function') showToast(synced ? '✓ All Instructor Numbers Saved & Synced!' : '✓ Instructor Numbers Saved!');
+            v67RenderBulkList();
+        }
+
+        function v67GetRecipients(group, tradeFilter) {
+            const out = [];
+            const seen = new Set();
+            const addRec = (name, phone, tag) => {
+                const p = v67CleanPhone(phone);
+                if (!p || seen.has(p)) return;
+                seen.add(p);
+                out.push({ name: name || 'Member', phone: p, tag: tag || '' });
+            };
+
+            if (group === 'instructors') {
+                const fac = (typeof getEffectiveFaculty === 'function') ? getEffectiveFaculty() : [];
+                fac.forEach(f => {
+                    const ph = f.whatsapp || f.mobile || f.phone || '';
+                    if (ph) addRec(f.name, ph, f.designation || f.department || 'Instructor');
+                });
+                return out;
+            }
+
+            if (group === 'previous') {
+                const arch = (typeof getStudentArchive === 'function') ? getStudentArchive() : (JSON.parse(localStorage.getItem('iti_madhubani_st_archive_v51') || '{}'));
+                Object.keys(arch || {}).forEach(yr => {
+                    const rows = Array.isArray(arch[yr]) ? arch[yr] : [];
+                    rows.forEach(r => {
+                        const ph = r.mobile || r.Mobile || r.phone || r.Phone || r.whatsapp || r.WhatsApp || r['Mobile No'] || r['Phone No'] || '';
+                        const nm = r.name || r.Name || r['Student Name'] || r.trainee || 'Student';
+                        addRec(nm, ph, `${yr} • ${r.trade || r.Trade || ''}`);
+                    });
+                });
+                return out;
+            }
+
+            // Current or Trade-wise running batch students
+            const cs = (typeof getCustomStudents === 'function') ? getCustomStudents() : (JSON.parse(localStorage.getItem('iti_madhubani_custom_students_v13') || '{}'));
+            Object.keys(cs || {}).forEach(tKey => {
+                if (group === 'trade' && tradeFilter && tKey.toLowerCase() !== tradeFilter.toLowerCase()) return;
+                const rows = Array.isArray(cs[tKey]) ? cs[tKey] : [];
+                rows.forEach(r => {
+                    const ph = r.mobile || r.phone || r.whatsapp || r.Mobile || r.Phone || '';
+                    const nm = r.name || r.Name || r.roll || 'Student';
+                    addRec(nm, ph, tKey.toUpperCase());
+                });
+            });
+            return out;
+        }
+
+        function v67GetSentMap() {
+            try { return JSON.parse(sessionStorage.getItem(V67_SENT_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function v67MarkSent(phone) {
+            const m = v67GetSentMap();
+            m[phone] = true;
+            sessionStorage.setItem(V67_SENT_KEY, JSON.stringify(m));
+            const badge = document.getElementById(`v67-sent-${phone}`);
+            if (badge) { badge.classList.remove('hidden'); }
+        }
+
+        function v67SendOne(phone, name) {
+            const msg = (document.getElementById('v67CommonMsg')?.value || '').trim();
+            if (!msg) { alert('कृपया पहले Message बॉक्स में संदेश लिखें।'); return; }
+            const sender = v67GetWaSender();
+            const fullMsg = sender ? `${msg}\n\n— Govt. ITI Madhubani Sadar (+${sender})` : msg;
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(fullMsg)}`;
+            window.open(url, '_blank');
+            v67MarkSent(phone);
+        }
+
+        function v67CopyNumbers() {
+            const grp = document.getElementById('v67GroupSelect')?.value || 'current';
+            const tr = document.getElementById('v67TradeSelect')?.value || 'fitter';
+            const list = v67GetRecipients(grp, tr);
+            if (!list.length) { alert('इस ग्रुप में कोई WhatsApp नंबर नहीं मिला।'); return; }
+            const txt = list.map(r => r.phone).join(', ');
+            navigator.clipboard?.writeText(txt).then(() => {
+                if (typeof showToast === 'function') showToast(`✓ ${list.length} numbers copied!`);
+            }).catch(() => prompt('Copy these numbers:', txt));
+        }
+
+        function v67ExportCSV() {
+            const grp = document.getElementById('v67GroupSelect')?.value || 'current';
+            const tr = document.getElementById('v67TradeSelect')?.value || 'fitter';
+            const list = v67GetRecipients(grp, tr);
+            if (!list.length) { alert('इस ग्रुप में कोई WhatsApp नंबर नहीं मिला।'); return; }
+            const csv = 'Name,WhatsApp,Group\n' + list.map(r => `"${(r.name||'').replace(/"/g,'""')}",${r.phone},"${(r.tag||'').replace(/"/g,'""')}"`).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `ITI_WhatsApp_${grp}_${tr}.csv`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function v67RenderBulkList() {
+            const grp = document.getElementById('v67GroupSelect')?.value || 'current';
+            const trWrap = document.getElementById('v67TradeWrap');
+            if (trWrap) trWrap.classList.toggle('hidden', grp !== 'trade');
+            const tr = document.getElementById('v67TradeSelect')?.value || 'fitter';
+            const list = v67GetRecipients(grp, tr);
+            const sentMap = v67GetSentMap();
+            const countEl = document.getElementById('v67CountBadge');
+            if (countEl) countEl.innerText = `${list.length} Numbers`;
+            const box = document.getElementById('v67ListWrap');
+            if (!box) return;
+            if (!list.length) {
+                box.innerHTML = `<div class="p-4 text-center text-xs text-stone-500 bg-stone-50 rounded-lg border border-dashed">इस ग्रुप में अभी कोई WhatsApp नंबर नहीं मिला। Excel में Mobile column चेक करें या नीचे Instructor Numbers सेट करें।</div>`;
+                return;
+            }
+            box.innerHTML = list.map((r, i) => `
+                <div class="flex items-center justify-between gap-2 p-2 bg-white border border-stone-200 rounded-lg text-xs">
+                    <div class="min-w-0">
+                        <div class="font-bold text-emerald-950 truncate">${i + 1}. ${r.name} <span id="v67-sent-${r.phone}" class="${sentMap[r.phone] ? '' : 'hidden'} ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">✓ Sent</span></div>
+                        <div class="text-[10px] text-stone-500">+${r.phone} ${r.tag ? '• ' + r.tag : ''}</div>
+                    </div>
+                    <button type="button" onclick="v67SendOne('${r.phone}','${(r.name||'').replace(/'/g,'')}')" class="bg-green-600 hover:bg-green-500 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] flex-shrink-0">
+                        <i class="fab fa-whatsapp mr-1"></i> Send
+                    </button>
+                </div>`).join('');
+        }
+
+        function v67OpenBulkWhatsAppManager() {
+            const body = document.getElementById('dashboardBody');
+            if (!body) return;
+            const sender = v67GetWaSender();
+            const fac = (typeof getEffectiveFaculty === 'function') ? getEffectiveFaculty() : [];
+
+            body.innerHTML = `
+                <div class="space-y-5 text-xs pb-16">
+                    <!-- Section 1: Bulk Message Sender -->
+                    <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h3 class="text-sm font-black text-emerald-950"><i class="fab fa-whatsapp text-green-600 mr-1.5"></i> Bulk WhatsApp Broadcast</h3>
+                            <span id="v67CountBadge" class="bg-emerald-900 text-amber-300 font-bold px-2.5 py-1 rounded-full text-[10px]">0 Numbers</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="font-bold text-[11px] text-stone-700 block mb-1">Select Group</label>
+                                <select id="v67GroupSelect" onchange="v67RenderBulkList()" class="w-full border rounded-lg px-2.5 py-2 bg-white font-bold">
+                                    <option value="current">Current All Students (Running Batch)</option>
+                                    <option value="previous">Previous Year All Students (Archive)</option>
+                                    <option value="trade">Trade-wise Students</option>
+                                    <option value="instructors">Instructors / Faculty</option>
+                                </select>
+                            </div>
+                            <div id="v67TradeWrap" class="hidden">
+                                <label class="font-bold text-[11px] text-stone-700 block mb-1">Select Trade</label>
+                                <select id="v67TradeSelect" onchange="v67RenderBulkList()" class="w-full border rounded-lg px-2.5 py-2 bg-white font-bold">
+                                    <option value="fitter">Fitter</option>
+                                    <option value="electrician">Electrician</option>
+                                    <option value="electronics">Electronic Mechanic</option>
+                                    <option value="ictsm">ICTSM</option>
+                                    <option value="diesel">Diesel Mechanic</option>
+                                    <option value="welder">Welder</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-bold text-[11px] text-stone-700 block mb-1">Common Message</label>
+                            <textarea id="v67CommonMsg" rows="3" placeholder="यहाँ अपना Common WhatsApp Message लिखें (Exam date, Placement drive, Notice, Holiday...)" class="w-full border rounded-lg px-3 py-2 bg-white text-xs"></textarea>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="v67CopyNumbers()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]"><i class="fas fa-copy mr-1"></i> Copy All Numbers</button>
+                            <button type="button" onclick="v67ExportCSV()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]"><i class="fas fa-file-csv mr-1"></i> Export CSV</button>
+                        </div>
+                        <div id="v67ListWrap" class="space-y-1.5 max-h-72 overflow-y-auto pt-1"></div>
+                    </div>
+
+                    <!-- Section 2: Admin Settings — Sender Number & All Instructor Numbers -->
+                    <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-3">
+                        <h3 class="text-sm font-black text-amber-950"><i class="fas fa-cog text-emerald-800 mr-1.5"></i> Sender &amp; Instructor WhatsApp Numbers (Admin Settings)</h3>
+                        <div class="bg-white border border-amber-200 rounded-lg p-3 space-y-2">
+                            <label class="font-bold text-[11px] text-emerald-950 block">My Sender WhatsApp Number (मैसेज के नीचे Signature में जुड़ेगा)</label>
+                            <div class="flex flex-wrap gap-2">
+                                <input id="v67SenderInput" value="${sender}" placeholder="91XXXXXXXXXX" class="flex-1 min-w-[160px] border rounded-lg px-2.5 py-1.5 bg-white font-mono">
+                                <button type="button" onclick="v67SaveWaSender()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">Save Sender</button>
+                            </div>
+                            <div id="v67SenderStatus" class="text-[10px] font-bold text-emerald-700">${sender ? 'Active Sender: +' + sender : 'Not set'}</div>
+                        </div>
+
+                        <div class="bg-white border border-amber-200 rounded-lg p-3 space-y-2">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <span class="font-bold text-[11px] text-emerald-950">All Instructors WhatsApp Numbers (${fac.length})</span>
+                                <button type="button" onclick="v67SaveAllInstructorNumbers()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1 rounded text-[11px]"><i class="fas fa-save mr-1"></i> Save &amp; Sync All</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                                ${fac.map((f, i) => `
+                                    <div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded px-2 py-1.5">
+                                        <div class="flex-1 min-w-0">
+                                            <div class="font-bold text-[11px] text-emerald-950 truncate">${f.name || 'Instructor'}</div>
+                                            <div class="text-[9px] text-stone-500 truncate">${f.designation || ''}</div>
+                                        </div>
+                                        <input id="v67-inst-wa-${i}" value="${f.whatsapp || f.mobile || f.phone || ''}" placeholder="91XXXXXXXXXX" class="w-28 border rounded px-1.5 py-1 bg-white font-mono text-[10px]">
+                                    </div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            v67RenderBulkList();
+        }
+
+        function v67InjectTabBtn() {
+            const tabs = document.getElementById('dashTabsBar');
+            if (!tabs || document.getElementById('v67WaTabBtn')) return;
+            if (typeof activeSession !== 'undefined' && activeSession && activeSession.role !== 'trade') {
+                const btn = document.createElement('button');
+                btn.id = 'v67WaTabBtn';
+                btn.type = 'button';
+                btn.className = 'px-3 py-2 text-xs font-bold rounded-t-lg whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-green-100 border border-b-0 border-stone-300';
+                btn.innerHTML = '<i class="fab fa-whatsapp text-green-600 mr-1"></i> Bulk WhatsApp';
+                btn.onclick = () => v67OpenBulkWhatsAppManager();
+                tabs.appendChild(btn);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const dm = document.getElementById('dashboardModal');
+            if (dm) {
+                new MutationObserver(() => {
+                    if (!dm.classList.contains('hidden')) setTimeout(v67InjectTabBtn, 200);
+                }).observe(dm, { attributes: true, attributeFilter: ['class'] });
+            }
+        });
+    </script>
 </body>
 </html>
