@@ -3698,6 +3698,12 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
                 return;
             }
             if (dashModal && !dashModal.classList.contains('hidden')) {
+                const dashInner = dashModal.firstElementChild;
+                if (dashInner && dashInner.classList.contains('v70-detail-mode')) {
+                    if (typeof window.v70ShowMenu === 'function') window.v70ShowMenu(false);
+                    try { history.pushState({ itiDashMenu: true }, '', window.location.href); } catch (err) {}
+                    return;
+                }
                 dashModal.classList.add('hidden');
                 activeSession = null;
                 if (typeof renderSite === 'function') renderSite();
