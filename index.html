@@ -6134,5 +6134,252 @@ Ab dusre phone par page refresh karke check karein.`);
             });
         })();
     </script>
+
+    <script id="v65TradeEnquiryQAJS">
+        // ===== v65: Trade-wise Enquiry Q&A + Admin Audit + Masked WhatsApp Relay =====
+        const V65_ENQ_KEY = 'iti_admissions_v40';
+        const V65_ENQ_FB_PATH = 'itiPortal/admissions';
+        const V65_WA_CFG_KEY = 'iti_v65_wa_relay_cfg';
+
+        function v65GetEnquiries() {
+            try { return JSON.parse(localStorage.getItem(V65_ENQ_KEY) || '[]'); } catch (e) { return []; }
+        }
+        async function v65SaveEnquiries(list) {
+            localStorage.setItem(V65_ENQ_KEY, JSON.stringify(list));
+            if (typeof fbSet === 'function') await fbSet(V65_ENQ_FB_PATH, list);
+        }
+        async function v65SyncEnquiriesFromFB() {
+            if (typeof fbGet !== 'function') return v65GetEnquiries();
+            const remote = await fbGet(V65_ENQ_FB_PATH);
+            if (Array.isArray(remote)) {
+                localStorage.setItem(V65_ENQ_KEY, JSON.stringify(remote));
+                return remote;
+            }
+            return v65GetEnquiries();
+        }
+        function v65GetWaConfig() {
+            try { return JSON.parse(localStorage.getItem(V65_WA_CFG_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function v65SaveWaConfig(num, webhook) {
+            const cfg = { number: (num || '').replace(/\D/g, ''), webhook: (webhook || '').trim() };
+            localStorage.setItem(V65_WA_CFG_KEY, JSON.stringify(cfg));
+            if (typeof fbSet === 'function') fbSet('itiPortal/waRelayConfig', cfg);
+            return cfg;
+        }
+        function v65NormTrade(str) {
+            const s = String(str || '').toLowerCase();
+            if (s.includes('fitter')) return 'fitter';
+            if (s.includes('electrician')) return 'electrician';
+            if (s.includes('electronic')) return 'electronics';
+            if (s.includes('ictsm')) return 'ictsm';
+            if (s.includes('diesel')) return 'diesel';
+            if (s.includes('welder')) return 'welder';
+            return 'general';
+        }
+
+        // Enhance submitAdmissionEnquiry so every new enquiry gets a Ticket ID, Question field,
+        // Firebase sync, and optional masked WhatsApp Webhook relay (students NEVER see the number!)
+        window.addEventListener('DOMContentLoaded', () => {
+            // Add Question textarea & Check Status tab inside #admissionModal if present
+            const admForm = document.querySelector('#admissionModal form');
+            if (admForm && !document.getElementById('admQuestion')) {
+                const qWrap = document.createElement('div');
+                qWrap.innerHTML = `<textarea id="admQuestion" rows="2" placeholder="अपना सवाल / Enquiry लिखें (e.g., Admission date, fees, seat availability...)" class="w-full border rounded-lg px-3 py-2 text-xs"></textarea>`;
+                const docInp = document.getElementById('admDocUrl');
+                if (docInp && docInp.parentElement) admForm.insertBefore(qWrap, docInp.parentElement);
+                else admForm.appendChild(qWrap);
+            }
+            // Add "Check My Enquiry Answer" button inside #admissionModal
+            const admModalBody = document.querySelector('#admissionModal > div');
+            if (admModalBody && !document.getElementById('v65StudentStatusWrap')) {
+                const stWrap = document.createElement('div');
+                stWrap.id = 'v65StudentStatusWrap';
+                stWrap.className = 'mt-3 pt-3 border-t border-stone-200 text-xs space-y-2';
+                stWrap.innerHTML = `
+                    <div class="font-bold text-emerald-950"><i class="fas fa-search mr-1 text-amber-600"></i> पहले पूछे गए सवाल का जवाब देखें (Track Answer)</div>
+                    <div class="flex gap-2">
+                        <input id="v65LookupMobile" type="tel" placeholder="अपना Mobile No. या Ticket ID डालें" class="flex-1 border rounded-lg px-2.5 py-1.5 text-xs">
+                        <button type="button" onclick="v65LookupStudentAnswer()" class="bg-emerald-900 text-white font-bold px-3 py-1.5 rounded-lg text-xs">Check</button>
+                    </div>
+                    <div id="v65LookupResult" class="hidden space-y-2 max-h-48 overflow-y-auto"></div>`;
+                admModalBody.appendChild(stWrap);
+            }
+
+            // Override submitAdmissionEnquiry cleanly
+            if (typeof window.submitAdmissionEnquiry === 'function' && !window._v65SubWrapped) {
+                window.submitAdmissionEnquiry = async function(e) {
+                    e.preventDefault();
+                    const ticketId = 'ENQ-' + String(Date.now()).slice(-6);
+                    const rec = {
+                        id: ticketId,
+                        name: (document.getElementById('admName')?.value || '').trim(),
+                        mobile: (document.getElementById('admMobile')?.value || '').trim(),
+                        trade: (document.getElementById('admTrade')?.value || 'General'),
+                        tradeKey: v65NormTrade(document.getElementById('admTrade')?.value),
+                        question: (document.getElementById('admQuestion')?.value || '').trim(),
+                        docUrl: (document.getElementById('admDocUrl')?.value || '').trim(),
+                        status: 'Pending',
+                        answer: '',
+                        answeredBy: '',
+                        answeredAt: '',
+                        ts: new Date().toISOString()
+                    };
+                    const list = await v65SyncEnquiriesFromFB();
+                    list.unshift(rec);
+                    await v65SaveEnquiries(list);
+
+                    // Silent backend WhatsApp relay (if webhook URL configured) — number is NEVER shown to students!
+                    const waCfg = v65GetWaConfig();
+                    if (waCfg.webhook) {
+                        try {
+                            fetch(waCfg.webhook, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ ticketId: rec.id, name: rec.name, mobile: rec.mobile, trade: rec.trade, question: rec.question })
+                            }).catch(() => {});
+                        } catch (err) {}
+                    }
+
+                    const pb = document.getElementById('admProgBar');
+                    if (pb) pb.style.width = '100%';
+                    const msg = document.getElementById('admSuccessMsg');
+                    if (msg) {
+                        msg.innerHTML = `✓ आपकी enquiry दर्ज हो गई है! <strong>Ticket ID: ${ticketId}</strong><br>संबंधित ट्रेड के शिक्षक/प्रशासन का जवाब आप नीचे <em>Track Answer</em> से देख सकेंगे।`;
+                        msg.classList.remove('hidden');
+                    }
+                    if (typeof showToast === 'function') showToast(`✓ Enquiry Submitted (${ticketId})`);
+                    e.target.reset();
+                };
+                window._v65SubWrapped = true;
+            }
+
+            // Inject Enquiries tab into BOTH Trade Instructor & Admin/Principal Dashboards
+            const dm = document.getElementById('dashboardModal');
+            if (dm) {
+                new MutationObserver(() => {
+                    if (!dm.classList.contains('hidden')) setTimeout(v65InjectEnquiryTab, 180);
+                }).observe(dm, { attributes: true, attributeFilter: ['class'] });
+            }
+        });
+
+        async function v65LookupStudentAnswer() {
+            const q = (document.getElementById('v65LookupMobile')?.value || '').trim().toLowerCase();
+            const resBox = document.getElementById('v65LookupResult');
+            if (!q || !resBox) return;
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = '<div class="text-stone-500 text-[11px]">खोजा जा रहा है...</div>';
+            const list = await v65SyncEnquiriesFromFB();
+            const found = list.filter(r =>
+                String(r.mobile || '').toLowerCase().includes(q) ||
+                String(r.id || '').toLowerCase() === q
+            );
+            if (!found.length) {
+                resBox.innerHTML = '<div class="text-red-600 text-[11px] font-semibold">इस Mobile No. या Ticket ID से कोई enquiry नहीं मिली।</div>';
+                return;
+            }
+            resBox.innerHTML = found.map(r => `
+                <div class="p-2.5 rounded-lg border ${r.answer ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'} text-[11px] space-y-1">
+                    <div class="flex justify-between font-bold">
+                        <span>${r.id || ''} • ${r.trade || ''}</span>
+                        <span class="${r.answer ? 'text-emerald-700' : 'text-amber-700'}">${r.answer ? '✓ Answered' : '⏳ Pending'}</span>
+                    </div>
+                    <div><strong>सवाल:</strong> ${r.question || '(Admission Enquiry)'}</div>
+                    ${r.answer
+                        ? `<div class="bg-white border border-emerald-200 rounded p-2 text-emerald-950"><strong>जवाब:</strong> ${r.answer}<div class="text-[10px] text-stone-500 mt-0.5">— ${r.answeredBy || 'ITI Staff'} (${r.answeredAt || ''})</div></div>`
+                        : `<div class="text-amber-800 italic">संबंधित ट्रेड शिक्षक द्वारा जल्द ही जवाब दिया जाएगा।</div>`
+                    }
+                </div>`).join('');
+        }
+
+        function v65InjectEnquiryTab() {
+            const tabs = document.getElementById('dashboardTabs');
+            if (!tabs || document.getElementById('v65EnqTabBtn')) return;
+            const btn = document.createElement('button');
+            btn.id = 'v65EnqTabBtn';
+            btn.type = 'button';
+            btn.className = 'px-3 py-2 text-xs font-bold rounded-t-lg whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-amber-100 border border-b-0 border-stone-300';
+            btn.innerHTML = '<i class="fas fa-comments text-amber-600 mr-1"></i> Enquiries Q&amp;A';
+            btn.onclick = () => v65OpenEnquiriesManager();
+            tabs.appendChild(btn);
+        }
+
+        async function v65OpenEnquiriesManager() {
+            const body = document.getElementById('dashboardBody');
+            if (!body) return;
+            body.innerHTML = '<div class="p-6 text-center text-xs text-stone-500">Enquiries लोड हो रही हैं...</div>';
+            const all = await v65SyncEnquiriesFromFB();
+            const isTrade = (typeof activeSession !== 'undefined' && activeSession && activeSession.role === 'trade');
+            const myTradeKey = isTrade ? (activeSession.tradeKey || v65NormTrade(activeSession.label)) : null;
+            const shown = isTrade
+                ? all.map((r, idx) => ({ r, idx })).filter(x => (x.r.tradeKey || v65NormTrade(x.r.trade)) === myTradeKey)
+                : all.map((r, idx) => ({ r, idx }));
+            const waCfg = v65GetWaConfig();
+
+            const waPanelHtml = isTrade ? '' : `
+                <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 space-y-2">
+                    <div class="font-bold text-emerald-950"><i class="fab fa-whatsapp text-emerald-600 mr-1"></i> Private WhatsApp Relay Settings (सिर्फ Admin के लिए — छात्रों को नंबर नहीं दिखेगा)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input id="v65WaNum" value="${waCfg.number || ''}" placeholder="Admin WhatsApp No. (e.g., 91XXXXXXXXXX)" class="border rounded px-2.5 py-1.5 bg-white text-xs">
+                        <input id="v65WaWebhook" value="${waCfg.webhook || ''}" placeholder="Optional Webhook URL (Make/Zapier/API)" class="border rounded px-2.5 py-1.5 bg-white text-xs font-mono">
+                    </div>
+                    <button type="button" onclick="v65SaveWaConfig(document.getElementById('v65WaNum').value, document.getElementById('v65WaWebhook').value); showToast('✓ WhatsApp Relay Saved (Hidden from students)');" class="bg-emerald-900 text-white font-bold px-3 py-1 rounded text-[11px]">Save WhatsApp Settings</button>
+                </div>`;
+
+            body.innerHTML = `
+                <div class="space-y-4 text-xs pb-16">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h3 class="text-sm font-black text-emerald-950">
+                            <i class="fas fa-comments text-amber-500 mr-1"></i>
+                            ${isTrade ? `My Trade Enquiries (${myTradeKey.toUpperCase()})` : 'All Trade Enquiries & Full Answer Audit'} — (${shown.length})
+                        </h3>
+                        <button type="button" onclick="v65OpenEnquiriesManager()" class="bg-stone-200 hover:bg-stone-300 px-3 py-1 rounded font-bold text-[11px]"><i class="fas fa-sync mr-1"></i> Refresh</button>
+                    </div>
+                    ${waPanelHtml}
+                    ${!shown.length ? `<div class="p-6 text-center bg-stone-50 border rounded-xl text-stone-500">अभी कोई enquiry नहीं है।</div>` : shown.map(({ r, idx }) => `
+                        <div class="bg-white border ${r.answer ? 'border-emerald-300' : 'border-amber-300'} rounded-xl p-3.5 space-y-2 shadow-sm">
+                            <div class="flex flex-wrap justify-between gap-2">
+                                <div>
+                                    <span class="font-black text-emerald-950">${r.name || 'Student'}</span>
+                                    <span class="ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${r.trade || 'General'}</span>
+                                    <span class="ml-1 text-[10px] text-stone-500">${r.id || ''}</span>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${r.answer ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-emerald-950'}">${r.answer ? '✓ Answered' : '⏳ Pending'}</span>
+                            </div>
+                            <div class="text-[11px] text-stone-700"><strong>सवाल:</strong> ${r.question || '(Admission Enquiry)'}</div>
+                            <div class="text-[10px] text-stone-500">Mobile: <strong>${r.mobile || '-'}</strong> | Date: ${r.ts ? new Date(r.ts).toLocaleString('en-IN') : '-'} ${r.docUrl ? `| <a href="${r.docUrl}" target="_blank" class="text-blue-600 underline font-bold">View Document</a>` : ''}</div>
+                            ${r.answer ? `<div class="bg-emerald-50 border border-emerald-200 rounded p-2 text-[11px]"><strong>दिया गया जवाब:</strong> ${r.answer}<div class="text-[10px] text-emerald-800 font-semibold mt-0.5">Answered by: ${r.answeredBy || '-'} (${r.answeredAt || ''})</div></div>` : ''}
+                            <div class="space-y-1.5 pt-1">
+                                <textarea id="v65Ans-${idx}" rows="2" placeholder="यहाँ अपना जवाब लिखें..." class="w-full border rounded-lg px-2.5 py-1.5 text-xs">${r.answer || ''}</textarea>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="v65SubmitAnswer(${idx})" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded text-[11px]"><i class="fas fa-paper-plane mr-1"></i> Save &amp; Publish Answer</button>
+                                    ${!isTrade ? `<button type="button" onclick="v65DeleteEnquiry(${idx})" class="bg-red-100 text-red-700 hover:bg-red-200 font-bold px-3 py-1.5 rounded text-[11px]">Delete</button>` : ''}
+                                </div>
+                            </div>
+                        </div>`).join('')}
+                </div>`;
+        }
+
+        async function v65SubmitAnswer(idx) {
+            const ans = (document.getElementById(`v65Ans-${idx}`)?.value || '').trim();
+            if (!ans) { alert('कृपया पहले जवाब लिखें।'); return; }
+            const list = await v65SyncEnquiriesFromFB();
+            if (!list[idx]) return;
+            const by = (typeof activeSession !== 'undefined' && activeSession) ? (activeSession.label || activeSession.username || activeSession.role) : 'Admin';
+            list[idx].answer = ans;
+            list[idx].status = 'Answered';
+            list[idx].answeredBy = by;
+            list[idx].answeredAt = new Date().toLocaleString('en-IN');
+            await v65SaveEnquiries(list);
+            if (typeof showToast === 'function') showToast('✓ Answer Published & Live Synced!');
+            v65OpenEnquiriesManager();
+        }
+
+        async function v65DeleteEnquiry(idx) {
+            const list = await v65SyncEnquiriesFromFB();
+            list.splice(idx, 1);
+            await v65SaveEnquiries(list);
+            v65OpenEnquiriesManager();
+        }
+    </script>
 </body>
 </html>
