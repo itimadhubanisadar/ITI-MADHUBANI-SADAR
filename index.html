@@ -270,11 +270,88 @@
             display: none !important;
         }
         /* Extra safe bottom padding inside dashboard content so buttons always scroll cleanly */
-        #dashboardBody {
+        #dashBody {
             padding-bottom: 5rem !important;
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+    <style id="v70VerticalDashMenuCSS">
+        /* ===== v70: Vertical Menu -> 3rd Screen Dashboard Navigation ===== */
+        #dashboardModal .v70-menu-mode #dashTabsBar {
+            display: flex !important;
+            flex-direction: column !important;
+            flex-wrap: nowrap !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            flex: 1 1 auto !important;
+            padding: 14px 14px 90px 14px !important;
+            gap: 10px !important;
+            background: #f8fafc !important;
+            border-bottom: none !important;
+        }
+        #dashboardModal .v70-menu-mode #dashTabsBar > button {
+            width: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            text-align: left !important;
+            padding: 14px 16px !important;
+            border-radius: 14px !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-bottom: 1.5px solid #e2e8f0 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            font-size: 13.5px !important;
+            font-weight: 800 !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease !important;
+        }
+        #dashboardModal .v70-menu-mode #dashTabsBar > button:hover,
+        #dashboardModal .v70-menu-mode #dashTabsBar > button:active {
+            border-color: #0d9488 !important;
+            background: #f0fdfa !important;
+            transform: scale(0.985) !important;
+        }
+        #dashboardModal .v70-menu-mode #dashTabsBar > button::after {
+            content: '›';
+            font-size: 20px;
+            font-weight: 900;
+            color: #94a3b8;
+            line-height: 1;
+            margin-left: 10px;
+        }
+        #dashboardModal .v70-menu-mode #dashBody {
+            display: none !important;
+        }
+        #dashboardModal .v70-detail-mode #dashTabsBar {
+            display: none !important;
+        }
+        #dashboardModal .v70-detail-mode #dashBody {
+            display: block !important;
+            animation: v60SlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #v70BackToMenuBtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 6px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        #v70BackToMenuBtn:hover {
+            background: rgba(255, 255, 255, 0.26);
+        }
+        #v70BackToMenuBtn.hidden {
+            display: none !important;
+        }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -5559,7 +5636,7 @@ Ab dusre phone par page refresh karke check karein.`);
         }
 
         function openStoriesTimelineManagerV62() {
-            const body = document.getElementById('dashboardBody');
+            const body = document.getElementById('dashBody');
             if (!body) return;
             const stories = getEffectiveStoriesV62();
             const timeline = getEffectiveTimelineV62();
@@ -5902,7 +5979,7 @@ Ab dusre phone par page refresh karke check karein.`);
                 const _origMgr = window.openStoriesTimelineManagerV62;
                 window.openStoriesTimelineManagerV62 = function() {
                     _origMgr();
-                    const body = document.getElementById('dashboardBody');
+                    const body = document.getElementById('dashBody');
                     if (!body || document.getElementById('v63ExportToolbar')) return;
                     const stories = getEffectiveStoriesV62();
                     const tb = document.createElement('div');
@@ -6304,7 +6381,7 @@ Ab dusre phone par page refresh karke check karein.`);
         }
 
         async function v65OpenEnquiriesManager() {
-            const body = document.getElementById('dashboardBody');
+            const body = document.getElementById('dashBody');
             if (!body) return;
             body.innerHTML = '<div class="p-6 text-center text-xs text-stone-500">Enquiries लोड हो रही हैं...</div>';
             const all = await v65SyncEnquiriesFromFB();
@@ -6547,7 +6624,7 @@ Ab dusre phone par page refresh karke check karein.`);
         }
 
         function v67OpenBulkWhatsAppManager() {
-            const body = document.getElementById('dashboardBody');
+            const body = document.getElementById('dashBody');
             if (!body) return;
             const sender = v67GetWaSender();
             const fac = (typeof getEffectiveFaculty === 'function') ? getEffectiveFaculty() : [];
@@ -6648,6 +6725,91 @@ Ab dusre phone par page refresh karke check karein.`);
                 }).observe(dm, { attributes: true, attributeFilter: ['class'] });
             }
         });
+    </script>
+
+    <script id="v70VerticalDashMenuJS">
+        // ===== v70: Vertical Menu (2nd Tab) -> Selected Option (3rd Tab) for ALL Logins =====
+        (function() {
+            const modal = document.getElementById('dashboardModal');
+            if (!modal) return;
+            const inner = modal.firstElementChild;
+            const tabsBar = document.getElementById('dashTabsBar');
+            const dashTitle = document.getElementById('dashTitle');
+            const headerLeft = dashTitle ? dashTitle.parentElement : null;
+            let _v70InDetail = false;
+            let _v70HistoryPushed = false;
+
+            // Add a clean "← Menu" button in dashboard header when viewing 3rd screen
+            let backBtn = document.getElementById('v70BackToMenuBtn');
+            if (!backBtn && headerLeft && headerLeft.parentElement) {
+                backBtn = document.createElement('button');
+                backBtn.id = 'v70BackToMenuBtn';
+                backBtn.type = 'button';
+                backBtn.className = 'hidden';
+                backBtn.innerHTML = '<i class="fas fa-arrow-left"></i> Menu';
+                backBtn.onclick = () => v70ShowMenu(true);
+                headerLeft.parentElement.insertBefore(backBtn, headerLeft);
+            }
+
+            function v70ShowMenu(fromUser) {
+                _v70InDetail = false;
+                if (inner) {
+                    inner.classList.add('v70-menu-mode');
+                    inner.classList.remove('v70-detail-mode');
+                }
+                if (backBtn) backBtn.classList.add('hidden');
+                if (fromUser && _v70HistoryPushed) {
+                    _v70HistoryPushed = false;
+                    try { history.back(); } catch (e) {}
+                }
+            }
+
+            function v70ShowDetail() {
+                _v70InDetail = true;
+                if (inner) {
+                    inner.classList.remove('v70-menu-mode');
+                    inner.classList.add('v70-detail-mode');
+                }
+                if (backBtn) backBtn.classList.remove('hidden');
+                if (!_v70HistoryPushed) {
+                    try {
+                        history.pushState({ itiDashDetail: true }, '', window.location.href);
+                        _v70HistoryPushed = true;
+                    } catch (e) {}
+                }
+            }
+
+            // Whenever any option button inside #dashTabsBar is clicked, open the 3rd screen!
+            if (tabsBar) {
+                tabsBar.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button');
+                    if (!btn) return;
+                    setTimeout(v70ShowDetail, 20);
+                });
+            }
+
+            // Whenever dashboard opens after login, ALWAYS land on the clean vertical Menu (2nd screen)
+            const obs = new MutationObserver(() => {
+                if (!modal.classList.contains('hidden')) {
+                    v70ShowMenu(false);
+                } else {
+                    _v70InDetail = false;
+                    _v70HistoryPushed = false;
+                }
+            });
+            obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+            // Phone Back button returns from 3rd screen -> 2nd Vertical Menu
+            window.addEventListener('popstate', () => {
+                if (!modal.classList.contains('hidden') && _v70InDetail) {
+                    _v70HistoryPushed = false;
+                    v70ShowMenu(false);
+                }
+            });
+
+            window.v70ShowMenu = v70ShowMenu;
+            window.v70ShowDetail = v70ShowDetail;
+        })();
     </script>
 </body>
 </html>
