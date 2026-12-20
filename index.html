@@ -5638,7 +5638,7 @@ Ab dusre phone par page refresh karke check karein.`);
 
         // Inject "Stories & Timeline" tab inside Leadership/Admin dashboard tabs automatically
         function injectStoriesTabBtnV62() {
-            const tabs = document.getElementById('dashboardTabs');
+            const tabs = document.getElementById('dashTabsBar');
             if (!tabs || document.getElementById('v62StoriesTabBtn')) return;
             if (typeof activeSession !== 'undefined' && activeSession && activeSession.role !== 'trade') {
                 const btn = document.createElement('button');
@@ -6292,7 +6292,7 @@ Ab dusre phone par page refresh karke check karein.`);
         }
 
         function v65InjectEnquiryTab() {
-            const tabs = document.getElementById('dashboardTabs');
+            const tabs = document.getElementById('dashTabsBar');
             if (!tabs || document.getElementById('v65EnqTabBtn')) return;
             const btn = document.createElement('button');
             btn.id = 'v65EnqTabBtn';
@@ -6315,7 +6315,7 @@ Ab dusre phone par page refresh karke check karein.`);
                 : all.map((r, idx) => ({ r, idx }));
             const waCfg = v65GetWaConfig();
 
-            const waPanelHtml = isTrade ? '' : `
+            const waPanelHtml = ''; const _unusedWa = `
                 <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 space-y-2">
                     <div class="font-bold text-emerald-950"><i class="fab fa-whatsapp text-emerald-600 mr-1"></i> Private WhatsApp Relay Settings (सिर्फ Admin के लिए — छात्रों को नंबर नहीं दिखेगा)</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
