@@ -162,6 +162,96 @@
         body.v40-dark .v49-pulse-card { background: rgba(19, 33, 28, 0.92); border-color: rgba(110,231,183,0.18); }
         body.v40-dark .v49-cal-day { background: #13211c; border-color: #243b33; color: #d5e3dd; }
     </style>
+
+    <style id="v60DualThemeAndAppStyles">
+        /* ===== v60: SEPARATE THEME FOR INSTALLED APP (Royal Sapphire Blue) ===== */
+        body.iti-app-mode {
+            background-color: #f1f5f9 !important;
+            padding-bottom: 72px !important;
+        }
+        body.iti-app-mode .theme-deep-green {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%) !important;
+        }
+        body.iti-app-mode .theme-emerald-nav {
+            background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 100%) !important;
+        }
+        body.iti-app-mode .hero-pattern {
+            background-color: #0f172a !important;
+            background-image: radial-gradient(rgba(56, 189, 248, 0.22) 1px, transparent 1px),
+                              linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0284c7 100%) !important;
+            background-size: 22px 22px, 100% 100% !important;
+        }
+        /* Hide heavy desktop top navbar in App Mode — use clean App Bottom Bar instead */
+        body.iti-app-mode nav.sticky {
+            display: none !important;
+        }
+        /* App Mode Bottom Navigation Bar styling (Royal Sapphire Blue) */
+        body.iti-app-mode #v40BottomNav {
+            background: rgba(15, 23, 42, 0.96) !important;
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(56, 189, 248, 0.25) !important;
+            color: #cbd5e1 !important;
+            padding-top: 8px !important;
+            padding-bottom: 10px !important;
+        }
+        body.iti-app-mode #v40BottomNav a.active-app-tab,
+        body.iti-app-mode #v40BottomNav a:first-child {
+            color: #38bdf8 !important;
+        }
+        /* App Mode Accent Cards & Rounded Native Feel */
+        body.iti-app-mode section > div {
+            border-radius: 16px;
+        }
+        body.iti-app-mode .bg-emerald-900,
+        body.iti-app-mode .bg-emerald-950 {
+            background-color: #1e3a8a !important;
+        }
+        body.iti-app-mode .text-emerald-950,
+        body.iti-app-mode .text-emerald-900 {
+            color: #0f172a !important;
+        }
+        /* Smooth Slide-In Animation for Full-Screen App Tabs (#infoModal) */
+        @keyframes v60SlideUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #infoModal:not(.hidden) > div {
+            animation: v60SlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* Native Press Feedback */
+        button:active, a:active {
+            transform: scale(0.97);
+            transition: transform 0.08s ease;
+        }
+        /* Theme Switcher Pill (top-right subtle badge) */
+        #v60ThemeBadge {
+            position: fixed;
+            bottom: 68px;
+            right: 12px;
+            z-index: 9975;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        @media (min-width: 768px) {
+            #v60ThemeBadge { bottom: 16px; right: 16px; }
+        }
+        body.iti-app-mode #v60ThemeBadge {
+            background: #1e3a8a;
+            color: #38bdf8;
+        }
+        body:not(.iti-app-mode) #v60ThemeBadge {
+            background: #063729;
+            color: #fde68a;
+        }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -5194,6 +5284,41 @@ Ab dusre phone par page refresh karke check karein.`);
                 }
             });
         })();
+    </script>
+
+    <button id="v60ThemeBadge" type="button" onclick="toggleV60ThemeMode()" title="Switch App / Website Theme">
+        <i class="fas fa-mobile-alt"></i> <span id="v60ThemeLabel">App Mode</span>
+    </button>
+    <script id="v60DualThemeAndAppJS">
+        // ===== v60: Auto Dual-Theme Engine (Website=Green, App=Royal Blue) =====
+        function isStandaloneApp() {
+            const urlMode = new URLSearchParams(window.location.search).get('mode');
+            if (urlMode === 'app') return true;
+            if (urlMode === 'web') return false;
+            const saved = localStorage.getItem('iti_v60_theme_mode');
+            if (saved === 'app') return true;
+            if (saved === 'web') return false;
+            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+                || (window.navigator.standalone === true);
+        }
+
+        function applyV60Theme(appMode) {
+            document.body.classList.toggle('iti-app-mode', !!appMode);
+            const lbl = document.getElementById('v60ThemeLabel');
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (lbl) lbl.innerText = appMode ? 'App Theme (Blue)' : 'Web Theme (Green)';
+            if (metaTheme) metaTheme.setAttribute('content', appMode ? '#0f172a' : '#063729');
+        }
+
+        function toggleV60ThemeMode() {
+            const nextApp = !document.body.classList.contains('iti-app-mode');
+            localStorage.setItem('iti_v60_theme_mode', nextApp ? 'app' : 'web');
+            applyV60Theme(nextApp);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyV60Theme(isStandaloneApp());
+        });
     </script>
 </body>
 </html>
