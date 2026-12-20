@@ -718,13 +718,18 @@
     </footer>
 
     <!-- UNIVERSAL MODAL (Monthly Results / Additional Courses / Trade Portal / Activity / Lightbox) -->
-    <div id="infoModal" onclick="if(event.target === this) closeModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-xl max-w-5xl w-full shadow-2xl border border-stone-200 overflow-hidden">
-            <div class="theme-emerald-nav text-white px-5 py-3.5 flex justify-between items-center">
-                <h4 id="modalTitle" class="font-bold text-sm md:text-base flex items-center gap-2">Details</h4>
-                <button onclick="closeModal()" class="text-emerald-200 hover:text-white text-2xl leading-none">&times;</button>
+    <div id="infoModal" onclick="if(event.target === this) closeModal()" class="hidden fixed inset-0 bg-white z-[10050] flex flex-col">
+        <div class="bg-white w-full h-[100dvh] flex flex-col overflow-hidden">
+            <div class="theme-emerald-nav text-white px-4 py-3 flex justify-between items-center flex-shrink-0 shadow-md">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button type="button" onclick="closeModal()" title="Back" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white flex-shrink-0 transition">
+                        <i class="fas fa-arrow-left text-sm"></i>
+                    </button>
+                    <h4 id="modalTitle" class="font-bold text-sm md:text-base flex items-center gap-2 truncate">Details</h4>
+                </div>
+                <button type="button" onclick="closeModal()" class="text-emerald-200 hover:text-white text-2xl leading-none px-1">&times;</button>
             </div>
-            <div class="p-4 sm:p-5 text-sm text-stone-700 leading-relaxed max-h-[82vh] overflow-y-auto" id="modalContent"></div>
+            <div class="flex-1 p-4 sm:p-6 pb-8 text-sm text-stone-700 leading-relaxed overflow-y-auto max-w-6xl w-full mx-auto" id="modalContent"></div>
             <div class="bg-stone-50 px-5 py-3 border-t border-stone-200 flex justify-end gap-2">
                 <a id="modalDownloadBtn" href="#" target="_blank" class="hidden text-xs bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-3 py-1.5 rounded"><i class="fas fa-external-link-alt mr-1"></i> Open Full File</a>
                 <button onclick="window.print()" class="text-xs bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold px-3 py-1.5 rounded"><i class="fas fa-print mr-1"></i> Print</button>
@@ -5136,6 +5141,59 @@ Ab dusre phone par page refresh karke check karein.`);
                 if (st) st.innerText = '⚠ Error: ' + err.message;
             }
         }
+    </script>
+
+    <script id="v59ModalTabNavigationJS">
+        // ===== v59: Full-Screen Modal Tab + Back / Backspace / Escape Close =====
+        (function() {
+            const modalEl = document.getElementById('infoModal');
+            if (!modalEl) return;
+
+            let _v59HistoryPushed = false;
+
+            // Watch #infoModal visibility changes (open / close)
+            const observer = new MutationObserver(() => {
+                const isOpen = !modalEl.classList.contains('hidden');
+                if (isOpen) {
+                    document.body.classList.add('overflow-hidden');
+                    if (!_v59HistoryPushed) {
+                        try {
+                            history.pushState({ itiModalOpen: true }, '', window.location.href);
+                            _v59HistoryPushed = true;
+                        } catch (e) {}
+                    }
+                } else {
+                    document.body.classList.remove('overflow-hidden');
+                    _v59HistoryPushed = false;
+                }
+            });
+            observer.observe(modalEl, { attributes: true, attributeFilter: ['class'] });
+
+            // Phone Back Button / Browser Back closes modal cleanly
+            window.addEventListener('popstate', () => {
+                if (!modalEl.classList.contains('hidden')) {
+                    _v59HistoryPushed = false;
+                    if (typeof closeModal === 'function') closeModal();
+                    else modalEl.classList.add('hidden');
+                }
+            });
+
+            // Keyboard Backspace (when NOT typing in input/textarea) or Escape closes modal
+            document.addEventListener('keydown', (e) => {
+                if (modalEl.classList.contains('hidden')) return;
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+                if (e.key === 'Escape' || (e.key === 'Backspace' && !isEditable)) {
+                    e.preventDefault();
+                    if (_v59HistoryPushed) {
+                        _v59HistoryPushed = false;
+                        try { history.back(); } catch (err) {}
+                    }
+                    if (typeof closeModal === 'function') closeModal();
+                    else modalEl.classList.add('hidden');
+                }
+            });
+        })();
     </script>
 </body>
 </html>
