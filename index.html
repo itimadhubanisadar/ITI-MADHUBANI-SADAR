@@ -274,6 +274,7 @@
             padding-bottom: 5rem !important;
         }
     </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -682,6 +683,17 @@
                 <span class="bg-amber-100 text-amber-900 text-[11px] font-bold px-3 py-1 rounded-full uppercase">Alumni &amp; Pride</span>
                 <h2 class="text-2xl md:text-3xl font-black text-emerald-950 mt-2" data-hi="सफलता की कहानियाँ (Success Stories)" data-en="Alumni Success Stories">सफलता की कहानियाँ (Success Stories)</h2>
             </div>
+            <!-- v63: Auto-Sliding Student Success Story Poster Banners -->
+            <div id="v63BannerSliderWrap" class="relative max-w-4xl mx-auto mb-8">
+                <div id="v63BannerSlides" class="relative overflow-hidden rounded-2xl shadow-xl border border-amber-300/70 bg-white"></div>
+                <button type="button" onclick="v63ShiftBanner(-1)" aria-label="Previous Banner" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-emerald-950/75 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center shadow transition">
+                    <i class="fas fa-chevron-left text-xs"></i>
+                </button>
+                <button type="button" onclick="v63ShiftBanner(1)" aria-label="Next Banner" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-emerald-950/75 hover:bg-amber-500 hover:text-emerald-950 text-white flex items-center justify-center shadow transition">
+                    <i class="fas fa-chevron-right text-xs"></i>
+                </button>
+                <div id="v63BannerDots" class="flex justify-center items-center gap-2 mt-3"></div>
+            </div>
             <div id="alumniCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div class="v40-glass rounded-2xl p-5">
                     <div class="flex items-center gap-3 mb-3">
@@ -721,7 +733,7 @@
     <section class="v40-reveal py-10 px-4 bg-white border-t border-stone-200">
         <div class="max-w-7xl mx-auto">
             <h2 class="text-xl md:text-2xl font-black text-emerald-950 text-center mb-6" data-hi="हमारी विकास यात्रा (Achievement Timeline)" data-en="Achievement Timeline">हमारी विकास यात्रा (Achievement Timeline)</h2>
-            <div class="flex gap-4 overflow-x-auto pb-4 snap-x">
+            <div id="achievementTimelineGrid" class="flex gap-4 overflow-x-auto pb-4 snap-x">
                 <div class="min-w-[210px] snap-start v40-glass rounded-xl p-4 border-l-4 border-l-emerald-700">
                     <div class="text-amber-600 font-black text-lg">2017</div>
                     <div class="font-bold text-xs text-emerald-950 mt-1">संस्थान की स्थापना</div>
@@ -789,12 +801,15 @@
                     <i class="fas fa-user-graduate mr-1"></i> Student Records (Name &amp; Trade)
                 </button>
             </div>
-            <div class="max-w-md mx-auto flex items-center gap-2">
+            <div id="pubArchControlsWrap" class="hidden max-w-md mx-auto flex items-center gap-2">
                 <label class="text-xs font-bold text-emerald-950 whitespace-nowrap">Select Year / Session:</label>
                 <select id="pubArchYearSelect" onchange="renderPubArchiveTable()" class="flex-1 border border-emerald-400 rounded-lg px-3 py-2 text-xs font-bold bg-emerald-50 text-emerald-950"></select>
             </div>
-            <div id="pubArchTableWrap" class="overflow-x-auto border border-stone-200 rounded-xl shadow-sm bg-white max-h-[26rem] overflow-y-auto">
-                <div class="p-6 text-center text-xs text-stone-500">डेटा लोड हो रहा है...</div>
+            <div id="pubArchTableWrap" class="hidden overflow-x-auto border border-stone-200 rounded-xl shadow-sm bg-white max-h-[26rem] overflow-y-auto">
+                <div class="p-6 text-center text-xs text-stone-500">कृपया ऊपर से कोई टैब चुनें।</div>
+            </div>
+            <div id="pubArchPromptMsg" class="max-w-md mx-auto bg-emerald-50/70 border border-dashed border-emerald-300 rounded-xl p-4 text-center text-xs font-semibold text-emerald-900">
+                <i class="fas fa-hand-pointer text-amber-600 mr-1"></i> रिकॉर्ड देखने के लिए ऊपर <strong>Placement Records</strong> या <strong>Student Records</strong> पर क्लिक करें।
             </div>
         </div>
     </section>
@@ -5365,6 +5380,758 @@ Ab dusre phone par page refresh karke check karein.`);
                 if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'] });
             });
             window.addEventListener('DOMContentLoaded', syncOverlayState);
+        })();
+    </script>
+
+    <script id="v62StoriesTimelineAndArchiveToggleJS">
+        // ===== v62: Success Stories & Achievement Timeline (Add/Edit/Bulk/Sync) =====
+        const DEFAULT_STORIES_V62 = [
+            { name: 'Rajesh Kumar (Fitter)', role: 'Technician, Indian Railways', quote: 'सरकारी आईटीआई मधुबनी सदर के प्रैक्टिकल वर्कशॉप और प्रशिक्षकों के मार्गदर्शन ने मुझे रेलवे में चयनित होने में बहुत मदद की।', photo: '' },
+            { name: 'Amit Yadav (Electrician)', role: 'TATA Motors, Jamshedpur', quote: 'यहाँ के आधुनिक उपकरण और नियमित टेस्ट सिस्टम की वजह से मुझे कैंपस ड्राइव में ही नौकरी मिल गई।', photo: '' },
+            { name: 'Sunil Das (Welder)', role: 'L&T Construction', quote: 'वेल्डिंग वर्कशॉप के हैंड्स-ऑन प्रशिक्षण ने मेरा आत्मविश्वास बढ़ाया और मुझे आज बेहतर वेतन मिल रहा है।', photo: '' }
+        ];
+        const DEFAULT_TIMELINE_V62 = [
+            { year: '2017', title: 'संस्थान की स्थापना', desc: 'दयालपाली, मधुबनी सदर में मुख्य NCVT ट्रेडों के साथ शुरुआत।' },
+            { year: '2021', title: 'नवीन वर्कशॉप एवं लैब', desc: 'ICTSM, Electronics एवं Welder ट्रेड हेतु उन्नत प्रैक्टिकल उपकरण।' },
+            { year: '2024', title: 'TATA शॉर्ट-टर्म कोर्सेज', desc: '8 उद्योग-उन्मुख TATA संबद्ध अल्पकालिक प्रशिक्षण पाठ्यक्रमों का शुभारंभ।' },
+            { year: '2026', title: '5वां दीक्षांत एवं डिजिटल पोर्टल', desc: 'पांचवां दीक्षांत समारोह 2026 एवं लाइव Firebase + PWA मोबाइल ऐप।' }
+        ];
+
+        function getEffectiveStoriesV62() {
+            const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+            return (Array.isArray(o.successStories) && o.successStories.length) ? o.successStories : DEFAULT_STORIES_V62;
+        }
+        function getEffectiveTimelineV62() {
+            const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+            return (Array.isArray(o.achievementTimeline) && o.achievementTimeline.length) ? o.achievementTimeline : DEFAULT_TIMELINE_V62;
+        }
+
+        function renderStoriesAndTimelineV62() {
+            const sg = document.getElementById('alumniCardsGrid');
+            if (sg) {
+                const list = getEffectiveStoriesV62();
+                sg.innerHTML = list.map(s => {
+                    const init = (s.name || 'S').trim().charAt(0).toUpperCase();
+                    const avatar = s.photo
+                        ? `<img src="${s.photo}" alt="${s.name}" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-700 flex-shrink-0">`
+                        : `<div class="w-12 h-12 rounded-full bg-emerald-900 text-amber-300 font-black flex items-center justify-center text-lg flex-shrink-0">${init}</div>`;
+                    return `
+                        <div class="v40-glass rounded-2xl p-5">
+                            <div class="flex items-center gap-3 mb-3">
+                                ${avatar}
+                                <div class="min-w-0">
+                                    <div class="font-extrabold text-sm text-emerald-950 truncate">${s.name || ''}</div>
+                                    <div class="text-[11px] font-bold text-emerald-700 truncate">${s.role || ''}</div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-stone-600 italic">"${s.quote || ''}"</p>
+                        </div>`;
+                }).join('');
+            }
+            const tg = document.getElementById('achievementTimelineGrid');
+            if (tg) {
+                const tlist = getEffectiveTimelineV62();
+                tg.innerHTML = tlist.map((t, i) => `
+                    <div class="min-w-[215px] snap-start v40-glass rounded-xl p-4 border-l-4 ${i % 2 === 0 ? 'border-l-emerald-700' : 'border-l-amber-500'}">
+                        <div class="text-amber-600 font-black text-lg">${t.year || ''}</div>
+                        <div class="font-bold text-xs text-emerald-950 mt-1">${t.title || ''}</div>
+                        <p class="text-[11px] text-stone-600 mt-1">${t.desc || ''}</p>
+                    </div>`).join('');
+            }
+        }
+
+        async function saveStoriesOrTimelineV62(key, arr) {
+            const o = (typeof getSiteOverrides === 'function') ? getSiteOverrides() : {};
+            o[key] = arr;
+            localStorage.setItem(STORAGE_SITE_OVERRIDES, JSON.stringify(o));
+            const synced = (typeof fbSet === 'function') ? await fbSet('itiPortal/siteOverrides', o) : false;
+            renderStoriesAndTimelineV62();
+            if (typeof showToast === 'function') showToast(synced ? '✓ Live Synced with Firebase!' : '✓ Saved Locally!');
+            return synced;
+        }
+
+        async function uploadStoryPhotoV62(idx) {
+            const inp = document.getElementById(`st-file-${idx}`);
+            const st = document.getElementById(`st-stat-${idx}`);
+            if (!inp || !inp.files || !inp.files[0]) { alert('कृपया पहले फोटो चुनें।'); return; }
+            if (st) { st.classList.remove('hidden'); st.innerText = 'Uploading...'; }
+            try {
+                const cfg = (typeof getCloudCfg === 'function') ? getCloudCfg() : null;
+                if (!cfg || !cfg.cloudName || !cfg.uploadPreset) throw new Error('Cloudinary settings missing');
+                const fd = new FormData();
+                fd.append('file', inp.files[0]);
+                fd.append('upload_preset', cfg.uploadPreset);
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`, { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!data || !data.secure_url) throw new Error(data?.error?.message || 'Upload failed');
+                const urlEl = document.getElementById(`st-photo-${idx}`);
+                if (urlEl) urlEl.value = data.secure_url;
+                if (st) st.innerText = '✓ Uploaded!';
+            } catch (e) {
+                if (st) st.innerText = '⚠ ' + e.message;
+            }
+        }
+
+        function saveAllStoriesV62() {
+            const cur = getEffectiveStoriesV62();
+            const updated = cur.map((s, i) => ({
+                name: (document.getElementById(`st-name-${i}`)?.value || s.name).trim(),
+                role: (document.getElementById(`st-role-${i}`)?.value || s.role).trim(),
+                quote: (document.getElementById(`st-quote-${i}`)?.value || s.quote).trim(),
+                photo: (document.getElementById(`st-photo-${i}`)?.value || s.photo || '').trim()
+            }));
+            saveStoriesOrTimelineV62('successStories', updated).then(() => openStoriesTimelineManagerV62());
+        }
+        function addNewStoryV62() {
+            const name = (document.getElementById('new-st-name')?.value || '').trim();
+            const role = (document.getElementById('new-st-role')?.value || '').trim();
+            const quote = (document.getElementById('new-st-quote')?.value || '').trim();
+            const photo = (document.getElementById('new-st-photo')?.value || '').trim();
+            if (!name || !role) { alert('कृपया नाम और पद/कंपनी लिखें।'); return; }
+            const list = [...getEffectiveStoriesV62()];
+            list.unshift({ name, role, quote, photo });
+            saveStoriesOrTimelineV62('successStories', list).then(() => openStoriesTimelineManagerV62());
+        }
+        function deleteStoryV62(idx) {
+            const list = [...getEffectiveStoriesV62()];
+            list.splice(idx, 1);
+            saveStoriesOrTimelineV62('successStories', list).then(() => openStoriesTimelineManagerV62());
+        }
+
+        function saveAllTimelineV62() {
+            const cur = getEffectiveTimelineV62();
+            const updated = cur.map((t, i) => ({
+                year: (document.getElementById(`tl-year-${i}`)?.value || t.year).trim(),
+                title: (document.getElementById(`tl-title-${i}`)?.value || t.title).trim(),
+                desc: (document.getElementById(`tl-desc-${i}`)?.value || t.desc).trim()
+            }));
+            saveStoriesOrTimelineV62('achievementTimeline', updated).then(() => openStoriesTimelineManagerV62());
+        }
+        function addNewTimelineV62() {
+            const year = (document.getElementById('new-tl-year')?.value || '').trim();
+            const title = (document.getElementById('new-tl-title')?.value || '').trim();
+            const desc = (document.getElementById('new-tl-desc')?.value || '').trim();
+            if (!year || !title) { alert('कृपया वर्ष और शीर्षक लिखें।'); return; }
+            const list = [...getEffectiveTimelineV62()];
+            list.push({ year, title, desc });
+            saveStoriesOrTimelineV62('achievementTimeline', list).then(() => openStoriesTimelineManagerV62());
+        }
+        function deleteTimelineV62(idx) {
+            const list = [...getEffectiveTimelineV62()];
+            list.splice(idx, 1);
+            saveStoriesOrTimelineV62('achievementTimeline', list).then(() => openStoriesTimelineManagerV62());
+        }
+
+        function importBulkStoriesOrTimelineV62(inputId, type) {
+            const inp = document.getElementById(inputId);
+            if (!inp || !inp.files || !inp.files[0]) { alert('कृपया Excel (.xlsx/.csv) फ़ाइल चुनें।'); return; }
+            if (typeof XLSX === 'undefined') { alert('Excel library लोड नहीं है।'); return; }
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+                    if (type === 'stories') {
+                        const list = [...getEffectiveStoriesV62()];
+                        rows.forEach(r => {
+                            const name = String(r.Name || r.name || r['Student Name'] || '').trim();
+                            const role = String(r.Role || r.role || r.Company || r.company || '').trim();
+                            const quote = String(r.Quote || r.quote || r.Message || r.Story || '').trim();
+                            const photo = String(r.Photo || r.photo || r.URL || '').trim();
+                            if (name) list.push({ name, role, quote, photo });
+                        });
+                        saveStoriesOrTimelineV62('successStories', list).then(() => openStoriesTimelineManagerV62());
+                    } else {
+                        const list = [...getEffectiveTimelineV62()];
+                        rows.forEach(r => {
+                            const year = String(r.Year || r.year || '').trim();
+                            const title = String(r.Title || r.title || r.Event || '').trim();
+                            const desc = String(r.Desc || r.desc || r.Description || '').trim();
+                            if (year && title) list.push({ year, title, desc });
+                        });
+                        saveStoriesOrTimelineV62('achievementTimeline', list).then(() => openStoriesTimelineManagerV62());
+                    }
+                } catch (err) {
+                    alert('Excel error: ' + err.message);
+                }
+            };
+            reader.readAsArrayBuffer(inp.files[0]);
+        }
+
+        function openStoriesTimelineManagerV62() {
+            const body = document.getElementById('dashboardBody');
+            if (!body) return;
+            const stories = getEffectiveStoriesV62();
+            const timeline = getEffectiveTimelineV62();
+            body.innerHTML = `
+                <div class="space-y-6 text-xs pb-16">
+                    <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h3 class="text-sm font-black text-emerald-950"><i class="fas fa-star text-amber-500 mr-1"></i> सफलता की कहानियाँ (Success Stories)</h3>
+                            <button type="button" onclick="saveAllStoriesV62()" class="bg-emerald-900 text-white font-bold px-3 py-1.5 rounded-lg"><i class="fas fa-save mr-1"></i> Save &amp; Sync All</button>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${stories.map((s, i) => `
+                                <div class="bg-white border border-stone-200 rounded-lg p-3 space-y-2">
+                                    <div class="flex justify-between"><span class="font-bold text-emerald-950">#${i+1}</span><button type="button" onclick="deleteStoryV62(${i})" class="text-red-600 font-bold">Delete</button></div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <input id="st-name-${i}" value="${(s.name||'').replace(/"/g,'&quot;')}" placeholder="Name (Trade)" class="border rounded px-2 py-1.5">
+                                        <input id="st-role-${i}" value="${(s.role||'').replace(/"/g,'&quot;')}" placeholder="Company / Role" class="border rounded px-2 py-1.5">
+                                    </div>
+                                    <textarea id="st-quote-${i}" rows="2" class="w-full border rounded px-2 py-1.5" placeholder="Quote / Story">${s.quote||''}</textarea>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <input id="st-photo-${i}" value="${s.photo||''}" placeholder="Photo URL (optional)" class="flex-1 min-w-[140px] border rounded px-2 py-1 font-mono text-[10px]">
+                                        <input type="file" id="st-file-${i}" accept="image/*" class="text-[10px]">
+                                        <button type="button" onclick="uploadStoryPhotoV62(${i})" class="bg-amber-600 text-white font-bold px-2.5 py-1 rounded text-[10px]">Upload Photo</button>
+                                        <span id="st-stat-${i}" class="hidden text-[10px] font-bold text-emerald-700"></span>
+                                    </div>
+                                </div>`).join('')}
+                        </div>
+                        <div class="bg-emerald-100/70 border border-dashed border-emerald-500 rounded-lg p-3 space-y-2">
+                            <div class="font-bold text-emerald-950">+ Add New Success Story</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <input id="new-st-name" placeholder="Name (e.g., Rahul Kumar - Fitter)" class="border rounded px-2 py-1.5 bg-white">
+                                <input id="new-st-role" placeholder="Post / Company" class="border rounded px-2 py-1.5 bg-white">
+                            </div>
+                            <textarea id="new-st-quote" rows="2" placeholder="Success Quote..." class="w-full border rounded px-2 py-1.5 bg-white"></textarea>
+                            <input id="new-st-photo" placeholder="Photo URL (optional)" class="w-full border rounded px-2 py-1.5 bg-white font-mono text-[10px]">
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <button type="button" onclick="addNewStoryV62()" class="bg-emerald-900 text-white font-bold px-3 py-1.5 rounded">Add &amp; Sync Story</button>
+                                <input type="file" id="bulkStoriesExcel" accept=".xlsx,.xls,.csv" class="text-[10px]">
+                                <button type="button" onclick="importBulkStoriesOrTimelineV62('bulkStoriesExcel','stories')" class="bg-amber-600 text-white font-bold px-3 py-1.5 rounded">Bulk Excel Import</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h3 class="text-sm font-black text-amber-950"><i class="fas fa-history text-emerald-700 mr-1"></i> हमारी विकास यात्रा (Achievement Timeline)</h3>
+                            <button type="button" onclick="saveAllTimelineV62()" class="bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg"><i class="fas fa-save mr-1"></i> Save &amp; Sync All</button>
+                        </div>
+                        <div class="space-y-2">
+                            ${timeline.map((t, i) => `
+                                <div class="bg-white border border-stone-200 rounded-lg p-3 space-y-2">
+                                    <div class="flex justify-between"><span class="font-bold text-amber-900">#${i+1} (${t.year})</span><button type="button" onclick="deleteTimelineV62(${i})" class="text-red-600 font-bold">Delete</button></div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input id="tl-year-${i}" value="${(t.year||'').replace(/"/g,'&quot;')}" placeholder="Year" class="border rounded px-2 py-1.5 font-bold">
+                                        <input id="tl-title-${i}" value="${(t.title||'').replace(/"/g,'&quot;')}" placeholder="Title" class="sm:col-span-2 border rounded px-2 py-1.5">
+                                    </div>
+                                    <input id="tl-desc-${i}" value="${(t.desc||'').replace(/"/g,'&quot;')}" placeholder="Description" class="w-full border rounded px-2 py-1.5">
+                                </div>`).join('')}
+                        </div>
+                        <div class="bg-amber-100/70 border border-dashed border-amber-500 rounded-lg p-3 space-y-2">
+                            <div class="font-bold text-amber-950">+ Add New Achievement Milestone</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <input id="new-tl-year" placeholder="Year (e.g., 2026)" class="border rounded px-2 py-1.5 bg-white">
+                                <input id="new-tl-title" placeholder="Title" class="sm:col-span-2 border rounded px-2 py-1.5 bg-white">
+                            </div>
+                            <input id="new-tl-desc" placeholder="Description" class="w-full border rounded px-2 py-1.5 bg-white">
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <button type="button" onclick="addNewTimelineV62()" class="bg-amber-700 text-white font-bold px-3 py-1.5 rounded">Add &amp; Sync Milestone</button>
+                                <input type="file" id="bulkTimelineExcel" accept=".xlsx,.xls,.csv" class="text-[10px]">
+                                <button type="button" onclick="importBulkStoriesOrTimelineV62('bulkTimelineExcel','timeline')" class="bg-emerald-800 text-white font-bold px-3 py-1.5 rounded">Bulk Excel Import</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // Inject "Stories & Timeline" tab inside Leadership/Admin dashboard tabs automatically
+        function injectStoriesTabBtnV62() {
+            const tabs = document.getElementById('dashboardTabs');
+            if (!tabs || document.getElementById('v62StoriesTabBtn')) return;
+            if (typeof activeSession !== 'undefined' && activeSession && activeSession.role !== 'trade') {
+                const btn = document.createElement('button');
+                btn.id = 'v62StoriesTabBtn';
+                btn.type = 'button';
+                btn.className = 'px-3.5 py-2 rounded-t-lg text-xs font-bold whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-amber-100 border border-b-0 border-stone-300';
+                btn.innerHTML = '<i class="fas fa-star text-amber-500 mr-1"></i> Stories & Timeline';
+                btn.onclick = () => openStoriesTimelineManagerV62();
+                tabs.appendChild(btn);
+            }
+        }
+
+        // Make Placement / Student Archive tabs show only AFTER user clicks them
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStoriesAndTimelineV62();
+            if (typeof window.switchPubArchiveTab === 'function' && !window._v62ArchWrapped) {
+                const _origArch = window.switchPubArchiveTab;
+                window.switchPubArchiveTab = function(tab) {
+                    const cw = document.getElementById('pubArchControlsWrap');
+                    const tw = document.getElementById('pubArchTableWrap');
+                    const pm = document.getElementById('pubArchPromptMsg');
+                    if (cw) cw.classList.remove('hidden');
+                    if (tw) tw.classList.remove('hidden');
+                    if (pm) pm.classList.add('hidden');
+                    _origArch(tab);
+                };
+                window._v62ArchWrapped = true;
+            }
+            if (typeof window.renderSite === 'function' && !window._v62RenderWrapped) {
+                const _origRS = window.renderSite;
+                window.renderSite = function() {
+                    _origRS();
+                    renderStoriesAndTimelineV62();
+                };
+                window._v62RenderWrapped = true;
+            }
+            const dm = document.getElementById('dashboardModal');
+            if (dm) {
+                new MutationObserver(() => {
+                    if (!dm.classList.contains('hidden')) setTimeout(injectStoriesTabBtnV62, 150);
+                }).observe(dm, { attributes: true, attributeFilter: ['class'] });
+            }
+        });
+    </script>
+
+    <script id="v63PosterBannerAndExportJS">
+        // ===== v63: Student Poster Banners (Auto-Slide) + PDF / Photo / Word Export =====
+        let _v63BannerIdx = 0;
+        let _v63BannerTimer = null;
+
+        function v63BuildPosterHtml(s, compact) {
+            const name = (s.name || 'Student Name').replace(/</g, '&lt;');
+            const role = (s.role || 'Alumni, Govt. ITI Madhubani Sadar').replace(/</g, '&lt;');
+            const trade = (s.trade || '').replace(/</g, '&lt;');
+            const batch = (s.batch || '').replace(/</g, '&lt;');
+            const loc = (s.location || 'मधुबनी सदर, बिहार').replace(/</g, '&lt;');
+            const quote = (s.quote || '').replace(/</g, '&lt;');
+            const journey = (s.journey || '').replace(/</g, '&lt;');
+            const init = (name.trim().charAt(0) || 'S').toUpperCase();
+            const photoEl = s.photo
+                ? `<img src="${s.photo}" crossorigin="anonymous" alt="${name}" style="width:100%;height:${compact ? '180px' : '260px'};object-fit:cover;border-radius:14px;border:3px solid #f97316;display:block;">`
+                : `<div style="width:100%;height:${compact ? '180px' : '260px'};border-radius:14px;border:3px solid #f97316;background:linear-gradient(135deg,#064e3b,#0d9488);color:#fde68a;font-size:${compact ? '56px' : '84px'};font-weight:900;display:flex;align-items:center;justify-content:center;">${init}</div>`;
+
+            return `
+            <div style="font-family:'Noto Sans Devanagari','Inter',sans-serif;background:#ffffff;color:#0f172a;border:3px solid #0d9488;border-radius:18px;overflow:hidden;max-width:${compact ? '100%' : '760px'};margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
+                <!-- Top Header Band (Sample Inspired: Orange + Teal Skewed Ribbons) -->
+                <div style="background:linear-gradient(135deg,#fff7ed 0%,#ecfdf5 100%);padding:${compact ? '14px 16px' : '22px 26px'};border-bottom:3px solid #f97316;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:${compact ? '10px' : '12px'};font-weight:800;color:#065f46;margin-bottom:8px;">
+                        <span><i class="fas fa-landmark"></i> बिहार सरकार • Govt. ITI Madhubani Sadar</span>
+                        <span style="color:#ea580c;">Skill India • कौशल भारत-कुशल भारत</span>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="display:inline-block;background:#f97316;color:#fff;font-weight:900;font-size:${compact ? '20px' : '30px'};padding:4px 22px;transform:skewX(-12deg);border-radius:4px;box-shadow:0 3px 0 #c2410c;">
+                            <span style="display:inline-block;transform:skewX(12deg);">सफलता की कहानी</span>
+                        </div>
+                        <div style="margin-top:4px;display:inline-block;background:#0d9488;color:#fff;font-weight:700;font-size:${compact ? '11px' : '14px'};padding:3px 16px;transform:skewX(-12deg);border-radius:4px;">
+                            <span style="display:inline-block;transform:skewX(12deg);">कौशल से बेहतर भविष्य की ओर</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Body: Left Photo + Nameplate | Right Profile & Journey -->
+                <div style="display:grid;grid-template-columns:${compact ? '160px 1fr' : '240px 1fr'};gap:${compact ? '14px' : '22px'};padding:${compact ? '14px 16px' : '22px 26px'};align-items:start;">
+                    <div style="text-align:center;">
+                        ${photoEl}
+                        <div style="background:#f97316;color:#fff;font-weight:900;font-size:${compact ? '13px' : '17px'};padding:6px 10px;border-radius:8px;margin-top:-14px;position:relative;box-shadow:0 3px 8px rgba(0,0,0,0.18);">
+                            ${name}
+                        </div>
+                        <div style="margin-top:8px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:6px 8px;text-align:left;font-size:${compact ? '10px' : '12px'};line-height:1.45;">
+                            <div style="font-weight:800;color:#0f766e;">• प्रशिक्षु प्रोफाइल</div>
+                            <div><strong>स्थान:</strong> ${loc}</div>
+                            ${trade ? `<div><strong>ट्रेड:</strong> ${trade}</div>` : ''}
+                            ${batch ? `<div><strong>बैच:</strong> ${batch}</div>` : ''}
+                            <div><strong>पद/कंपनी:</strong> ${role}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:${compact ? '8px' : '12px'};">
+                        <div style="background:#fff7ed;border-left:4px solid #f97316;border-radius:8px;padding:${compact ? '8px 10px' : '12px 14px'};">
+                            <div style="font-weight:900;color:#c2410c;font-size:${compact ? '12px' : '15px'};margin-bottom:4px;">सफलता का सफ़र</div>
+                            <p style="margin:0;font-size:${compact ? '11px' : '13px'};line-height:1.5;color:#1e293b;">
+                                ${journey || quote || 'राजकीय औद्योगिक प्रशिक्षण संस्थान, मधुबनी सदर के कौशल प्रशिक्षण से आत्मनिर्भरता और सफलता की प्रेरणादायक यात्रा।'}
+                            </p>
+                        </div>
+                        <div style="background:#f0fdfa;border-left:4px solid #0d9488;border-radius:8px;padding:${compact ? '8px 10px' : '12px 14px'};font-style:italic;font-size:${compact ? '11px' : '13px'};color:#0f172a;">
+                            “${quote || 'किसी भी कौशल की असली क्षमता आत्मविश्वास में निहित होती है, जो उसे अवसर में बदल देती है।'}”
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Strip -->
+                <div style="background:linear-gradient(90deg,#065f46 0%,#0d9488 100%);color:#fff;padding:${compact ? '8px 14px' : '11px 22px'};text-align:center;">
+                    <div style="font-weight:800;font-size:${compact ? '11px' : '13px'};">${name} | राजकीय आईटीआई, मधुबनी सदर${trade ? ' | ' + trade : ''}${batch ? ' | बैच ' + batch : ''}</div>
+                    <div style="font-size:${compact ? '9.5px' : '11px'};color:#fde68a;margin-top:2px;">बिहार का गौरवशाली पूर्व छात्र — कौशल, आत्मविश्वास और आत्मनिर्भरता का आदर्श उदाहरण</div>
+                </div>
+            </div>`;
+        }
+
+        function v63RenderBannerSlider() {
+            const wrap = document.getElementById('v63BannerSlides');
+            const dots = document.getElementById('v63BannerDots');
+            if (!wrap || !dots) return;
+            const list = (typeof getEffectiveStoriesV62 === 'function') ? getEffectiveStoriesV62() : [];
+            if (!list.length) return;
+            if (_v63BannerIdx >= list.length) _v63BannerIdx = 0;
+            if (_v63BannerIdx < 0) _v63BannerIdx = list.length - 1;
+
+            wrap.innerHTML = `<div style="transition:opacity 0.4s ease;">${v63BuildPosterHtml(list[_v63BannerIdx], true)}</div>`;
+            dots.innerHTML = list.map((_, i) => `
+                <button type="button" onclick="v63GoToBanner(${i})" aria-label="Slide ${i+1}"
+                    class="h-2.5 rounded-full transition-all ${i === _v63BannerIdx ? 'w-6 bg-amber-500' : 'w-2.5 bg-stone-300 hover:bg-emerald-700'}"></button>
+            `).join('');
+        }
+
+        function v63ShiftBanner(delta) {
+            const list = (typeof getEffectiveStoriesV62 === 'function') ? getEffectiveStoriesV62() : [];
+            if (!list.length) return;
+            _v63BannerIdx = (_v63BannerIdx + delta + list.length) % list.length;
+            v63RenderBannerSlider();
+        }
+        function v63GoToBanner(idx) {
+            _v63BannerIdx = idx;
+            v63RenderBannerSlider();
+        }
+        function v63StartBannerAutoSlide() {
+            if (_v63BannerTimer) clearInterval(_v63BannerTimer);
+            _v63BannerTimer = setInterval(() => v63ShiftBanner(1), 5000);
+        }
+
+        // Export 1 Student = 1 Banner PDF (Print to PDF A4)
+        function v63ExportStudentBannerPDF(idx) {
+            const list = (typeof getEffectiveStoriesV62 === 'function') ? getEffectiveStoriesV62() : [];
+            const s = list[idx];
+            if (!s) return;
+            const w = window.open('', '_blank', 'width=900,height=700');
+            if (!w) { alert('Pop-up blocked! Browser mein pop-up allow karein.'); return; }
+            w.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${s.name} - Success Story Banner</title>
+                <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+                <style>@page{size:A4 portrait;margin:10mm;}body{margin:0;padding:12px;background:#fff;}</style>
+            </head><body>${v63BuildPosterHtml(s, false)}<script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`);
+            w.document.close();
+        }
+
+        // Export 1 Student Banner as High-Res Photo (PNG)
+        async function v63ExportStudentBannerPhoto(idx) {
+            const list = (typeof getEffectiveStoriesV62 === 'function') ? getEffectiveStoriesV62() : [];
+            const s = list[idx];
+            if (!s) return;
+            if (typeof html2canvas === 'undefined') {
+                alert('Photo export library load ho rahi hai. 2 second baad dobara click karein.');
+                return;
+            }
+            const holder = document.createElement('div');
+            holder.style.position = 'fixed';
+            holder.style.left = '-9999px';
+            holder.style.top = '0';
+            holder.style.width = '780px';
+            holder.style.padding = '12px';
+            holder.style.background = '#ffffff';
+            holder.innerHTML = v63BuildPosterHtml(s, false);
+            document.body.appendChild(holder);
+            try {
+                const canvas = await html2canvas(holder, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+                const link = document.createElement('a');
+                link.download = `${(s.name || 'Student').replace(/[^a-zA-Z0-9]/g, '_')}_Success_Banner.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (e) {
+                alert('Photo export error: ' + e.message);
+            } finally {
+                document.body.removeChild(holder);
+            }
+        }
+
+        // Export ALL Stories or Timeline as PDF / Word (.doc)
+        function v63ExportAllPDF(type) {
+            const isStories = (type === 'stories');
+            const list = isStories ? getEffectiveStoriesV62() : getEffectiveTimelineV62();
+            const title = isStories ? 'सफलता की कहानियाँ — Government ITI Madhubani Sadar' : 'हमारी विकास यात्रा (Achievement Timeline) — Government ITI Madhubani Sadar';
+            const body = isStories
+                ? list.map(s => `<div style="page-break-after:always;margin-bottom:18px;">${v63BuildPosterHtml(s, false)}</div>`).join('')
+                : `<h2 style="text-align:center;color:#065f46;font-family:'Noto Sans Devanagari',sans-serif;">${title}</h2>
+                   <table style="width:100%;border-collapse:collapse;font-family:'Noto Sans Devanagari',sans-serif;font-size:13px;">
+                   <thead><tr style="background:#065f46;color:#fff;"><th style="padding:8px;border:1px solid #cbd5e1;">वर्ष</th><th style="padding:8px;border:1px solid #cbd5e1;">शीर्षक</th><th style="padding:8px;border:1px solid #cbd5e1;">विवरण</th></tr></thead>
+                   <tbody>${list.map(t => `<tr><td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;text-align:center;">${t.year}</td><td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">${t.title}</td><td style="padding:8px;border:1px solid #cbd5e1;">${t.desc}</td></tr>`).join('')}</tbody></table>`;
+            const w = window.open('', '_blank', 'width=950,height=720');
+            if (!w) { alert('Pop-up blocked! Browser mein pop-up allow karein.'); return; }
+            w.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${title}</title>
+                <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+                <style>@page{size:A4 portrait;margin:10mm;}body{margin:0;padding:12px;}</style>
+            </head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print();},450);}<\/script></body></html>`);
+            w.document.close();
+        }
+
+        function v63ExportAllWord(type) {
+            const isStories = (type === 'stories');
+            const list = isStories ? getEffectiveStoriesV62() : getEffectiveTimelineV62();
+            const title = isStories ? 'Safalta ki Kahaniyan' : 'Achievement Timeline';
+            const content = isStories
+                ? list.map(s => `<div style="border:2px solid #0d9488;padding:14px;margin-bottom:16px;">
+                    <h2 style="color:#c2410c;margin:0 0 6px 0;">${s.name || ''}</h2>
+                    <p style="margin:2px 0;"><b>पद/कंपनी:</b> ${s.role || ''} | <b>ट्रेड:</b> ${s.trade || '-'} | <b>बैच:</b> ${s.batch || '-'} | <b>स्थान:</b> ${s.location || 'मधुबनी सदर, बिहार'}</p>
+                    <p style="margin:6px 0;"><b>सफलता का सफ़र:</b> ${s.journey || s.quote || ''}</p>
+                    <p style="margin:6px 0;font-style:italic;">“${s.quote || ''}”</p>
+                   </div>`).join('<br style="page-break-before:always;">')
+                : `<h2>${title} — Government ITI Madhubani Sadar</h2>
+                   <table border="1" cellspacing="0" cellpadding="8" width="100%">
+                   <tr><th>Year</th><th>Title</th><th>Description</th></tr>
+                   ${list.map(t => `<tr><td><b>${t.year}</b></td><td><b>${t.title}</b></td><td>${t.desc}</td></tr>`).join('')}
+                   </table>`;
+            const htmlDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${title}</title></head><body>${content}</body></html>`;
+            const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ITI_Madhubani_${isStories ? 'Success_Stories' : 'Achievement_Timeline'}.doc`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Enhance openStoriesTimelineManagerV62 to include Export PDF/Word + Banner PDF/Photo buttons
+        window.addEventListener('DOMContentLoaded', () => {
+            v63RenderBannerSlider();
+            v63StartBannerAutoSlide();
+
+            if (typeof window.renderStoriesAndTimelineV62 === 'function' && !window._v63RenderWrapped) {
+                const _origR = window.renderStoriesAndTimelineV62;
+                window.renderStoriesAndTimelineV62 = function() {
+                    _origR();
+                    v63RenderBannerSlider();
+                };
+                window._v63RenderWrapped = true;
+            }
+
+            const wrap = document.getElementById('v63BannerSliderWrap');
+            if (wrap) {
+                wrap.addEventListener('mouseenter', () => { if (_v63BannerTimer) clearInterval(_v63BannerTimer); });
+                wrap.addEventListener('mouseleave', () => v63StartBannerAutoSlide());
+            }
+
+            if (typeof window.openStoriesTimelineManagerV62 === 'function' && !window._v63MgrWrapped) {
+                const _origMgr = window.openStoriesTimelineManagerV62;
+                window.openStoriesTimelineManagerV62 = function() {
+                    _origMgr();
+                    const body = document.getElementById('dashboardBody');
+                    if (!body || document.getElementById('v63ExportToolbar')) return;
+                    const stories = getEffectiveStoriesV62();
+                    const tb = document.createElement('div');
+                    tb.id = 'v63ExportToolbar';
+                    tb.className = 'mb-4 bg-gradient-to-r from-emerald-950 to-teal-900 text-white rounded-xl p-3.5 space-y-2.5 text-xs';
+                    tb.innerHTML = `
+                        <div class="font-black text-amber-300 flex items-center gap-1.5"><i class="fas fa-print"></i> Export PDF / Word &amp; Student Banner Posters</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="v63ExportAllPDF('stories')" class="bg-red-600 hover:bg-red-500 text-white font-bold px-3 py-1.5 rounded-lg"><i class="fas fa-file-pdf mr-1"></i> All Stories PDF (1/Page)</button>
+                            <button type="button" onclick="v63ExportAllWord('stories')" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1.5 rounded-lg"><i class="fas fa-file-word mr-1"></i> All Stories Word</button>
+                            <button type="button" onclick="v63ExportAllPDF('timeline')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg"><i class="fas fa-file-pdf mr-1"></i> Timeline PDF</button>
+                            <button type="button" onclick="v63ExportAllWord('timeline')" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-3 py-1.5 rounded-lg"><i class="fas fa-file-word mr-1"></i> Timeline Word</button>
+                        </div>
+                        <div class="border-t border-white/20 pt-2">
+                            <div class="text-[11px] font-bold text-emerald-200 mb-1.5">Student-by-Student Banner Export (PDF / PNG Photo):</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                ${stories.map((s, i) => `
+                                    <div class="flex items-center justify-between gap-2 bg-white/10 rounded-lg px-2.5 py-1.5">
+                                        <span class="truncate font-semibold">${i+1}. ${s.name || 'Student'}</span>
+                                        <div class="flex gap-1 flex-shrink-0">
+                                            <button type="button" onclick="v63ExportStudentBannerPDF(${i})" class="bg-red-500 hover:bg-red-400 text-white font-bold px-2 py-0.5 rounded text-[10px]">PDF</button>
+                                            <button type="button" onclick="v63ExportStudentBannerPhoto(${i})" class="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold px-2 py-0.5 rounded text-[10px]">Photo</button>
+                                        </div>
+                                    </div>`).join('')}
+                            </div>
+                        </div>`;
+                    body.insertBefore(tb, body.firstChild);
+                };
+                window._v63MgrWrapped = true;
+            }
+        });
+    </script>
+
+    <script id="v64LivePushNotificationJS">
+        // ===== v64: Real-Time Push Notification + Sound (Website & PWA App) =====
+        (function() {
+            const NOTIF_STORAGE_KEY = 'iti_v64_last_broadcast_id';
+            const BROADCAST_PATH = 'itiPortal/liveBroadcast';
+            let _v64AudioCtx = null;
+            let _v64Polling = false;
+
+            const SECTION_LABELS = {
+                'itiPortal/siteOverrides': 'पोर्टल / फैकल्टी / प्लेसमेंट / स्टोरीज़ अपडेट',
+                'itiPortal/customNotices': 'नई सूचना (Notice) जारी हुई',
+                'itiPortal/customResults': 'मासिक परीक्षा परिणाम (Monthly Test Result) अपडेट',
+                'itiPortal/studentArchive': 'छात्र रिकॉर्ड (Student Archive) अपडेट',
+                'itiPortal/placementArchive': 'प्लेसमेंट रिकॉर्ड (Placement Archive) अपडेट',
+                'itiPortal/customContent': 'ट्रेड मीडिया / नोटिस अपडेट',
+                'itiPortal/customStudents': 'छात्र सूची (Running Batch) अपडेट',
+                'itiPortal/apprenticeships': 'अप्रेंटिसशिप जानकारी अपडेट',
+                'itiPortal/attLogs': 'उपस्थिति (Attendance) लॉग अपडेट'
+            };
+
+            function unlockAudio() {
+                try {
+                    if (!_v64AudioCtx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) _v64AudioCtx = new AC();
+                    }
+                    if (_v64AudioCtx && _v64AudioCtx.state === 'suspended') {
+                        _v64AudioCtx.resume();
+                    }
+                } catch (e) {}
+            }
+
+            // Clean two-tone notification chime (no external audio file required)
+            function playNotifSound() {
+                try {
+                    unlockAudio();
+                    if (!_v64AudioCtx) return;
+                    const now = _v64AudioCtx.currentTime;
+                    const freqs = [880, 1174.66]; // A5 -> D6 chime
+                    freqs.forEach((f, idx) => {
+                        const osc = _v64AudioCtx.createOscillator();
+                        const gain = _v64AudioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(f, now + idx * 0.14);
+                        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+                        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(_v64AudioCtx.destination);
+                        osc.start(now + idx * 0.14);
+                        osc.stop(now + idx * 0.14 + 0.38);
+                    });
+                } catch (e) {}
+            }
+
+            function showInAppAlertBanner(title, message) {
+                const old = document.getElementById('v64LiveBanner');
+                if (old) old.remove();
+                const el = document.createElement('div');
+                el.id = 'v64LiveBanner';
+                el.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10100;width:min(92vw,420px);background:linear-gradient(135deg,#0f172a,#065f46);color:#fff;border:1.5px solid #fbbf24;border-radius:14px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,0.35);display:flex;align-items:start;gap:10px;font-family:inherit;animation:v60SlideUp 0.25s ease;';
+                el.innerHTML = `
+                    <div style="width:34px;height:34px;border-radius:999px;background:#fbbf24;color:#0f172a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-weight:900;font-size:12px;color:#fde68a;">${title}</div>
+                        <div style="font-size:11px;line-height:1.35;margin-top:2px;color:#f1f5f9;">${message}</div>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:#cbd5e1;font-size:16px;cursor:pointer;line-height:1;">&times;</button>`;
+                document.body.appendChild(el);
+                setTimeout(() => { if (el.parentElement) el.remove(); }, 8000);
+            }
+
+            async function triggerSystemNotification(title, message) {
+                playNotifSound();
+                try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) {}
+                showInAppAlertBanner(title, message);
+
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        const reg = (navigator.serviceWorker) ? await navigator.serviceWorker.getRegistration() : null;
+                        if (reg && reg.showNotification) {
+                            reg.showNotification(title, {
+                                body: message,
+                                icon: 'media/icon-192.png',
+                                badge: 'media/icon-192.png',
+                                vibrate: [200, 100, 200],
+                                tag: 'iti-madhubani-update',
+                                renotify: true
+                            });
+                        } else {
+                            new Notification(title, { body: message, icon: 'media/icon-192.png' });
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            // Broadcast an update to Firebase whenever Admin / Administrative saves something
+            window.v64BroadcastUpdate = async function(pathOrTitle, customMsg) {
+                try {
+                    const label = SECTION_LABELS[pathOrTitle] || pathOrTitle || 'नया अपडेट उपलब्ध है';
+                    const role = (typeof activeSession !== 'undefined' && activeSession) ? (activeSession.label || activeSession.role || 'Admin') : 'Admin';
+                    const payload = {
+                        id: Date.now(),
+                        title: 'Govt. ITI Madhubani — Live Update',
+                        message: customMsg || `${label} (${role} द्वारा अपडेट किया गया)`,
+                        by: role,
+                        at: new Date().toLocaleString('en-IN')
+                    };
+                    localStorage.setItem(NOTIF_STORAGE_KEY, String(payload.id));
+                    if (typeof window._v64OrigFbSet === 'function') {
+                        await window._v64OrigFbSet(BROADCAST_PATH, payload);
+                    }
+                } catch (e) {}
+            };
+
+            // Wrap fbSet so EVERY Admin/Administrative Firebase sync automatically fires a broadcast
+            function hookFbSet() {
+                if (typeof window.fbSet === 'function' && !window._v64OrigFbSet) {
+                    window._v64OrigFbSet = window.fbSet;
+                    window.fbSet = async function(path, val) {
+                        const ok = await window._v64OrigFbSet(path, val);
+                        if (ok && path !== BROADCAST_PATH && SECTION_LABELS[path]) {
+                            window.v64BroadcastUpdate(path);
+                        }
+                        return ok;
+                    };
+                }
+            }
+
+            // Poll Firebase for new broadcasts every 12 seconds
+            async function checkIncomingBroadcast() {
+                if (_v64Polling || typeof window.fbGet !== 'function') return;
+                _v64Polling = true;
+                try {
+                    const data = await window.fbGet(BROADCAST_PATH);
+                    if (data && data.id) {
+                        const lastId = localStorage.getItem(NOTIF_STORAGE_KEY);
+                        if (!lastId) {
+                            // First time visitor: store current id silently so old updates don't spam
+                            localStorage.setItem(NOTIF_STORAGE_KEY, String(data.id));
+                        } else if (String(data.id) !== String(lastId)) {
+                            localStorage.setItem(NOTIF_STORAGE_KEY, String(data.id));
+                            await triggerSystemNotification(data.title || 'Govt. ITI Madhubani Update', data.message || 'नया अपडेट आया है।');
+                            // Auto-refresh live portal data
+                            if (typeof loadAllFromFirebase === 'function') loadAllFromFirebase();
+                        }
+                    }
+                } catch (e) {}
+                _v64Polling = false;
+            }
+
+            // Floating Bell Button to enable Push Notification + Sound with 1 tap
+            function mountNotifBellButton() {
+                if (document.getElementById('v64NotifBellBtn')) return;
+                const btn = document.createElement('button');
+                btn.id = 'v64NotifBellBtn';
+                btn.type = 'button';
+                btn.title = 'Enable Live Alerts & Sound';
+                btn.style.cssText = 'position:fixed;bottom:108px;right:12px;z-index:9974;background:#0f172a;color:#fde68a;border:1.5px solid #fbbf24;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:800;display:flex;align-items:center;gap:5px;box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;';
+                const granted = ('Notification' in window && Notification.permission === 'granted');
+                btn.innerHTML = granted
+                    ? '<i class="fas fa-bell"></i> Alerts On'
+                    : '<i class="fas fa-bell-slash"></i> Enable Alerts';
+                btn.onclick = async () => {
+                    unlockAudio();
+                    if (!('Notification' in window)) {
+                        playNotifSound();
+                        showInAppAlertBanner('Alerts Active (In-App)', 'In-app sound alerts chalu ho gaye hain!');
+                        return;
+                    }
+                    const perm = await Notification.requestPermission();
+                    if (perm === 'granted') {
+                        btn.innerHTML = '<i class="fas fa-bell"></i> Alerts On';
+                        triggerSystemNotification('Notifications Enabled!', 'Ab Admin update hone par aapko turant sound ke saath alert milega.');
+                    } else {
+                        playNotifSound();
+                        showInAppAlertBanner('Permission Denied', 'Browser settings se Notification allow karein (in-app sound active rahega).');
+                    }
+                };
+                document.body.appendChild(btn);
+            }
+
+            // Hide bell pill when full-screen overlay/modal is open
+            const extraStyle = document.createElement('style');
+            extraStyle.textContent = 'body.iti-overlay-open #v64NotifBellBtn { display:none !important; }';
+            document.head.appendChild(extraStyle);
+
+            window.addEventListener('DOMContentLoaded', () => {
+                hookFbSet();
+                mountNotifBellButton();
+                document.body.addEventListener('click', unlockAudio, { once: true });
+                setTimeout(checkIncomingBroadcast, 2500);
+                setInterval(checkIncomingBroadcast, 12000);
+            });
         })();
     </script>
 </body>

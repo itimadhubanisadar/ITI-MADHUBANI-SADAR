@@ -1,4 +1,4 @@
-const CACHE_NAME = 'iti-madhubani-v61';
+const CACHE_NAME = 'iti-madhubani-v64';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,6 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = req.url;
-  // Always bypass cache for Firebase & Cloudinary API calls
   if (url.includes('firebasedatabase.app') || url.includes('cloudinary.com') || url.includes('formsubmit.co')) {
     return;
   }
@@ -38,5 +37,18 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(req))
+  );
+});
+
+// v64: Notification click brings the app/website tab into focus
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ('focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow('./index.html');
+    })
   );
 });
