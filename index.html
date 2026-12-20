@@ -252,6 +252,28 @@
             color: #fde68a;
         }
     </style>
+
+    <style id="v61GlobalOverlayGuard">
+        /* ===== v61: Global Modal / Dashboard Stack Fix ===== */
+        #dashboardModal, #infoModal, #loginModal,
+        #studentPortalModal, #admissionModal, #certVerifyModal,
+        #virtualTourModal, #v40PdfModal {
+            z-index: 10060 !important;
+        }
+        #loginModal { z-index: 10075 !important; }
+        #v40PdfModal { z-index: 10085 !important; }
+        body.iti-overlay-open #v40BottomNav,
+        body.iti-overlay-open #v60ThemeBadge,
+        body.iti-overlay-open #v40BotBtn,
+        body.iti-overlay-open #v40ChatBtn,
+        body.iti-overlay-open .v40-chat-fab {
+            display: none !important;
+        }
+        /* Extra safe bottom padding inside dashboard content so buttons always scroll cleanly */
+        #dashboardBody {
+            padding-bottom: 5rem !important;
+        }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -829,7 +851,7 @@
     </div>
 
     <!-- UNIFIED LOGIN MODAL -->
-    <div id="loginModal" onclick="if(event.target === this) closeLoginModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div id="loginModal" onclick="if(event.target === this) closeLoginModal()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-[10070] flex items-center justify-center p-4">
         <div class="bg-white rounded-xl max-w-md w-full shadow-2xl border border-stone-200 overflow-hidden">
             <div class="theme-deep-green text-white px-5 py-4 flex justify-between items-center">
                 <h4 class="font-bold text-sm md:text-base flex items-center gap-2"><i class="fas fa-user-shield text-amber-400"></i> Admin / Staff Login</h4>
@@ -854,7 +876,7 @@
     </div>
 
     <!-- ROLE-BASED DASHBOARD MODAL -->
-    <div id="dashboardModal" class="hidden fixed inset-0 bg-white z-50 flex flex-col">
+    <div id="dashboardModal" class="hidden fixed inset-0 bg-white z-[10060] flex flex-col">
         <div class="bg-white w-full h-full flex flex-col overflow-hidden">
             <div class="theme-deep-green text-white px-5 py-3.5 flex justify-between items-center gap-2 flex-shrink-0">
                 <div class="min-w-0">
@@ -3775,7 +3797,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
     </nav>
 
     <!-- v40 Student Portal Modal -->
-    <div id="studentPortalModal" class="hidden fixed inset-0 bg-black/75 z-[9995] flex items-center justify-center p-3">
+    <div id="studentPortalModal" class="hidden fixed inset-0 bg-black/75 z-[10065] flex items-center justify-center p-3">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h4 class="font-extrabold text-emerald-950"><i class="fas fa-user-graduate text-emerald-700 mr-1.5"></i> Student / Parent Portal</h4>
@@ -3790,7 +3812,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
     </div>
 
     <!-- v40 Multi-Step Online Admission Modal -->
-    <div id="admissionModal" class="hidden fixed inset-0 bg-black/75 z-[9995] flex items-center justify-center p-3">
+    <div id="admissionModal" class="hidden fixed inset-0 bg-black/75 z-[10065] flex items-center justify-center p-3">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
             <div class="flex justify-between items-center border-b pb-2">
                 <h4 class="font-extrabold text-emerald-950"><i class="fas fa-file-signature text-amber-600 mr-1.5"></i> Online Admission Enquiry</h4>
@@ -3819,7 +3841,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
     </div>
 
     <!-- v40 Certificate Verification Modal -->
-    <div id="certVerifyModal" class="hidden fixed inset-0 bg-black/75 z-[9995] flex items-center justify-center p-3">
+    <div id="certVerifyModal" class="hidden fixed inset-0 bg-black/75 z-[10065] flex items-center justify-center p-3">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
             <div class="flex justify-between items-center border-b pb-2">
                 <h4 class="font-extrabold text-emerald-950"><i class="fas fa-certificate text-blue-700 mr-1.5"></i> Certificate / Trainee Verification</h4>
@@ -3834,7 +3856,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
     </div>
 
     <!-- v40 Virtual Tour Modal -->
-    <div id="virtualTourModal" class="hidden fixed inset-0 bg-black/80 z-[9995] flex items-center justify-center p-3">
+    <div id="virtualTourModal" class="hidden fixed inset-0 bg-black/80 z-[10065] flex items-center justify-center p-3">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 text-center">
             <div class="flex justify-between items-center border-b pb-2">
                 <h4 class="font-extrabold text-emerald-950"><i class="fas fa-street-view text-amber-600 mr-1.5"></i> 360° Campus Virtual Tour</h4>
@@ -3846,7 +3868,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
     </div>
 
     <!-- v40 In-Page PDF Viewer Modal -->
-    <div id="v40PdfModal" class="hidden fixed inset-0 bg-black/85 z-[9996] flex items-center justify-center p-3">
+    <div id="v40PdfModal" class="hidden fixed inset-0 bg-black/85 z-[10080] flex items-center justify-center p-3">
         <div class="bg-white rounded-2xl max-w-4xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="bg-emerald-950 text-white px-4 py-2.5 flex justify-between items-center">
                 <div class="text-xs font-bold"><i class="fas fa-file-pdf text-amber-400 mr-1.5"></i> Document Viewer</div>
@@ -5319,6 +5341,31 @@ Ab dusre phone par page refresh karke check karein.`);
         window.addEventListener('DOMContentLoaded', () => {
             applyV60Theme(isStandaloneApp());
         });
+    </script>
+
+    <script id="v61GlobalOverlayJS">
+        // ===== v61: Watch ALL Modals & Hide Bottom Nav / Theme Pill / Chatbot =====
+        (function() {
+            const modalIds = [
+                'infoModal', 'loginModal', 'dashboardModal',
+                'studentPortalModal', 'admissionModal', 'certVerifyModal',
+                'virtualTourModal', 'v40PdfModal'
+            ];
+            function syncOverlayState() {
+                const anyOpen = modalIds.some(id => {
+                    const el = document.getElementById(id);
+                    return el && !el.classList.contains('hidden');
+                });
+                document.body.classList.toggle('iti-overlay-open', anyOpen);
+                document.body.classList.toggle('overflow-hidden', anyOpen);
+            }
+            const obs = new MutationObserver(syncOverlayState);
+            modalIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'] });
+            });
+            window.addEventListener('DOMContentLoaded', syncOverlayState);
+        })();
     </script>
 </body>
 </html>
