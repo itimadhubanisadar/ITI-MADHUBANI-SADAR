@@ -6818,31 +6818,35 @@ Ab dusre phone par page refresh karke check karein.`);
         })();
     </script>
 
-    <script id="v71BackFixAndAutoLogoutJS">
-        // ===== v71: Fix Back/Backspace (3rd -> 2nd Menu) + 5-Min Inactivity Auto-Logout =====
+    <script id="v73BackAndAutoLogoutJS">
+        // ===== v73: Reliable Back/Backspace (3rd -> 2nd Menu) + Timestamp-Based 5-Min Auto-Logout =====
         (function() {
             const modal = document.getElementById('dashboardModal');
             const inner = modal ? modal.firstElementChild : null;
+            const LAST_ACTIVE_KEY = 'iti_v73_last_active_ts';
+            const INACTIVITY_LIMIT_MS = 5 * 60 * 1000; // 5 minutes
 
+            function isDashOpen() {
+                return Boolean(modal && !modal.classList.contains('hidden'));
+            }
             function isInDetailMode() {
-                return Boolean(modal && !modal.classList.contains('hidden') && inner && inner.classList.contains('v70-detail-mode'));
+                return Boolean(isDashOpen() && inner && inner.classList.contains('v70-detail-mode'));
             }
 
-            // 1. Capture-phase popstate: intercepts BEFORE older handlers so dashboardModal doesn't close!
+            // 1. Capture-phase popstate: intercepts phone Back from 3rd screen -> 2nd screen (Vertical Menu)
             window.addEventListener('popstate', function(e) {
                 if (isInDetailMode()) {
                     e.stopImmediatePropagation();
                     if (typeof window.v70ShowMenu === 'function') {
                         window.v70ShowMenu(false);
                     }
-                    // Keep a history entry for the 2nd screen (Menu) so next Back goes to homepage
                     try {
                         history.pushState({ itiDashMenu: true }, '', window.location.href);
                     } catch (err) {}
                 }
             }, true);
 
-            // 2. Backspace key outside input fields goes 3rd -> 2nd Menu
+            // 2. Backspace key outside input fields: 3rd screen -> 2nd Menu WITHOUT calling history.back()
             window.addEventListener('keydown', function(e) {
                 if (e.key !== 'Backspace') return;
                 const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
@@ -6851,49 +6855,60 @@ Ab dusre phone par page refresh karke check karein.`);
                     e.preventDefault();
                     e.stopImmediatePropagation();
                     if (typeof window.v70ShowMenu === 'function') {
-                        window.v70ShowMenu(true);
+                        window.v70ShowMenu(false); // false = never trigger history.back()
                     }
                 }
             }, true);
 
-            // 3. 5-Minute Inactivity Auto-Logout Timer
-            const INACTIVITY_LIMIT_MS = 5 * 60 * 1000; // 5 minutes
-            let _v71IdleTimer = null;
-
-            function v71IsLoggedIn() {
-                return Boolean((modal && !modal.classList.contains('hidden')) || (typeof activeSession !== 'undefined' && activeSession));
+            // 3. Timestamp-based 5-Minute Inactivity Auto-Logout (survives Android background throttling)
+            function v73TouchActivity() {
+                if (!isDashOpen() && !(typeof activeSession !== 'undefined' && activeSession)) return;
+                localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
             }
 
-            function v71ResetIdleTimer() {
-                if (_v71IdleTimer) {
-                    clearTimeout(_v71IdleTimer);
-                    _v71IdleTimer = null;
+            function v73CheckAutoLogout() {
+                const loggedIn = isDashOpen() || (typeof activeSession !== 'undefined' && activeSession);
+                if (!loggedIn) return;
+                const lastTs = parseInt(localStorage.getItem(LAST_ACTIVE_KEY) || '0', 10);
+                if (!lastTs) {
+                    localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+                    return;
                 }
-                if (!v71IsLoggedIn()) return;
-                _v71IdleTimer = setTimeout(() => {
-                    if (v71IsLoggedIn()) {
-                        if (typeof logoutPortal === 'function') {
-                            logoutPortal();
-                        } else if (modal) {
-                            modal.classList.add('hidden');
-                        }
-                        if (typeof showToast === 'function') {
-                            showToast('5 मिनट की निष्क्रियता के कारण आपको स्वतः लॉगआउट कर दिया गया है।');
-                        } else {
-                            alert('5 मिनट तक कोई गतिविधि न होने के कारण आपका लॉगिन सत्र समाप्त (Logout) कर दिया गया है।');
-                        }
+                if (Date.now() - lastTs >= INACTIVITY_LIMIT_MS) {
+                    localStorage.removeItem(LAST_ACTIVE_KEY);
+                    if (typeof logoutPortal === 'function') {
+                        logoutPortal();
+                    } else if (modal) {
+                        modal.classList.add('hidden');
                     }
-                }, INACTIVITY_LIMIT_MS);
+                    if (typeof showToast === 'function') {
+                        showToast('5 मिनट की निष्क्रियता के कारण आपको स्वतः लॉगआउट कर दिया गया है।');
+                    } else {
+                        alert('5 मिनट तक कोई गतिविधि न होने के कारण आपका लॉगिन सत्र समाप्त (Logout) कर दिया गया है।');
+                    }
+                }
             }
 
             ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'].forEach(evt => {
-                window.addEventListener(evt, v71ResetIdleTimer, { passive: true });
+                window.addEventListener(evt, v73TouchActivity, { passive: true });
             });
 
             if (modal) {
-                new MutationObserver(v71ResetIdleTimer).observe(modal, { attributes: true, attributeFilter: ['class'] });
+                new MutationObserver(() => {
+                    if (isDashOpen()) {
+                        localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+                    } else {
+                        localStorage.removeItem(LAST_ACTIVE_KEY);
+                    }
+                }).observe(modal, { attributes: true, attributeFilter: ['class'] });
             }
-            window.addEventListener('DOMContentLoaded', v71ResetIdleTimer);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') v73CheckAutoLogout();
+            });
+            window.addEventListener('focus', v73CheckAutoLogout);
+            setInterval(v73CheckAutoLogout, 15000);
+            window.addEventListener('DOMContentLoaded', v73CheckAutoLogout);
         })();
     </script>
 </body>
