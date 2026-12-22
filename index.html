@@ -397,6 +397,11 @@
             display: none !important;
         }
     </style>
+
+    <style id="v78HideFloatingStudentBtnCSS">
+        /* Since everything is now merged inside the top "Student / Parent Portal", hide the floating button */
+        #v75FloatingLeaveBtn { display: none !important; }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -493,8 +498,8 @@
                 </button>
                 <a href="#faculty" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Faculty</a>
                 <a href="#activities" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Activities</a>
-                <button onclick="openResultsModal()" class="ml-auto px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold flex items-center gap-1">
-                    <i class="fas fa-trophy"></i> Monthly Test Result
+                <button type="button" onclick="v78OpenUnifiedStudentParentPortal('lookup')" class="px-3 py-1.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold flex items-center gap-1">
+                    <i class="fas fa-user-graduate"></i> Student / Parent Portal
                 </button>
             </div>
         </div>
@@ -534,8 +539,8 @@
                     <button onclick="openLoginModal()" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 font-bold px-5 py-2.5 rounded shadow-lg transition text-sm">
                         <i class="fas fa-user-lock mr-1"></i> Portal Login
                     </button>
-                    <button onclick="openResultsModal()" class="bg-emerald-900/90 hover:bg-emerald-800 border border-amber-400/60 text-amber-300 font-bold px-5 py-2.5 rounded shadow transition text-sm">
-                        <i class="fas fa-trophy mr-1"></i> Monthly Test Result
+                    <button type="button" onclick="v78OpenUnifiedStudentParentPortal('lookup')" class="bg-emerald-800 border border-amber-400/60 text-amber-300 font-bold px-5 py-2.5 rounded shadow transition text-sm">
+                        <i class="fas fa-user-graduate mr-1"></i> Student / Parent Portal
                     </button>
                 </div>
             </div>
@@ -7731,6 +7736,53 @@ Ab dusre phone par page refresh karke check karein.`);
                 }).observe(dm, { attributes: true, attributeFilter: ['class'] });
             }
         });
+    </script>
+
+    <script id="v78UnifiedStudentParentPortalJS">
+        // ===== v78: Unified Student / Parent Portal Hub (Merged!) =====
+        // Contains: Student Lookup, Monthly Test Result, Leave Apply, Bonafide/Original Certificate & Tracking
+        window.v78OpenUnifiedStudentParentPortal = function(defaultSection) {
+            let m = document.getElementById('v78UnifiedPortalModal');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'v78UnifiedPortalModal';
+                m.className = 'fixed inset-0 z-[10090] bg-black/70 flex items-center justify-center p-3';
+                m.innerHTML = `
+                    <div class="bg-white rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl border border-emerald-200">
+                        <div class="theme-deep-green text-white px-4 py-3.5 flex justify-between items-center rounded-t-2xl">
+                            <h4 class="font-extrabold text-sm md:text-base"><i class="fas fa-user-graduate text-amber-400 mr-1.5"></i> Student / Parent Portal</h4>
+                            <button type="button" onclick="document.getElementById('v78UnifiedPortalModal').classList.add('hidden')" class="text-white/80 hover:text-white text-xl">&times;</button>
+                        </div>
+                        <div class="p-4 space-y-4 text-xs">
+                            <p class="text-stone-600 text-[11px] font-medium">एक ही जगह पर छात्र विवरण, मासिक परीक्षा परिणाम (Monthly Test Result), अवकाश आवेदन (Leave), और Bonafide / Original Certificate आवेदन की सुविधा।</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button type="button" onclick="document.getElementById('v78UnifiedPortalModal').classList.add('hidden'); if(typeof openStudentPortalModal==='function') openStudentPortalModal();" class="p-3.5 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-left space-y-1 transition">
+                                    <div class="font-black text-emerald-950 text-sm"><i class="fas fa-id-card text-emerald-700 mr-1.5"></i> Student Details</div>
+                                    <div class="text-[11px] text-stone-600">Roll No. डालकर छात्र प्रोफ़ाइल व उपस्थिति देखें</div>
+                                </button>
+                                <button type="button" onclick="document.getElementById('v78UnifiedPortalModal').classList.add('hidden'); if(typeof openResultsModal==='function') openResultsModal();" class="p-3.5 rounded-xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-left space-y-1 transition">
+                                    <div class="font-black text-amber-950 text-sm"><i class="fas fa-trophy text-amber-600 mr-1.5"></i> Monthly Test Result</div>
+                                    <div class="text-[11px] text-stone-600">सभी ट्रेड का मासिक परीक्षा परिणाम (Out of 100)</div>
+                                </button>
+                                <button type="button" onclick="document.getElementById('v78UnifiedPortalModal').classList.add('hidden'); if(typeof v75OpenStudentLeaveModal==='function') v75OpenStudentLeaveModal();" class="p-3.5 rounded-xl border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 text-left space-y-1 transition">
+                                    <div class="font-black text-blue-950 text-sm"><i class="fas fa-file-signature text-blue-700 mr-1.5"></i> Apply Leave (PDF)</div>
+                                    <div class="text-[11px] text-stone-600">Half-Day / 1-Day / 2-Day अवकाश व Tracking</div>
+                                </button>
+                                <button type="button" onclick="document.getElementById('v78UnifiedPortalModal').classList.add('hidden'); if(typeof v77OpenStudentPortal==='function') v77OpenStudentPortal('cert');" class="p-3.5 rounded-xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 text-left space-y-1 transition">
+                                    <div class="font-black text-purple-950 text-sm"><i class="fas fa-certificate text-purple-700 mr-1.5"></i> Bonafide / Original Cert</div>
+                                    <div class="text-[11px] text-stone-600">प्रमाण-पत्र आवेदन (Running / Passout) व Status</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(m);
+            }
+            m.classList.remove('hidden');
+        };
+
+        // Also redirect existing openStudentPortalModal calls from homepage card if needed
+        const _v78OrigOpenSP = window.openStudentPortalModal;
     </script>
 </body>
 </html>
