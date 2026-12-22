@@ -405,9 +405,11 @@
 
     <style id="v79UpgradesCSS">
         /* Task 5: Hide attendance block inside public Trade Portal (keep PDFs, photos, videos, notices) */
-        body.v79-hide-trade-att .trade-attendance-section,
-        body.v79-hide-trade-att #tradeAttSection,
-        body.v79-hide-trade-att #tradeAttChartWrap {
+        body.v79-hide-trade-att #tradeAttResultArea,
+        body.v79-hide-trade-att #tradeAttSearch,
+        body.v79-hide-trade-att #tradeAttTableBody,
+        body.v79-hide-trade-att button[onclick*="attendance"],
+        body.v79-hide-trade-att [id*="tradeAtt"] {
             display: none !important;
         }
         /* Task 2: Full-screen Student / Parent Portal header back button */
@@ -7954,8 +7956,10 @@ Ab dusre phone par page refresh karke check karein.`);
             if (!quote) {
                 quote = V79_FALLBACK_QUOTES[Math.floor(Math.random() * V79_FALLBACK_QUOTES.length)];
             }
-            const qEl = document.getElementById('quoteText') || document.querySelector('.quote-text');
-            if (qEl) qEl.innerText = `"${quote.q}" — ${quote.a}`;
+            const textEl = document.getElementById('dailyQuoteText');
+            const authEl = document.getElementById('dailyQuoteAuthor');
+            if (textEl) textEl.innerText = `"${quote.q}"`;
+            if (authEl) authEl.innerText = `— ${quote.a}`;
         }
 
         // --- TASK 5: Hide Attendance inside Public Trade Portal ---
