@@ -7297,5 +7297,440 @@ Ab dusre phone par page refresh karke check karein.`);
             }
         });
     </script>
+
+    <script id="v77StudentPortalCertsAndRegistersJS">
+        // ===== v77: Unified Student Portal (Leave + Bonafide + Original Cert) + 3-Tier Cert Approval + Registers =====
+        const V77_CERT_STORAGE = 'iti_v77_cert_requests';
+
+        // 1. Collect ALL known students (Running + Passout Archive) for dropdown/autocomplete
+        function v77GetAllPortalStudents() {
+            const out = [];
+            const seen = new Set();
+            const add = (roll, name, trade, year, mobile, source) => {
+                const r = String(roll || '').trim().toUpperCase();
+                const n = String(name || '').trim();
+                if (!r && !n) return;
+                const key = r + '|' + n.toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+                out.push({
+                    rollNo: r,
+                    name: n,
+                    trade: trade || '',
+                    year: year || '',
+                    mobile: String(mobile || '').replace(/\D/g, ''),
+                    source: source || 'Running'
+                });
+            };
+
+            // Running batch students
+            try {
+                const cs = (typeof getCustomStudents === 'function')
+                    ? getCustomStudents()
+                    : JSON.parse(localStorage.getItem('iti_madhubani_custom_students_v13') || '{}');
+                Object.keys(cs || {}).forEach(tKey => {
+                    const rows = Array.isArray(cs[tKey]) ? cs[tKey] : [];
+                    rows.forEach(s => {
+                        add(s.rollNo || s.roll, s.name, tKey.toUpperCase(), s.year || 'Running', s.mobile || s.phone, 'Running');
+                    });
+                });
+            } catch (e) {}
+
+            // Passout / Previous Year Archive students
+            try {
+                const arch = (typeof getStudentArchive === 'function')
+                    ? getStudentArchive()
+                    : JSON.parse(localStorage.getItem('iti_madhubani_st_archive_v51') || '{}');
+                Object.keys(arch || {}).forEach(yr => {
+                    const rows = Array.isArray(arch[yr]) ? arch[yr] : [];
+                    rows.forEach(r => {
+                        add(
+                            r.rollNo || r.Roll || r['Roll No'] || r.StateRegNumber || r.regNo || '',
+                            r.name || r.Name || r['Student Name'] || r.trainee || '',
+                            r.trade || r.Trade || '',
+                            yr,
+                            r.mobile || r.Mobile || r.phone || r.Phone || r.whatsapp || '',
+                            'Passout (' + yr + ')'
+                        );
+                    });
+                });
+            } catch (e) {}
+
+            return out;
+        }
+
+        // 2. Certificate Storage (Firebase Synced)
+        function v77GetCertsLocal() {
+            try { return JSON.parse(localStorage.getItem(V77_CERT_STORAGE) || '[]'); } catch (e) { return []; }
+        }
+        async function v77SaveCerts(list) {
+            localStorage.setItem(V77_CERT_STORAGE, JSON.stringify(list));
+            if (typeof fbSet === 'function') {
+                await fbSet('itiPortal/certRequests', list);
+            }
+        }
+        async function v77FetchCerts() {
+            if (typeof fbGet === 'function') {
+                const remote = await fbGet('itiPortal/certRequests');
+                if (Array.isArray(remote)) {
+                    localStorage.setItem(V77_CERT_STORAGE, JSON.stringify(remote));
+                    return remote;
+                }
+            }
+            return v77GetCertsLocal();
+        }
+
+        // 3. Printable PDF Templates for Bonafide & Original Certificate
+        window.v77PrintCertPDF = function(id) {
+            const list = v77GetCertsLocal();
+            const c = list.find(x => x.id === id);
+            if (!c) { alert('Application not found.'); return; }
+            const win = window.open('', '_blank', 'width=820,height=920');
+            if (!win) { alert('कृपया Pop-up allow करें।'); return; }
+            const isBonafide = c.certType === 'Bonafide Certificate';
+            win.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><title>${c.certType} - ${c.id}</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 36px; color: #111; line-height: 1.7; }
+                .frame { border: 2px solid #064e3b; padding: 28px; border-radius: 6px; }
+                .hdr { text-align: center; border-bottom: 2px solid #064e3b; padding-bottom: 10px; margin-bottom: 20px; }
+                .hdr h2 { margin: 0; color: #064e3b; font-size: 20px; }
+                .hdr p { margin: 2px 0 0; font-size: 12px; color: #333; }
+                .title { text-align: center; font-size: 16px; font-weight: bold; text-decoration: underline; margin: 16px 0; color: #064e3b; }
+                .meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 14px; }
+                table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+                td { border: 1px solid #cbd5e1; padding: 7px 10px; }
+                td.lbl { width: 35%; font-weight: bold; background: #f8fafc; }
+                .sig-row { display: flex; justify-content: space-between; margin-top: 52px; font-size: 12px; text-align: center; }
+                .sig-box { width: 30%; border-top: 1px dashed #333; padding-top: 6px; }
+                @media print { .no-print { display: none; } }
+            </style></head><body>
+                <div class="no-print" style="margin-bottom:14px;text-align:right;">
+                    <button onclick="window.print()" style="background:#064e3b;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;">Download / Print PDF</button>
+                </div>
+                <div class="frame">
+                    <div class="hdr">
+                        <h2>GOVERNMENT ITI MADHUBANI SADAR</h2>
+                        <p>गवर्नमेंट आईटीआई मधुबनी सदर, बिहार | NCVT Affiliated (GR10001329)</p>
+                    </div>
+                    <div class="meta">
+                        <div><b>Ref / App ID:</b> ${c.id}</div>
+                        <div><b>Date:</b> ${c.appliedAt} | <b>Status:</b> ${c.status}</div>
+                    </div>
+                    <div class="title">${isBonafide ? 'BONAFIDE CERTIFICATE APPLICATION' : 'ORIGINAL CERTIFICATE (NTC) APPLICATION'}</div>
+                    <table>
+                        <tr><td class="lbl">Student Name</td><td>${c.studentName}</td></tr>
+                        <tr><td class="lbl">Roll No / Reg No</td><td>${c.rollNo}</td></tr>
+                        <tr><td class="lbl">Trade</td><td>${c.trade}</td></tr>
+                        <tr><td class="lbl">Batch / Status</td><td>${c.year} (${c.source})</td></tr>
+                        <tr><td class="lbl">Mobile Number</td><td>${c.mobile || '-'}</td></tr>
+                        <tr><td class="lbl">Purpose / Remarks</td><td>${c.purpose || '-'}</td></tr>
+                    </table>
+                    ${isBonafide
+                        ? `<p>सेवा में, श्रीमान प्राचार्य / प्रशिक्षण अधिकारी महोदय, मुझे उपरोक्त उद्देश्य हेतु <b>Bonafide Certificate</b> जारी करने की कृपा करें।</p>`
+                        : `<p>सेवा में, श्रीमान प्राचार्य / प्रशिक्षण अधिकारी महोदय, मैं इस संस्थान का उत्तीर्ण प्रशिक्षार्थी हूँ। मुझे मेरा <b>मूल प्रमाण-पत्र (Original Certificate / NTC)</b> जारी करने की कृपा करें।</p>`}
+                    <div class="sig-row">
+                        <div class="sig-box">${c.instructorAction ? '<b>✓ Forwarded</b><br>' + c.instructorAction : 'Trade Instructor'}</div>
+                        <div class="sig-box">${c.groupAction ? '<b>✓ Approved</b><br>' + c.groupAction : 'Group Instructor'}</div>
+                        <div class="sig-box">${c.trainingAction ? '<b>✓ Issued</b><br>' + c.trainingAction : 'Training Cell / Principal'}</div>
+                    </div>
+                </div>
+            </body></html>`);
+            win.document.close();
+        };
+
+        // 4. Unified Student Portal Modal (Leave + Bonafide + Original Certificate + Track)
+        window.v77OpenStudentPortal = function(defaultTab) {
+            let m = document.getElementById('v77StudentPortalModal');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'v77StudentPortalModal';
+                m.className = 'fixed inset-0 z-[10095] bg-black/60 flex items-center justify-center p-3';
+                m.innerHTML = `
+                    <div class="bg-white rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl border border-emerald-200">
+                        <div class="theme-deep-green text-white px-4 py-3 flex justify-between items-center rounded-t-2xl">
+                            <h4 class="font-bold text-sm"><i class="fas fa-user-graduate text-amber-400 mr-1.5"></i> Student Portal — Leave &amp; Certificates</h4>
+                            <button onclick="document.getElementById('v77StudentPortalModal').classList.add('hidden')" class="text-white/80 hover:text-white text-xl">&times;</button>
+                        </div>
+                        <div class="p-4 space-y-3 text-xs">
+                            <div class="flex flex-wrap gap-1.5 border-b pb-2">
+                                <button id="v77TabLeave" onclick="v77SwitchPortalTab('leave')" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-900 text-white">Apply Leave</button>
+                                <button id="v77TabCert" onclick="v77SwitchPortalTab('cert')" class="px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-stone-700">Bonafide / Original Cert</button>
+                                <button id="v77TabTrack" onclick="v77SwitchPortalTab('track')" class="px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-stone-700">Track &amp; Download</button>
+                            </div>
+
+                            <!-- Pane 1: Quick Leave Launcher (uses v75 leave modal seamlessly) -->
+                            <div id="v77PaneLeave" class="space-y-2.5 text-center py-4">
+                                <p class="text-stone-600 text-xs">Half-Day, 1-Day या 2-Day अवकाश आवेदन भरें और VP Approval के बाद PDF डाउनलोड करें।</p>
+                                <button onclick="document.getElementById('v77StudentPortalModal').classList.add('hidden'); if(typeof v75OpenStudentLeaveModal==='function') v75OpenStudentLeaveModal();" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-5 py-2.5 rounded-xl">
+                                    <i class="fas fa-file-signature mr-1.5 text-amber-400"></i> Open Leave Application Form
+                                </button>
+                            </div>
+
+                            <!-- Pane 2: Bonafide & Original Certificate Application -->
+                            <div id="v77PaneCert" class="hidden space-y-2.5">
+                                <div>
+                                    <label class="block font-bold text-[11px] text-emerald-950 mb-1">Select Registered Student (Running / Passout)</label>
+                                    <input id="v77StudentSearch" list="v77StudentDatalist" onchange="v77AutoFillStudent()" placeholder="Type Roll No or Name to select..." class="w-full border border-emerald-300 rounded-lg px-2.5 py-2 bg-emerald-50 font-semibold">
+                                    <datalist id="v77StudentDatalist"></datalist>
+                                    <div id="v77StudentMatchInfo" class="text-[10px] text-emerald-700 font-bold mt-1 hidden"></div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <select id="v77CertType" class="border rounded-lg px-2.5 py-2 bg-white font-bold">
+                                        <option value="Bonafide Certificate">Bonafide Certificate</option>
+                                        <option value="Original Certificate (NTC)">Original Certificate (NTC)</option>
+                                    </select>
+                                    <input id="v77CertMob" placeholder="Mobile Number" class="border rounded-lg px-2.5 py-2">
+                                    <input id="v77CertName" placeholder="Student Name (Auto-filled)" readonly class="border rounded-lg px-2.5 py-2 bg-stone-100">
+                                    <input id="v77CertRoll" placeholder="Roll No (Auto-filled)" readonly class="border rounded-lg px-2.5 py-2 bg-stone-100">
+                                    <input id="v77CertTrade" placeholder="Trade (Auto-filled)" readonly class="border rounded-lg px-2.5 py-2 bg-stone-100">
+                                    <input id="v77CertYear" placeholder="Batch / Year (Auto-filled)" readonly class="border rounded-lg px-2.5 py-2 bg-stone-100">
+                                </div>
+                                <textarea id="v77CertPurpose" rows="2" placeholder="उद्देश्य लिखें (जैसे: Scholarship, Bank Account, Job Verification, Original Certificate)..." class="w-full border rounded-lg px-2.5 py-2"></textarea>
+                                <button onclick="v77SubmitCertRequest()" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg">Submit Certificate Application</button>
+                                <div id="v77CertMsg" class="text-[11px] font-bold text-emerald-700 hidden"></div>
+                            </div>
+
+                            <!-- Pane 3: Track Certificate Requests -->
+                            <div id="v77PaneTrack" class="hidden space-y-2.5">
+                                <div class="flex gap-2">
+                                    <input id="v77TrackCertQ" placeholder="Enter Roll No or CERT-... ID" class="flex-1 border rounded-lg px-2.5 py-2">
+                                    <button onclick="v77SearchCert()" class="bg-amber-600 text-white font-bold px-3 py-2 rounded-lg">Track</button>
+                                </div>
+                                <div id="v77TrackCertRes" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(m);
+            }
+            v77PopulateStudentDatalist();
+            v77SwitchPortalTab(defaultTab || 'cert');
+            m.classList.remove('hidden');
+        };
+
+        window.v77SwitchPortalTab = function(tab) {
+            ['leave', 'cert', 'track'].forEach(t => {
+                const p = document.getElementById('v77Pane' + t.charAt(0).toUpperCase() + t.slice(1));
+                const b = document.getElementById('v77Tab' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (p) p.classList.toggle('hidden', t !== tab);
+                if (b) b.className = t === tab ? 'px-3 py-1.5 rounded-lg font-bold bg-emerald-900 text-white' : 'px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-stone-700';
+            });
+        };
+
+        let _v77StudentsCache = [];
+        function v77PopulateStudentDatalist() {
+            _v77StudentsCache = v77GetAllPortalStudents();
+            const dl = document.getElementById('v77StudentDatalist');
+            if (!dl) return;
+            dl.innerHTML = _v77StudentsCache.map(s =>
+                `<option value="${s.rollNo} | ${s.name}">${s.trade} • ${s.source}</option>`
+            ).join('');
+        }
+
+        window.v77AutoFillStudent = function() {
+            const val = (document.getElementById('v77StudentSearch')?.value || '').trim().toLowerCase();
+            const match = _v77StudentsCache.find(s =>
+                `${s.rollNo} | ${s.name}`.toLowerCase() === val ||
+                (s.rollNo && s.rollNo.toLowerCase() === val) ||
+                s.name.toLowerCase() === val
+            );
+            const info = document.getElementById('v77StudentMatchInfo');
+            if (match) {
+                document.getElementById('v77CertName').value = match.name;
+                document.getElementById('v77CertRoll').value = match.rollNo;
+                document.getElementById('v77CertTrade').value = match.trade;
+                document.getElementById('v77CertYear').value = match.year;
+                if (match.mobile) document.getElementById('v77CertMob').value = match.mobile;
+                if (info) { info.innerText = `✓ Verified: ${match.name} (${match.source})`; info.classList.remove('hidden'); }
+            } else {
+                ['v77CertName', 'v77CertRoll', 'v77CertTrade', 'v77CertYear'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.value = '';
+                });
+                if (info) { info.innerText = '✖ कृपया लिस्ट में मौजूद छात्र का चयन करें (Running/Passout)।'; info.classList.remove('hidden'); }
+            }
+        };
+
+        window.v77SubmitCertRequest = async function() {
+            const studentName = document.getElementById('v77CertName').value.trim();
+            const rollNo = document.getElementById('v77CertRoll').value.trim();
+            const trade = document.getElementById('v77CertTrade').value.trim();
+            const year = document.getElementById('v77CertYear').value.trim();
+            const certType = document.getElementById('v77CertType').value;
+            const mobile = document.getElementById('v77CertMob').value.trim();
+            const purpose = document.getElementById('v77CertPurpose').value.trim();
+            if (!studentName || !rollNo) {
+                alert('कृपया पहले रजिस्टर्ड छात्र (Name / Roll No) को ड्रॉपडाउन लिस्ट से चुनें।');
+                return;
+            }
+            const id = 'CERT-' + Math.floor(100000 + Math.random() * 900000);
+            const match = _v77StudentsCache.find(s => s.rollNo === rollNo);
+            const list = await v77FetchCerts();
+            list.unshift({
+                id, studentName, rollNo, trade, year,
+                source: match ? match.source : 'Portal',
+                mobile, certType, purpose,
+                status: 'Pending Instructor',
+                appliedAt: new Date().toLocaleDateString('en-IN'),
+                instructorAction: '', groupAction: '', trainingAction: ''
+            });
+            await v77SaveCerts(list);
+            const msg = document.getElementById('v77CertMsg');
+            msg.innerText = `✓ Application Submitted! ID: ${id} (Instructor → Group Instructor → Training Cell)`;
+            msg.classList.remove('hidden');
+            if (typeof showToast === 'function') showToast(`✓ Certificate request ${id} submitted!`);
+        };
+
+        window.v77SearchCert = async function() {
+            const q = document.getElementById('v77TrackCertQ').value.trim().toLowerCase();
+            const box = document.getElementById('v77TrackCertRes');
+            const list = await v77FetchCerts();
+            const matches = list.filter(c => c.id.toLowerCase() === q || c.rollNo.toLowerCase() === q);
+            if (!matches.length) { box.innerHTML = `<div class="p-3 bg-stone-50 rounded text-center text-stone-500">कोई आवेदन नहीं मिला।</div>`; return; }
+            box.innerHTML = matches.map(c => `
+                <div class="p-3 border rounded-xl bg-stone-50 space-y-1">
+                    <div class="flex justify-between"><b>${c.id} • ${c.certType}</b><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">${c.status}</span></div>
+                    <div class="text-[11px] text-stone-600">${c.studentName} (${c.rollNo}) • ${c.trade} • ${c.appliedAt}</div>
+                    <button onclick="v77PrintCertPDF('${c.id}')" class="bg-emerald-900 text-white font-bold px-2.5 py-1 rounded text-[11px]"><i class="fas fa-file-pdf mr-1"></i> View / Print PDF</button>
+                </div>`).join('');
+        };
+
+        // 5. Dashboard Tab: Certificate Requests & Issue Register (Instructor -> Group Instructor -> Training Cell)
+        window.v77OpenCertManager = async function() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            const list = await v77FetchCerts();
+            const issued = list.filter(c => c.status === 'Issued (Handed Over)');
+            body.innerHTML = `
+                <div class="space-y-4 text-xs pb-16">
+                    <div class="flex flex-wrap justify-between items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <h3 class="font-black text-emerald-950 text-sm"><i class="fas fa-certificate text-amber-600 mr-1.5"></i> Certificate Requests &amp; Register (${list.length})</h3>
+                        <button onclick="v77ExportCertRegisterCSV()" class="bg-emerald-900 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]"><i class="fas fa-file-csv mr-1"></i> Export Issue Register</button>
+                    </div>
+                    <div class="space-y-2">
+                        ${!list.length ? `<div class="p-5 text-center text-stone-500 bg-stone-50 rounded-xl border border-dashed">कोई Certificate आवेदन नहीं है।</div>` : list.map(c => `
+                            <div class="p-3 bg-white border border-stone-200 rounded-xl space-y-2">
+                                <div class="flex flex-wrap justify-between gap-2">
+                                    <b>${c.id} — ${c.studentName} (${c.rollNo})</b>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">${c.status}</span>
+                                </div>
+                                <div class="text-[11px] text-stone-600"><b>${c.certType}</b> • ${c.trade} • ${c.year} • ${c.appliedAt}</div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button onclick="v77PrintCertPDF('${c.id}')" class="bg-stone-800 text-white font-bold px-2.5 py-1 rounded text-[11px]">PDF</button>
+                                    ${c.status === 'Pending Instructor' ? `<button onclick="v77UpdateCertStatus('${c.id}','Pending Group Instructor')" class="bg-blue-700 text-white font-bold px-2.5 py-1 rounded text-[11px]">Instructor Approve → Group</button>` : ''}
+                                    ${c.status === 'Pending Group Instructor' ? `<button onclick="v77UpdateCertStatus('${c.id}','Pending Training Issue')" class="bg-purple-700 text-white font-bold px-2.5 py-1 rounded text-[11px]">Group Approve → Training</button>` : ''}
+                                    ${c.status === 'Pending Training Issue' ? `<button onclick="v77UpdateCertStatus('${c.id}','Issued (Handed Over)')" class="bg-emerald-700 text-white font-bold px-2.5 py-1 rounded text-[11px]">✓ Mark Issued (Handed Over)</button>` : ''}
+                                </div>
+                            </div>`).join('')}
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                        <h4 class="font-black text-amber-950">Certificate Issue Register (${issued.length})</h4>
+                        ${!issued.length ? `<div class="text-stone-500">अभी कोई Certificate issue नहीं हुआ है।</div>` : issued.map((c, i) =>
+                            `<div class="p-2 bg-white border rounded text-[11px]">${i+1}. <b>${c.studentName}</b> (${c.rollNo}) — ${c.certType} • ${c.trade} • Issued: ${c.trainingAction || c.appliedAt}</div>`
+                        ).join('')}
+                    </div>
+                </div>`;
+        };
+
+        window.v77UpdateCertStatus = async function(id, nextStatus) {
+            const list = await v77FetchCerts();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const now = new Date().toLocaleDateString('en-IN');
+            const who = (typeof activeSession !== 'undefined' && activeSession) ? activeSession.label : 'Authority';
+            list[idx].status = nextStatus;
+            if (nextStatus === 'Pending Group Instructor') list[idx].instructorAction = `${who} (${now})`;
+            if (nextStatus === 'Pending Training Issue') list[idx].groupAction = `${who} (${now})`;
+            if (nextStatus === 'Issued (Handed Over)') list[idx].trainingAction = `${who} (${now})`;
+            await v77SaveCerts(list);
+            if (typeof showToast === 'function') showToast(`✓ ${id}: ${nextStatus}`);
+            v77OpenCertManager();
+        };
+
+        window.v77ExportCertRegisterCSV = function() {
+            const list = v77GetCertsLocal().filter(c => c.status === 'Issued (Handed Over)');
+            if (!list.length) { alert('No issued certificates to export.'); return; }
+            const csv = 'AppID,RollNo,StudentName,Trade,CertificateType,AppliedDate,IssuedBy\n' +
+                list.map(c => `${c.id},${c.rollNo},"${c.studentName}",${c.trade},"${c.certType}",${c.appliedAt},"${c.trainingAction}"`).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'ITI_Certificate_Issue_Register.csv';
+            a.click();
+        };
+
+        // 6. Leave History Register Tab (for Instructor & VP/Admin)
+        window.v77OpenLeaveHistoryRegister = async function() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            const list = (typeof v75FetchLeaves === 'function') ? await v75FetchLeaves() : [];
+            body.innerHTML = `
+                <div class="space-y-3 text-xs pb-16">
+                    <div class="flex justify-between items-center bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                        <h3 class="font-black text-emerald-950 text-sm"><i class="fas fa-book text-emerald-700 mr-1.5"></i> Leave History Register (${list.length})</h3>
+                        <button onclick="v77ExportLeaveCSV()" class="bg-emerald-900 text-white font-bold px-3 py-1.5 rounded-lg text-[11px]">Export CSV</button>
+                    </div>
+                    <div class="overflow-x-auto bg-white border rounded-xl">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead class="bg-emerald-900 text-white">
+                                <tr><th class="p-2">ID</th><th class="p-2">Student (Roll)</th><th class="p-2">Trade</th><th class="p-2">Type</th><th class="p-2">Date</th><th class="p-2">Status</th></tr>
+                            </thead>
+                            <tbody>
+                                ${list.map(l => `<tr class="border-t"><td class="p-2 font-bold">${l.id}</td><td class="p-2">${l.studentName} (${l.rollNo})</td><td class="p-2">${l.trade}</td><td class="p-2">${l.leaveType}</td><td class="p-2">${l.fromDate}</td><td class="p-2 font-bold">${l.status}</td></tr>`).join('') || '<tr><td colspan="6" class="p-4 text-center text-stone-500">No leave records yet.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+        };
+
+        window.v77ExportLeaveCSV = function() {
+            const list = (typeof v75GetLeavesLocal === 'function') ? v75GetLeavesLocal() : [];
+            if (!list.length) { alert('No leave records to export.'); return; }
+            const csv = 'ID,RollNo,StudentName,Trade,Year,LeaveType,FromDate,ToDate,Status\n' +
+                list.map(l => `${l.id},${l.rollNo},"${l.studentName}",${l.trade},${l.year},"${l.leaveType}",${l.fromDate},${l.toDate},${l.status}`).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'ITI_Leave_History_Register.csv';
+            a.click();
+        };
+
+        // 7. Inject Tabs into Dashboard Menu + Upgrade Floating Button to "Student Portal"
+        function v77InjectUI() {
+            const tabs = document.getElementById('dashTabsBar');
+            if (tabs) {
+                if (!document.getElementById('v77CertTabBtn')) {
+                    const b1 = document.createElement('button');
+                    b1.id = 'v77CertTabBtn';
+                    b1.type = 'button';
+                    b1.className = 'px-3 py-2 text-xs font-bold rounded-t-lg whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-amber-100 border border-b-0 border-stone-300';
+                    b1.innerHTML = '<i class="fas fa-certificate text-amber-600 mr-1"></i> Certificates &amp; Register';
+                    b1.onclick = () => v77OpenCertManager();
+                    tabs.appendChild(b1);
+                }
+                if (!document.getElementById('v77LeaveRegTabBtn')) {
+                    const b2 = document.createElement('button');
+                    b2.id = 'v77LeaveRegTabBtn';
+                    b2.type = 'button';
+                    b2.className = 'px-3 py-2 text-xs font-bold rounded-t-lg whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-emerald-100 border border-b-0 border-stone-300';
+                    b2.innerHTML = '<i class="fas fa-book text-emerald-700 mr-1"></i> Leave Register';
+                    b2.onclick = () => v77OpenLeaveHistoryRegister();
+                    tabs.appendChild(b2);
+                }
+            }
+            const fab = document.getElementById('v75FloatingLeaveBtn');
+            if (fab) {
+                fab.innerHTML = '<i class="fas fa-user-graduate text-amber-400"></i> Student Portal';
+                fab.onclick = () => v77OpenStudentPortal('cert');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(v77InjectUI, 300);
+            const dm = document.getElementById('dashboardModal');
+            if (dm) {
+                new MutationObserver(() => {
+                    if (!dm.classList.contains('hidden')) setTimeout(v77InjectUI, 250);
+                }).observe(dm, { attributes: true, attributeFilter: ['class'] });
+            }
+        });
+    </script>
 </body>
 </html>
