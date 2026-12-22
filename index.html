@@ -1519,10 +1519,10 @@
                 ? getEffectiveBannerSlides() : [{ file: 'media/campus-banner.jpg', title: 'Government ITI Madhubani Sadar Campus' }];
             container.innerHTML = ''; loadedBanners = [];
             slidesList.forEach((slide, idx) => {
-                const img = document.createElement('img'); img.src = slide.file; img.alt = slide.title || 'Banner';
+                const img = document.createElement('img'); img.src = slide.file || slide.url || slide.image || ''; img.alt = slide.title || 'Banner';
                 img.className = 'banner-slide absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none';
                 img.onload = function() {
-                    loadedBanners.push({ el: img, file: slide.file, title: slide.title || 'Banner', idx });
+                    loadedBanners.push({ el: img, file: slide.file || slide.url || slide.image || '', title: slide.title || 'Banner', idx });
                     loadedBanners.sort((a, b) => a.idx - b.idx);
                     updateBannerControls();
                     if (loadedBanners.length === 1) showBannerSlide(0);
@@ -7854,7 +7854,7 @@ Ab dusre phone par page refresh karke check karein.`);
                         ${slides.map((s, i) => `
                             <div class="p-2.5 bg-white border border-stone-200 rounded-xl flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <img src="${s.url || s.image || ''}" class="w-20 h-12 object-cover rounded border flex-shrink-0" onerror="this.style.display='none'">
+                                    <img src="${s.file || s.url || s.image || ''}" class="w-20 h-12 object-cover rounded border flex-shrink-0" onerror="this.style.display='none'">
                                     <div class="min-w-0">
                                         <input id="v79EditT_${i}" value="${(s.title || '').replace(/"/g, '&quot;')}" class="border rounded px-2 py-1 text-xs font-bold w-full mb-1" placeholder="Title">
                                         <input id="v79EditS_${i}" value="${(s.subtitle || '').replace(/"/g, '&quot;')}" class="border rounded px-2 py-1 text-[11px] w-full" placeholder="Subtitle">
@@ -7885,7 +7885,7 @@ Ab dusre phone par page refresh karke check karein.`);
             }
             if (!url) { alert('कृपया Image URL दें या फ़ोटो चुनें।'); return; }
             const slides = v79GetBannerSlides();
-            slides.unshift({ title: title || 'Govt. ITI Madhubani Sadar', subtitle, url, image: url });
+            slides.unshift({ title: title || 'Govt. ITI Madhubani Sadar', subtitle, file: url, url, image: url });
             await v79SaveBannerSlides(slides);
             if (typeof showToast === 'function') showToast('✓ Banner photo added!');
             v79OpenBannerManager();
