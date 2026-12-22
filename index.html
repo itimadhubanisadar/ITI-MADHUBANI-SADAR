@@ -408,7 +408,7 @@
         body.v79-hide-trade-att #tradeAttResultArea,
         body.v79-hide-trade-att #tradeAttSearch,
         body.v79-hide-trade-att #tradeAttTableBody,
-        body.v79-hide-trade-att button[onclick*="attendance"],
+        body.v79-hide-trade-att button[onclick*="'attendance'"],
         body.v79-hide-trade-att [id*="tradeAtt"] {
             display: none !important;
         }
@@ -1673,7 +1673,7 @@
                         <span class="bg-teal-50 text-teal-900 border border-teal-200 px-2 py-1 rounded"><i class="fas fa-video text-teal-600 mr-1"></i> Video (${m.videos.length})</span>
                     </div>
                 </div>
-                <button onclick="openCourseFolderModal('${source}', ${idx}, 'attendance')" class="mt-4 w-full text-xs font-bold text-white bg-emerald-950 hover:bg-emerald-800 py-2.5 rounded transition">
+                <button onclick="openCourseFolderModal('${source}', ${idx}, 'photos')" class="mt-4 w-full text-xs font-bold text-white bg-emerald-950 hover:bg-emerald-800 py-2.5 rounded transition">
                     <i class="fas fa-folder-open mr-1"></i> Open Trade Portal
                 </button>
             </div>`;
