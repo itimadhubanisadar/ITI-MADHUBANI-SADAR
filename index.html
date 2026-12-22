@@ -352,6 +352,51 @@
             display: none !important;
         }
     </style>
+
+    <style id="v76NoOverlapLayoutCSS">
+        /* ===== v76: Zero-Overlap Floating Controls Layout ===== */
+        /* Left Bottom: Apply Leave (above Mobile Bottom Nav) */
+        #v75FloatingLeaveBtn {
+            bottom: 72px !important;
+            left: 14px !important;
+            right: auto !important;
+            z-index: 9985 !important;
+        }
+        /* Right Bottom: Chatbot FAB (above Mobile Bottom Nav) */
+        #itiChatFab {
+            bottom: 72px !important;
+            right: 14px !important;
+            left: auto !important;
+            z-index: 9990 !important;
+        }
+        /* Chatbot open box sits cleanly above Chatbot FAB */
+        #itiChatBox {
+            bottom: 132px !important;
+            right: 14px !important;
+        }
+        /* Theme Switcher Pill sits cleanly higher on right, never touching Chatbot or Leave */
+        #v60ThemeToggleBtn,
+        .v60-theme-pill {
+            bottom: 132px !important;
+            left: 14px !important;
+            right: auto !important;
+            z-index: 9984 !important;
+        }
+        @media (min-width: 768px) {
+            #v75FloatingLeaveBtn { bottom: 20px !important; left: 20px !important; }
+            #itiChatFab { bottom: 20px !important; right: 20px !important; }
+            #itiChatBox { bottom: 80px !important; right: 20px !important; }
+            #v60ThemeToggleBtn,
+            .v60-theme-pill { bottom: 72px !important; left: 20px !important; }
+        }
+        /* Hide floating controls whenever any modal/dashboard is open */
+        body.iti-modal-open #v75FloatingLeaveBtn,
+        body.iti-modal-open #itiChatFab,
+        body.iti-modal-open #v60ThemeToggleBtn,
+        body.iti-modal-open .v60-theme-pill {
+            display: none !important;
+        }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -3831,7 +3876,7 @@ Sections required: Header, I. PREPARATION (Objective, Tools/Equipment/Materials,
     </script>
 
     <!-- PWA Install App Button & Service Worker (v38) -->
-    <button id="pwaInstallBtn" onclick="installITIApp()" class="hidden fixed bottom-5 left-5 z-[9998] bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-2xl border-2 border-emerald-950 flex items-center gap-2 transition-all">
+    <button id="pwaInstallBtn" onclick="installITIApp()" class="hidden fixed bottom-32 md:bottom-20 left-4 z-[9998] bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-2xl border-2 border-emerald-950 flex items-center gap-2 transition-all">
         <i class="fas fa-download"></i> Install App
     </button>
     <script>
@@ -7229,7 +7274,7 @@ Ab dusre phone par page refresh karke check karein.`);
                 fab.id = 'v75FloatingLeaveBtn';
                 fab.type = 'button';
                 fab.onclick = () => v75OpenStudentLeaveModal();
-                fab.className = 'fixed bottom-20 right-4 z-[9990] bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-full shadow-xl border border-amber-400/60 flex items-center gap-1.5';
+                fab.className = 'fixed bottom-20 md:bottom-6 left-4 z-[9985] bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-full shadow-xl border border-amber-400/60 flex items-center gap-1.5';
                 fab.innerHTML = '<i class="fas fa-file-signature text-amber-400"></i> Apply Leave';
                 document.body.appendChild(fab);
             }
