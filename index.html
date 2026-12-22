@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Government ITI Madhubani Sadar | गवर्नमेंट आईटीआई मधुबनी सदर</title>
+    <meta name="description" content="Government ITI Madhubani Sadar, Bihar: notices, trades, results, placements and student portal.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Government ITI Madhubani Sadar">
+    <meta property="og:description" content="गवर्नमेंट आईटीआई मधुबनी सदर, बिहार: Notices, Trades, Results, Placements">
+    <meta property="og:url" content="https://itimadhubanisadar.github.io/ITI-MADHUBANI-SADAR/">
+    <meta property="og:image" content="https://itimadhubanisadar.github.io/ITI-MADHUBANI-SADAR/media/campus-banner.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
@@ -6344,7 +6350,7 @@ Ab dusre phone par page refresh karke check karein.`);
                 const qWrap = document.createElement('div');
                 qWrap.innerHTML = `<textarea id="admQuestion" rows="2" placeholder="अपना सवाल / Enquiry लिखें (e.g., Admission date, fees, seat availability...)" class="w-full border rounded-lg px-3 py-2 text-xs"></textarea>`;
                 const docInp = document.getElementById('admDocUrl');
-                if (docInp && docInp.parentElement) admForm.insertBefore(qWrap, docInp.parentElement);
+                if (docInp) admForm.insertBefore(qWrap, docInp);
                 else admForm.appendChild(qWrap);
             }
             // Add "Check My Enquiry Answer" button inside #admissionModal
@@ -8294,6 +8300,349 @@ Ab dusre phone par page refresh karke check karein.`);
                 }
             };
         }
+    </script>
+    <!-- v85: React Bits inspired effects (plain CSS/JS). इस पूरे block को हटाने से पुराना look वापस आ जाएगा -->
+    <style id="v85ReactBitsCSS">
+        :root { --rb-a: #10b981; --rb-b: #f59e0b; --rb-c: #14b8a6; --rb-spot: rgba(16,185,129,.20); }
+        body.iti-app-mode { --rb-a: #38bdf8; --rb-b: #818cf8; --rb-c: #0ea5e9; --rb-spot: rgba(56,189,248,.22); }
+
+        /* Aurora */
+        .rb-aurora, #rbParticles { position: absolute; inset: 0; pointer-events: none; }
+        .rb-aurora { overflow: hidden; mix-blend-mode: screen; opacity: .55; }
+        .rb-aurora i { position: absolute; width: 60vmax; height: 34vmax; border-radius: 50%; top: -14vmax;
+            background: radial-gradient(closest-side, var(--c), transparent); animation: rbAurora 14s ease-in-out infinite alternate; }
+        .rb-aurora i:nth-child(1) { --c: var(--rb-a); left: -15%; }
+        .rb-aurora i:nth-child(2) { --c: var(--rb-b); left: 30%; animation-delay: -5s; opacity: .6; }
+        .rb-aurora i:nth-child(3) { --c: var(--rb-c); right: -20%; animation-delay: -9s; }
+        @keyframes rbAurora { to { transform: translate(12%, 30%) rotate(14deg) scale(1.2); } }
+
+        /* Blur text */
+        .rb-word { display: inline-block; opacity: 0; filter: blur(10px); translate: 0 -18px; }
+        .rb-go .rb-word { animation: rbWord .7s ease forwards; animation-delay: calc(var(--i) * .13s); }
+        @keyframes rbWord { to { opacity: 1; filter: blur(0); translate: 0 0; } }
+
+        /* Gradient text + Shiny text */
+        .rb-gradient { background: linear-gradient(90deg,#fbbf24,#fef3c7,#34d399,#fbbf24); background-size: 300% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+        .rb-go .rb-gradient.rb-word { animation: rbWord .7s ease forwards calc(var(--i) * .13s), rbFlow 6s linear infinite; }
+        @keyframes rbFlow { to { background-position: 300% 0; } }
+        .rb-shiny { position: relative; overflow: hidden; }
+        .rb-shiny::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+            transform: translateX(-100%); animation: rbShine 3.5s ease-in-out infinite; }
+        @keyframes rbShine { 55%,100% { transform: translateX(100%); } }
+
+        /* Star border */
+        .rb-star { position: relative; isolation: isolate; }
+        .rb-star::before { content: ""; position: absolute; inset: -3px; border-radius: 8px; padding: 3px; pointer-events: none;
+            background: conic-gradient(from var(--rb-angle), transparent 0 70%, #fff 85%, transparent);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude; animation: rbSpin 2.8s linear infinite; }
+        @property --rb-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+        @keyframes rbSpin { to { --rb-angle: 360deg; } }
+
+        /* Spotlight card + Tilt */
+        .rb-card { position: relative; transition: transform .2s ease, box-shadow .25s ease; }
+        .rb-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+            transition: opacity .3s; background: radial-gradient(260px circle at var(--mx,50%) var(--my,50%), var(--rb-spot), transparent 70%); }
+        .rb-card:hover::after, .rb-card.rb-touch::after { opacity: 1; }
+        .rb-card:hover { box-shadow: 0 14px 30px -12px rgba(6,55,41,.35); }
+
+        /* Scroll reveal (Animated Content) */
+        .rb-pre { opacity: 0; translate: 0 34px; }
+        .rb-in { animation: rbIn .65s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d,0s); }
+        @keyframes rbIn { from { opacity: 0; translate: 0 34px; } to { opacity: 1; translate: 0 0; } }
+
+        /* Scroll progress */
+        #rbProgress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; z-index: 10000; pointer-events: none;
+            background: linear-gradient(90deg,var(--rb-a),var(--rb-b)); transform-origin: left; transform: scaleX(0); }
+
+        /* Click spark */
+        .rb-spark { position: fixed; width: 2px; height: 10px; border-radius: 2px; background: #f59e0b; pointer-events: none; z-index: 100000; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rb-aurora i, .rb-shiny::after, .rb-star::before { animation: none; }
+            .rb-word { opacity: 1; filter: none; translate: none; animation: none !important; }
+        }
+        @media print { .rb-aurora, #rbParticles, #rbProgress, .rb-spark { display: none !important; } }
+    </style>
+    <script id="v85ReactBitsJS">
+    (function () {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const hero = document.getElementById('home');
+        const content = hero && hero.querySelector(':scope > .max-w-7xl');
+
+        // 1. Scroll progress bar
+        const bar = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'rbProgress' }));
+        const onScroll = () => {
+            const max = document.documentElement.scrollHeight - innerHeight;
+            bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+        };
+        addEventListener('scroll', onScroll, { passive: true });
+
+        // 2. Hero: Aurora, Blur Text, Gradient Text, Shiny badge, Star border
+        if (content) {
+            const aurora = document.createElement('div');
+            aurora.className = 'rb-aurora';
+            aurora.innerHTML = '<i></i><i></i><i></i>';
+            hero.insertBefore(aurora, content);
+
+            const h = content.querySelector('h2');
+            if (h && !calm) {
+                let i = 0;
+                [...h.childNodes].forEach(node => {
+                    if (node.nodeType === 3) {
+                        // शब्दों में तोड़ते हैं (अक्षरों में नहीं), ताकि हिन्दी की मात्राएँ न टूटें
+                        const frag = document.createDocumentFragment();
+                        node.textContent.split(/(\s+)/).forEach(w => {
+                            if (!w.trim()) return frag.append(w);
+                            const s = document.createElement('span');
+                            s.className = 'rb-word'; s.textContent = w; s.style.setProperty('--i', i++);
+                            frag.append(s);
+                        });
+                        node.replaceWith(frag);
+                    } else if (node.nodeType === 1) {
+                        node.classList.add('rb-word'); node.style.setProperty('--i', i++);
+                    }
+                });
+                const start = () => setTimeout(() => h.classList.add('rb-go'), 800);
+                document.readyState === 'complete' ? start() : addEventListener('load', start);
+                setTimeout(() => h.classList.add('rb-go'), 4000); // slow internet fallback
+            }
+            h && h.querySelector('span.text-amber-400')?.classList.add('rb-gradient');
+            content.querySelector('.rounded-full')?.classList.add('rb-shiny');
+            content.querySelector('button.bg-amber-500')?.classList.add('rb-star');
+        }
+
+        // 3. Particles (hero स्क्रीन पर दिखे तभी चलते हैं, battery बचाने के लिए)
+        if (content && !calm) {
+            const cv = document.createElement('canvas');
+            cv.id = 'rbParticles';
+            hero.insertBefore(cv, content);
+            const ctx = cv.getContext('2d');
+            let w, ht, dots = [], raf = 0, visible = true, px = -999, py = -999;
+            const size = () => {
+                w = cv.width = hero.clientWidth; ht = cv.height = hero.clientHeight;
+                const n = Math.min(70, Math.round(w * ht / 14000));
+                dots = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * ht,
+                    vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 }));
+            };
+            const draw = () => {
+                ctx.clearRect(0, 0, w, ht);
+                dots.forEach((d, i) => {
+                    d.x = (d.x + d.vx + w) % w; d.y = (d.y + d.vy + ht) % ht;
+                    ctx.fillStyle = 'rgba(253,230,138,.75)';
+                    ctx.beginPath(); ctx.arc(d.x, d.y, 1.6, 0, 7); ctx.fill();
+                    for (let j = i + 1; j <= dots.length; j++) {
+                        const o = dots[j] || { x: px, y: py };
+                        const dist = Math.hypot(d.x - o.x, d.y - o.y);
+                        if (dist < 105) {
+                            ctx.strokeStyle = `rgba(167,243,208,${(1 - dist / 105) * .35})`;
+                            ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(o.x, o.y); ctx.stroke();
+                        }
+                    }
+                });
+                raf = requestAnimationFrame(draw);
+            };
+            const play = () => { cancelAnimationFrame(raf); if (visible && !document.hidden) draw(); };
+            new ResizeObserver(size).observe(hero);
+            size();
+            new IntersectionObserver(e => { visible = e[0].isIntersecting; play(); }).observe(hero);
+            document.addEventListener('visibilitychange', play);
+            hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; });
+            hero.addEventListener('pointerleave', () => { px = py = -999; });
+        }
+
+        // 4. Cards: Spotlight, Tilt, Scroll reveal
+        const CARDS = '#tradesGrid > *, #facultyGrid > *, #activitiesGrid > *, #studentCorner .v40-glass, #home .lg\\:col-span-5 > div, #v40Counters .grid > div';
+        const io = new IntersectionObserver(list => {
+            let n = 0;
+            list.forEach(en => {
+                if (!en.isIntersecting) return;
+                const el = en.target;
+                io.unobserve(el);
+                el.style.setProperty('--d', (n++ % 6) * .08 + 's');
+                el.classList.replace('rb-pre', 'rb-in');
+                el.addEventListener('animationend', () => el.classList.remove('rb-in'), { once: true });
+            });
+        }, { threshold: .08 });
+        const prepare = () => document.querySelectorAll(CARDS).forEach(el => {
+            if (el.dataset.rb) return;
+            el.dataset.rb = '1';
+            el.classList.add('rb-card');
+            if (!calm && !el.closest('#home')) { el.classList.add('rb-pre'); io.observe(el); }
+        });
+
+        const spot = e => {
+            const card = e.target.closest && e.target.closest('.rb-card');
+            if (!card) return null;
+            const r = card.getBoundingClientRect();
+            const x = e.clientX - r.left, y = e.clientY - r.top;
+            card.style.setProperty('--mx', x + 'px');
+            card.style.setProperty('--my', y + 'px');
+            if (mouse && !calm) card.style.transform =
+                `perspective(700px) rotateX(${(.5 - y / r.height) * 7}deg) rotateY(${(x / r.width - .5) * 7}deg)`;
+            return card;
+        };
+        document.addEventListener('pointermove', spot, { passive: true });
+        document.addEventListener('pointerout', e => {
+            const card = e.target.closest && e.target.closest('.rb-card');
+            if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+        });
+
+        // 5. Click Spark (+ touch पर spotlight)
+        document.addEventListener('pointerdown', e => {
+            const card = spot(e);
+            if (card && !mouse) { card.classList.add('rb-touch'); setTimeout(() => card.classList.remove('rb-touch'), 600); }
+            if (calm || !Element.prototype.animate) return;
+            for (let k = 0; k < 8; k++) {
+                const s = document.body.appendChild(document.createElement('span'));
+                s.className = 'rb-spark';
+                s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
+                const rot = `rotate(${k * 45}deg)`;
+                s.animate([{ transform: `${rot} translateY(-6px)`, opacity: 1 }, { transform: `${rot} translateY(-24px) scaleY(.2)`, opacity: 0 }],
+                    { duration: 420, easing: 'ease-out' }).onfinish = () => s.remove();
+            }
+        }, { passive: true });
+
+        // 6. Magnet buttons (सिर्फ़ mouse वाले computer पर)
+        if (mouse && !calm && content) content.querySelectorAll('button').forEach(b => {
+            b.addEventListener('pointermove', e => {
+                const r = b.getBoundingClientRect();
+                b.style.translate = `${(e.clientX - r.left - r.width / 2) * .2}px ${(e.clientY - r.top - r.height / 2) * .3}px`;
+            });
+            b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+        });
+
+        // Cards बाद में render होते हैं, इसलिए grids पर नज़र रखते हैं
+        const init = () => {
+            prepare(); onScroll();
+            ['tradesGrid', 'facultyGrid', 'activitiesGrid'].forEach(id => {
+                const g = document.getElementById(id);
+                if (g) new MutationObserver(prepare).observe(g, { childList: true });
+            });
+        };
+        document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+    })();
+    </script>
+    <!-- v87: 21st.dev / motion-site style effects (plain CSS/JS) -->
+    <style id="v87MotionCSS">
+        /* 3D circular gallery */
+        #rbRing { height: 300px; perspective: 1000px; overflow: hidden; position: relative; margin-bottom: 1.5rem; touch-action: pan-y; cursor: grab; }
+        #rbRing .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+        #rbRing figure { position: absolute; width: 190px; height: 230px; margin: -115px 0 0 -95px; border-radius: 16px; overflow: hidden;
+            backface-visibility: hidden; box-shadow: 0 18px 35px -12px rgba(0,0,0,.45); background: #063729; }
+        #rbRing img { width: 100%; height: 100%; object-fit: cover; }
+        #rbRing figcaption { position: absolute; inset: auto 0 0 0; padding: 22px 10px 8px; font-size: 12px; font-weight: 700; color: #fff;
+            background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+        /* Background paths + dotted wave */
+        .rb-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        #trades, #v40Counters { position: relative; overflow: hidden; }
+        #trades > div, #v40Counters > div { position: relative; z-index: 1; }
+        .rb-bg path { fill: none; stroke: #10b981; stroke-dasharray: 300 900; animation: rbPath 18s linear infinite; }
+        @keyframes rbPath { to { stroke-dashoffset: -1200; } }
+        /* Liquid metal button */
+        .rb-metal { border: 2px solid transparent !important; color: #fde68a !important;
+            background: linear-gradient(#065f46,#065f46) padding-box,
+                linear-gradient(110deg,#6b7280,#fff,#9ca3af,#fbbf24,#fff,#6b7280) border-box !important;
+            background-size: 100% 100%, 300% 100% !important; animation: rbMetal 4s linear infinite; }
+        @keyframes rbMetal { to { background-position: 0 0, 300% 0; } }
+        /* Footer big wordmark */
+        #rbWordmark { text-align: center; font-weight: 900; line-height: 1.2; font-size: clamp(2rem, 9vw, 7rem); padding-top: 1rem;
+            background: linear-gradient(90deg,#44403c,#fbbf24,#44403c) 0 0 / 200% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent; animation: rbMetal2 7s linear infinite; }
+        @keyframes rbMetal2 { to { background-position: -200% 0; } }
+        @media (prefers-reduced-motion: reduce) { .rb-bg path, .rb-metal, #rbWordmark { animation: none; } }
+        @media print { #rbRing, .rb-bg, #rbWordmark { display: none !important; } }
+    </style>
+    <script id="v87MotionJS">
+    addEventListener('load', () => {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Liquid metal button + footer wordmark
+        document.querySelector('#home button.bg-emerald-800')?.classList.add('rb-metal');
+        document.getElementById('contact')?.insertAdjacentHTML('beforeend', '<div id="rbWordmark" aria-hidden="true">ITI MADHUBANI</div>');
+
+        // Background paths (Trades section)
+        const trades = document.getElementById('trades');
+        if (trades) {
+            let p = '';
+            for (let i = 0; i < 9; i++) p += `<path d="M-100 ${40 + i * 45} C 250 ${-60 + i * 50}, 550 ${420 - i * 20}, 1100 ${100 + i * 50}" stroke-width="${.6 + i * .15}" stroke-opacity="${.12 + i * .02}" style="animation-delay:-${i * 2}s"/>`;
+            trades.insertAdjacentHTML('afterbegin', `<svg class="rb-bg" viewBox="0 0 1000 500" preserveAspectRatio="none">${p}</svg>`);
+        }
+
+        // Dotted wave (Counters section)
+        const sec = document.getElementById('v40Counters');
+        if (sec && !calm) {
+            const cv = document.createElement('canvas');
+            cv.className = 'rb-bg';
+            sec.prepend(cv);
+            const ctx = cv.getContext('2d');
+            let raf = 0, on = false;
+            const draw = t => {
+                const w = cv.clientWidth, h = cv.clientHeight;
+                if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = 'rgba(251,191,36,.4)';
+                for (let x = 0; x < w; x += 22)
+                    for (let r = 0; r < 7; r++)
+                        ctx.fillRect(x, h * .45 + r * h * .08 + Math.sin(x / 70 + r * .6 + t / 700) * 12, 2, 2);
+                raf = requestAnimationFrame(draw);
+            };
+            new IntersectionObserver(e => {
+                if (e[0].isIntersecting && !on) { on = true; raf = requestAnimationFrame(draw); }
+                else if (!e[0].isIntersecting) { on = false; cancelAnimationFrame(raf); }
+            }).observe(sec);
+        }
+
+        // 3D circular gallery: activities और placements की वही photos जो सच में load होती हैं
+        const grid = document.getElementById('activitiesGrid');
+        if (!grid || typeof SITE_DATA === 'undefined') return;
+        const acts = typeof getEffectiveActivities === 'function' ? getEffectiveActivities() : SITE_DATA.activities;
+        const items = [];
+        acts.forEach(a => {
+            (a.photos || []).forEach(ph => items.push({ src: ph.file, title: a.title }));
+            if (a.cover) items.push({ src: a.cover, title: a.title });
+        });
+        ((SITE_DATA.placements || {}).photos || []).forEach(ph => items.push({ src: ph.file, title: ph.title }));
+        const unique = [...new Map(items.filter(i => i.src).map(i => [i.src, i])).values()].slice(0, 12);
+
+        Promise.all(unique.map(it => new Promise(res => {
+            const im = new Image();
+            im.onload = () => res(it); im.onerror = () => res(null); im.src = it.src;
+        }))).then(list => {
+            const ok = list.filter(Boolean);
+            if (ok.length < 3) return; // 3 से कम photo हों तो gallery नहीं दिखेगी
+            const box = document.createElement('div');
+            box.id = 'rbRing';
+            const ring = box.appendChild(Object.assign(document.createElement('div'), { className: 'ring' }));
+            const step = 360 / ok.length;
+            const radius = Math.max(220, Math.round(105 / Math.tan(Math.PI / ok.length)));
+            let angle = 0, dragX = null, moved = 0, visible = false;
+            ok.forEach((it, i) => {
+                const f = document.createElement('figure');
+                f.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`;
+                const img = Object.assign(document.createElement('img'), { src: it.src, alt: it.title, draggable: false });
+                const cap = Object.assign(document.createElement('figcaption'), { textContent: it.title });
+                f.append(img, cap);
+                f.onclick = () => { if (moved < 6 && typeof openImageViewer === 'function') openImageViewer(it.src, it.title, 'Gallery'); };
+                ring.append(f);
+            });
+            grid.before(box);
+            const paint = () => ring.style.transform = `translateZ(-${radius}px) rotateY(${angle}deg)`;
+            box.addEventListener('pointerdown', e => { dragX = e.clientX; moved = 0; });
+            addEventListener('pointermove', e => {
+                if (dragX === null) return;
+                const dx = e.clientX - dragX; dragX = e.clientX; moved += Math.abs(dx); angle += dx * .3; paint();
+            });
+            const stop = () => dragX = null;
+            addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
+            new IntersectionObserver(e => visible = e[0].isIntersecting).observe(box);
+            const spin = () => { if (visible && dragX === null && !calm) { angle -= .15; paint(); } requestAnimationFrame(spin); };
+            paint(); spin();
+        });
+    });
     </script>
 </body>
 </html>
