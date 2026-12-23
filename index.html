@@ -8692,9 +8692,14 @@ Ab dusre phone par page refresh karke check karein.`);
                             <h3 class="font-black text-emerald-950 text-sm"><i class="fas fa-building text-emerald-700 mr-1.5"></i> Apprenticeship Establishment Registration (${list.length})</h3>
                             <p class="text-[11px] text-stone-600 mt-0.5">कंपनी विज़िट के दौरान अप्रेंटिसशिप रजिस्ट्रेशन का विवरण दर्ज करें (Firebase पर लाइव सिंक)।</p>
                         </div>
-                        <button type="button" onclick="v88ExportEstExcel()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5">
-                            <i class="fas fa-file-excel text-amber-300"></i> Export Excel (.xlsx)
-                        </button>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="v88ExportEstPDF()" class="bg-red-700 hover:bg-red-800 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5">
+                                <i class="fas fa-file-pdf"></i> Export PDF
+                            </button>
+                            <button type="button" onclick="v88ExportEstExcel()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5">
+                                <i class="fas fa-file-excel text-amber-300"></i> Export Excel (.xlsx)
+                            </button>
+                        </div>
                     </div>
 
                     <form onsubmit="v88SaveEstRecord(event)" class="bg-white border border-stone-200 rounded-xl p-4 space-y-3 shadow-sm">
@@ -8871,6 +8876,74 @@ Ab dusre phone par page refresh karke check karein.`);
             await v88SaveEst(list);
             if (typeof showToast === 'function') showToast('Record deleted');
             v88OpenEstablishmentManager();
+        };
+
+        
+        window.v88ExportEstPDF = function() {
+            const list = v88GetEstLocal();
+            if (!list.length) { alert('PDF बनाने के लिए कोई Establishment रिकॉर्ड नहीं है।'); return; }
+            const regCount = list.filter(r => r.isRegistered === 'Yes').length;
+            const notRegCount = list.length - regCount;
+            const dt = new Date().toLocaleDateString('en-IN');
+            const win = window.open('', '_blank', 'width=1000,height=720');
+            if (!win) { alert('कृपया Pop-up allow करें।'); return; }
+            const rowsHtml = list.map((r, i) => `
+                <tr>
+                    <td style="text-align:center;">${i + 1}</td>
+                    <td style="white-space:nowrap;">${r.visitDate || '-'}</td>
+                    <td><strong>${r.companyName || '-'}</strong><br><span style="font-size:10px;color:#444;">${r.address || '-'}</span></td>
+                    <td style="text-align:center;font-weight:bold;color:${r.isRegistered === 'Yes' ? '#065f46' : '#991b1b'};">${r.isRegistered === 'Yes' ? 'Registered' : 'Not Registered'}</td>
+                    <td>${r.isRegistered === 'Yes' ? `<span style="font-family:monospace;font-weight:bold;">${r.regNo || '-'}</span>` : (r.reason || '-')}</td>
+                    <td>${r.remarks || '-'}</td>
+                </tr>`).join('');
+            win.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8">
+            <title>Apprenticeship Establishment Registration Report</title>
+            <style>
+                @page { size: A4 landscape; margin: 12mm; }
+                body { font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111; margin: 0; padding: 12px; font-size: 11px; }
+                .hdr { text-align: center; border-bottom: 2px solid #064e3b; padding-bottom: 8px; margin-bottom: 12px; }
+                .hdr h2 { margin: 0; color: #064e3b; font-size: 18px; }
+                .hdr p { margin: 3px 0 0; font-size: 11.5px; color: #333; }
+                .summary { display: flex; justify-content: space-between; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: bold; }
+                table { width: 100%; border-collapse: collapse; }
+                th { background: #064e3b; color: #fff; padding: 6px 8px; border: 1px solid #064e3b; text-align: left; font-size: 11px; }
+                td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+                tr:nth-child(even) td { background: #f8fafc; }
+                .sig { display: flex; justify-content: space-between; margin-top: 38px; padding: 0 20px; font-weight: bold; font-size: 11px; }
+                @media print { .no-print { display: none; } }
+            </style></head><body>
+                <div class="no-print" style="text-align:right;margin-bottom:10px;">
+                    <button onclick="window.print()" style="background:#b91c1c;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold;cursor:pointer;">Print / Save as PDF</button>
+                </div>
+                <div class="hdr">
+                    <h2>GOVERNMENT ITI MADHUBANI SADAR</h2>
+                    <p>Apprenticeship Establishment Registration Visit Report | Date: ${dt}</p>
+                </div>
+                <div class="summary">
+                    <span>Total Visits: ${list.length}</span>
+                    <span style="color:#065f46;">Registered: ${regCount}</span>
+                    <span style="color:#991b1b;">Not Registered: ${notRegCount}</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:4%;text-align:center;">Sl.</th>
+                            <th style="width:10%;">Visit Date</th>
+                            <th style="width:26%;">Company Name &amp; Address</th>
+                            <th style="width:12%;text-align:center;">Status</th>
+                            <th style="width:26%;">Reg. No. / Reason (If Not Registered)</th>
+                            <th style="width:22%;">Remarks / Contact</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="sig">
+                    <div>Placement Incharge</div>
+                    <div>Principal / Vice-Principal</div>
+                </div>
+                <script>window.onload=function(){setTimeout(function(){window.print();},300);}<\/script>
+            </body></html>`);
+            win.document.close();
         };
 
         window.v88ExportEstExcel = function() {
