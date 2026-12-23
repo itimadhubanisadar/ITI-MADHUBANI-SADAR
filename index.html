@@ -8644,5 +8644,494 @@ Ab dusre phone par page refresh karke check karein.`);
         });
     });
     </script>
+
+    <script id="v88PlacementEstablishmentAndAlumniJS">
+        // ===== v88: Placement Login -> (1) Apprenticeship Establishment Registration + (2) Alumni Directory Excel Export =====
+        const V88_EST_STORAGE = 'iti_v88_apprenticeship_establishments';
+
+        function v88GetEstLocal() {
+            try { return JSON.parse(localStorage.getItem(V88_EST_STORAGE) || '[]'); } catch (e) { return []; }
+        }
+        async function v88SaveEst(list) {
+            localStorage.setItem(V88_EST_STORAGE, JSON.stringify(list));
+            if (typeof fbSet === 'function') {
+                await fbSet('itiPortal/apprenticeshipEstablishments', list);
+            }
+        }
+        async function v88FetchEst() {
+            if (typeof fbGet === 'function') {
+                const remote = await fbGet('itiPortal/apprenticeshipEstablishments');
+                if (Array.isArray(remote)) {
+                    localStorage.setItem(V88_EST_STORAGE, JSON.stringify(remote));
+                    return remote;
+                }
+            }
+            return v88GetEstLocal();
+        }
+
+        // Toggle Registration No. vs Reason field based on Yes/No dropdown
+        window.v88ToggleEstRegFields = function() {
+            const st = document.getElementById('v88EstRegStatus')?.value || 'Yes';
+            const regWrap = document.getElementById('v88EstRegNoWrap');
+            const reasonWrap = document.getElementById('v88EstReasonWrap');
+            if (regWrap) regWrap.classList.toggle('hidden', st !== 'Yes');
+            if (reasonWrap) reasonWrap.classList.toggle('hidden', st !== 'No');
+        };
+
+        // 1. Open Establishment Registration Manager
+        window.v88OpenEstablishmentManager = async function() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            const list = await v88FetchEst();
+            const today = new Date().toISOString().split('T')[0];
+
+            body.innerHTML = `
+                <div class="space-y-4 text-xs pb-16">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <h3 class="font-black text-emerald-950 text-sm"><i class="fas fa-building text-emerald-700 mr-1.5"></i> Apprenticeship Establishment Registration (${list.length})</h3>
+                            <p class="text-[11px] text-stone-600 mt-0.5">कंपनी विज़िट के दौरान अप्रेंटिसशिप रजिस्ट्रेशन का विवरण दर्ज करें (Firebase पर लाइव सिंक)।</p>
+                        </div>
+                        <button type="button" onclick="v88ExportEstExcel()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] flex items-center gap-1.5">
+                            <i class="fas fa-file-excel text-amber-300"></i> Export Excel (.xlsx)
+                        </button>
+                    </div>
+
+                    <form onsubmit="v88SaveEstRecord(event)" class="bg-white border border-stone-200 rounded-xl p-4 space-y-3 shadow-sm">
+                        <div class="font-bold text-emerald-950 text-xs" id="v88EstFormTitle"><i class="fas fa-plus-circle text-amber-600 mr-1"></i> Add Company / Establishment Visit</div>
+                        <input type="hidden" id="v88EstEditIdx" value="-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">Company Name *</label>
+                                <input id="v88EstCompany" required placeholder="e.g. ABC Engineering Works" class="w-full border rounded-lg px-2.5 py-2 bg-stone-50">
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">Visit Date</label>
+                                <input id="v88EstDate" type="date" value="${today}" class="w-full border rounded-lg px-2.5 py-2 bg-stone-50">
+                            </div>
+                            <div>
+                                <label class="font-bold block mb-1 text-stone-700">Registered on Apprenticeship Portal?</label>
+                                <select id="v88EstRegStatus" onchange="v88ToggleEstRegFields()" class="w-full border border-emerald-400 rounded-lg px-2.5 py-2 bg-emerald-50 font-bold text-emerald-950">
+                                    <option value="Yes">Yes — Registered</option>
+                                    <option value="No">No — Not Registered</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="font-bold block mb-1 text-stone-700">Company Address *</label>
+                                <input id="v88EstAddress" required placeholder="Full address, Industrial Area / City" class="w-full border rounded-lg px-2.5 py-2 bg-stone-50">
+                            </div>
+                            <div id="v88EstRegNoWrap">
+                                <label class="font-bold block mb-1 text-emerald-900">Establishment Registration No.</label>
+                                <input id="v88EstRegNo" placeholder="e.g. E0123456789" class="w-full border border-emerald-300 rounded-lg px-2.5 py-2 bg-white font-mono">
+                            </div>
+                            <div id="v88EstReasonWrap" class="hidden sm:col-span-2 lg:col-span-3">
+                                <label class="font-bold block mb-1 text-red-800">Reason for Not Registering (रजिस्ट्रेशन न करने का कारण) *</label>
+                                <textarea id="v88EstReason" rows="2" placeholder="जैसे: कंपनी ने अभी तक पोर्टल के बारे में जानकारी नहीं ली थी / दस्तावेज़ लंबित हैं / अगली विज़िट में करेंगे..." class="w-full border border-red-300 rounded-lg px-2.5 py-2 bg-red-50/40"></textarea>
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="font-bold block mb-1 text-stone-700">Contact Person / Phone / Remarks (Optional)</label>
+                                <input id="v88EstRemarks" placeholder="HR Name, Mobile No., Follow-up notes..." class="w-full border rounded-lg px-2.5 py-2 bg-stone-50">
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" id="v88EstSubmitBtn" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg"><i class="fas fa-save mr-1"></i> Save Establishment</button>
+                            <button type="button" onclick="v88ResetEstForm()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-3 py-2 rounded-lg">Clear</button>
+                        </div>
+                    </form>
+
+                    <!-- Search & Filter -->
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input id="v88EstSearch" oninput="v88RenderEstTable()" placeholder="Search company, address or reg. no..." class="flex-1 min-w-[180px] border rounded-lg px-3 py-2 bg-white text-xs">
+                        <select id="v88EstFilter" onchange="v88RenderEstTable()" class="border rounded-lg px-2.5 py-2 bg-white text-xs font-bold">
+                            <option value="ALL">All Visits</option>
+                            <option value="Yes">Registered Only</option>
+                            <option value="No">Not Registered Only</option>
+                        </select>
+                    </div>
+
+                    <div id="v88EstTableWrap" class="overflow-x-auto bg-white border border-stone-200 rounded-xl shadow-sm"></div>
+                </div>`;
+            v88RenderEstTable();
+        };
+
+        window.v88RenderEstTable = function() {
+            const wrap = document.getElementById('v88EstTableWrap');
+            if (!wrap) return;
+            const list = v88GetEstLocal();
+            const q = (document.getElementById('v88EstSearch')?.value || '').trim().toLowerCase();
+            const fl = (document.getElementById('v88EstFilter')?.value || 'ALL');
+            const rows = list.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
+                if (fl !== 'ALL' && r.isRegistered !== fl) return false;
+                if (q) {
+                    const hay = `${r.companyName} ${r.address} ${r.regNo} ${r.reason} ${r.remarks}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (!rows.length) {
+                wrap.innerHTML = `<div class="p-6 text-center text-stone-500">अभी कोई Establishment Visit रिकॉर्ड नहीं है। ऊपर फॉर्म भरकर जोड़ें।</div>`;
+                return;
+            }
+            wrap.innerHTML = `
+                <table class="w-full text-left border-collapse text-[11px]">
+                    <thead class="bg-emerald-900 text-white">
+                        <tr>
+                            <th class="p-2">#</th>
+                            <th class="p-2">Date</th>
+                            <th class="p-2">Company &amp; Address</th>
+                            <th class="p-2 text-center">Status</th>
+                            <th class="p-2">Reg. No. / Reason</th>
+                            <th class="p-2">Remarks</th>
+                            <th class="p-2 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                        ${rows.map((r, i) => `
+                            <tr class="hover:bg-stone-50">
+                                <td class="p-2 font-bold">${i + 1}</td>
+                                <td class="p-2 whitespace-nowrap">${r.visitDate || '-'}</td>
+                                <td class="p-2"><div class="font-bold text-emerald-950">${r.companyName}</div><div class="text-stone-500">${r.address}</div></td>
+                                <td class="p-2 text-center">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.isRegistered === 'Yes' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${r.isRegistered === 'Yes' ? 'Registered' : 'Not Registered'}</span>
+                                </td>
+                                <td class="p-2">${r.isRegistered === 'Yes' ? `<span class="font-mono font-bold text-emerald-900">${r.regNo || '-'}</span>` : `<span class="text-red-800">${r.reason || '-'}</span>`}</td>
+                                <td class="p-2 text-stone-600">${r.remarks || '-'}</td>
+                                <td class="p-2 text-center whitespace-nowrap">
+                                    <button type="button" onclick="v88EditEst(${r._idx})" class="bg-amber-100 text-amber-900 font-bold px-2 py-1 rounded mr-1">Edit</button>
+                                    <button type="button" onclick="v88DeleteEst(${r._idx})" class="bg-red-100 text-red-800 font-bold px-2 py-1 rounded">Delete</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>`;
+        };
+
+        window.v88SaveEstRecord = async function(e) {
+            e.preventDefault();
+            const isReg = document.getElementById('v88EstRegStatus').value;
+            const companyName = document.getElementById('v88EstCompany').value.trim();
+            const address = document.getElementById('v88EstAddress').value.trim();
+            const visitDate = document.getElementById('v88EstDate').value;
+            const regNo = document.getElementById('v88EstRegNo').value.trim();
+            const reason = document.getElementById('v88EstReason').value.trim();
+            const remarks = document.getElementById('v88EstRemarks').value.trim();
+            if (isReg === 'No' && !reason) {
+                alert('कृपया रजिस्ट्रेशन न करने का कारण (Reason) अवश्य लिखें।');
+                return;
+            }
+            const list = await v88FetchEst();
+            const editIdx = parseInt(document.getElementById('v88EstEditIdx').value, 10);
+            const rec = {
+                companyName, address, visitDate, isRegistered: isReg,
+                regNo: isReg === 'Yes' ? regNo : '',
+                reason: isReg === 'No' ? reason : '',
+                remarks,
+                updatedBy: (typeof activeSession !== 'undefined' && activeSession) ? (activeSession.label || activeSession.username) : 'Placement Cell'
+            };
+            if (editIdx >= 0 && editIdx < list.length) list[editIdx] = rec;
+            else list.unshift(rec);
+            await v88SaveEst(list);
+            if (typeof showToast === 'function') showToast('✓ Establishment record saved!');
+            v88OpenEstablishmentManager();
+        };
+
+        window.v88EditEst = function(idx) {
+            const list = v88GetEstLocal();
+            const r = list[idx];
+            if (!r) return;
+            document.getElementById('v88EstEditIdx').value = String(idx);
+            document.getElementById('v88EstCompany').value = r.companyName || '';
+            document.getElementById('v88EstAddress').value = r.address || '';
+            document.getElementById('v88EstDate').value = r.visitDate || '';
+            document.getElementById('v88EstRegStatus').value = r.isRegistered || 'Yes';
+            document.getElementById('v88EstRegNo').value = r.regNo || '';
+            document.getElementById('v88EstReason').value = r.reason || '';
+            document.getElementById('v88EstRemarks').value = r.remarks || '';
+            v88ToggleEstRegFields();
+            document.getElementById('v88EstFormTitle').innerHTML = '<i class="fas fa-edit text-amber-600 mr-1"></i> Edit Establishment: ' + r.companyName;
+            document.getElementById('v88EstSubmitBtn').innerHTML = '<i class="fas fa-save mr-1"></i> Update Record';
+        };
+
+        window.v88ResetEstForm = function() {
+            document.getElementById('v88EstEditIdx').value = '-1';
+            ['v88EstCompany', 'v88EstAddress', 'v88EstRegNo', 'v88EstReason', 'v88EstRemarks'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            document.getElementById('v88EstRegStatus').value = 'Yes';
+            v88ToggleEstRegFields();
+            document.getElementById('v88EstFormTitle').innerHTML = '<i class="fas fa-plus-circle text-amber-600 mr-1"></i> Add Company / Establishment Visit';
+            document.getElementById('v88EstSubmitBtn').innerHTML = '<i class="fas fa-save mr-1"></i> Save Establishment';
+        };
+
+        window.v88DeleteEst = async function(idx) {
+            if (!confirm('क्या आप इस Establishment रिकॉर्ड को हटाना चाहते हैं?')) return;
+            const list = await v88FetchEst();
+            list.splice(idx, 1);
+            await v88SaveEst(list);
+            if (typeof showToast === 'function') showToast('Record deleted');
+            v88OpenEstablishmentManager();
+        };
+
+        window.v88ExportEstExcel = function() {
+            const list = v88GetEstLocal();
+            if (!list.length) { alert('Export करने के लिए कोई रिकॉर्ड नहीं है।'); return; }
+            const rows = list.map((r, i) => ({
+                'Sl.': i + 1,
+                'Visit Date': r.visitDate || '',
+                'Company Name': r.companyName || '',
+                'Address': r.address || '',
+                'Registered': r.isRegistered || '',
+                'Establishment Registration No.': r.regNo || '',
+                'Reason (If Not Registered)': r.reason || '',
+                'Remarks / Contact': r.remarks || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = [{ wch: 6 }, { wch: 13 }, { wch: 28 }, { wch: 32 }, { wch: 12 }, { wch: 24 }, { wch: 32 }, { wch: 24 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Establishment_Visits');
+            XLSX.writeFile(wb, `ITI_Madhubani_Apprenticeship_Establishments_${new Date().toISOString().split('T')[0]}.xlsx`);
+        };
+
+        // 2. Alumni Directory Export matching EXACT Alumni-Directory-Template.xlsx format
+        function v88CollectAlumniRows() {
+            const instName = 'Government Industrial Training Institute Madhubani Sadar';
+            const results = [];
+            const seen = new Set();
+
+            const tradeLabel = (raw) => {
+                const s = String(raw || '').trim().toLowerCase();
+                if (s.includes('electronic') || s === 'trade-2') return 'Electronics Mechanic';
+                if (s.includes('electric') || s === 'trade-1') return 'Electrician';
+                if (s.includes('fitter') || s === 'trade-0') return 'Fitter';
+                if (s.includes('ictsm') || s.includes('information communication') || s === 'trade-3') return 'ICTSM';
+                if (s.includes('diesel') || s === 'trade-4') return 'Mechanic Diesel';
+                if (s.includes('welder') || s.includes('weld') || s === 'trade-5') return 'Welder';
+                return String(raw || '').trim();
+            };
+
+            const pushUnique = (obj) => {
+                const key = ((obj.prn || '') + '|' + (obj.name || '')).toLowerCase();
+                if (!obj.name || seen.has(key)) return;
+                seen.add(key);
+                results.push(obj);
+            };
+
+            // Source A: Running batch custom students (iti_madhubani_custom_students_v13)
+            try {
+                const cs = (typeof getCustomStudents === 'function')
+                    ? getCustomStudents()
+                    : JSON.parse(localStorage.getItem('iti_madhubani_custom_students_v13') || '{}');
+                Object.keys(cs || {}).forEach(tKey => {
+                    const arr = Array.isArray(cs[tKey]) ? cs[tKey] : [];
+                    arr.forEach(s => {
+                        pushUnique({
+                            prn: s.prn || s['PRN Number'] || s.rollNo || s.roll || '',
+                            name: s.name || s['Student Name'] || '',
+                            mobile: s.mobile || s.phone || s.Mobile || '',
+                            email: s.email || s.Email || '',
+                            gender: s.gender || s.Gender || '',
+                            dob: s.dob || s['Date of Birth'] || s.DoB || '',
+                            category: s.category || s.Category || '',
+                            district: s.district || s.District || 'Madhubani',
+                            trade: tradeLabel(s.trade || tKey),
+                            session: s.session || s.year || 'Running',
+                            institution: instName,
+                            _source: 'Running'
+                        });
+                    });
+                });
+            } catch (e) {}
+
+            // Source B: Passout / Previous Year Archive (iti_madhubani_st_archive_v51)
+            try {
+                const arch = JSON.parse(localStorage.getItem('iti_madhubani_st_archive_v51') || '{}');
+                Object.keys(arch || {}).forEach(yr => {
+                    const arr = Array.isArray(arch[yr]) ? arch[yr] : [];
+                    arr.forEach(s => {
+                        pushUnique({
+                            prn: s['PRN Number'] || s.prn || s.StateRegNumber || s.rollNo || s['Roll No'] || '',
+                            name: s['Student Name'] || s['Trainee Name'] || s.name || s.Name || '',
+                            mobile: s.Mobile || s['Mobile Number'] || s.mobile || s.phone || '',
+                            email: s.Email || s.email || '',
+                            gender: s.Gender || s.gender || '',
+                            dob: s.DoB || s['Date of Birth'] || s.dob || '',
+                            category: s.Category || s.category || '',
+                            district: s.District || s.district || 'Madhubani',
+                            trade: tradeLabel(s.Trade || s.TradeName || s.trade || ''),
+                            session: s.Session || s.Year || yr,
+                            institution: instName,
+                            _source: 'Passout'
+                        });
+                    });
+                });
+            } catch (e) {}
+
+            // Source C: Default SITE_DATA.trades attendanceData (if no custom match)
+            try {
+                if (typeof SITE_DATA !== 'undefined' && Array.isArray(SITE_DATA.trades)) {
+                    SITE_DATA.trades.forEach((tr) => {
+                        (tr.attendanceData || []).forEach(s => {
+                            pushUnique({
+                                prn: s.prn || s.rollNo || '',
+                                name: s.name || '',
+                                mobile: s.mobile || '',
+                                email: s.email || '',
+                                gender: s.gender || '',
+                                dob: s.dob || '',
+                                category: s.category || '',
+                                district: 'Madhubani',
+                                trade: tradeLabel(tr.name),
+                                session: 'Running',
+                                institution: instName,
+                                _source: 'Running'
+                            });
+                        });
+                    });
+                }
+            } catch (e) {}
+
+            return results;
+        }
+
+        window.v88OpenAlumniExport = function() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            const all = v88CollectAlumniRows();
+            body.innerHTML = `
+                <div class="space-y-4 text-xs pb-16">
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <h3 class="font-black text-emerald-950 text-sm"><i class="fas fa-user-graduate text-amber-600 mr-1.5"></i> Alumni Directory Export (Template Format)</h3>
+                            <p class="text-[11px] text-stone-600 mt-0.5">वेबसाइट पर अपलोड सभी Running व Passout छात्रों से <code>Alumni-Directory-Template.xlsx</code> के exact फॉर्मेट में Excel डाउनलोड करें।</p>
+                        </div>
+                        <button type="button" onclick="v88DownloadAlumniExcel()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow">
+                            <i class="fas fa-file-excel text-amber-300"></i> Download Alumni Excel (.xlsx)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <select id="v88AlumSourceFilter" onchange="v88RenderAlumniPreview()" class="border rounded-lg px-2.5 py-2 bg-white font-bold">
+                            <option value="ALL">All Students (${all.length})</option>
+                            <option value="Passout">Passout / Alumni Only</option>
+                            <option value="Running">Running Batch Only</option>
+                        </select>
+                        <input id="v88AlumSessionOverride" placeholder="Default Session (e.g. 2024-2026)" class="border rounded-lg px-2.5 py-2 bg-white">
+                        <input id="v88AlumSearch" oninput="v88RenderAlumniPreview()" placeholder="Search Name / PRN / Trade..." class="border rounded-lg px-2.5 py-2 bg-white">
+                    </div>
+
+                    <div id="v88AlumPreviewWrap" class="overflow-x-auto bg-white border border-stone-200 rounded-xl shadow-sm max-h-[420px] overflow-y-auto"></div>
+                </div>`;
+            v88RenderAlumniPreview();
+        };
+
+        window.v88GetFilteredAlumni = function() {
+            const srcF = document.getElementById('v88AlumSourceFilter')?.value || 'ALL';
+            const q = (document.getElementById('v88AlumSearch')?.value || '').trim().toLowerCase();
+            return v88CollectAlumniRows().filter(r => {
+                if (srcF !== 'ALL' && r._source !== srcF) return false;
+                if (q) {
+                    const hay = `${r.name} ${r.prn} ${r.trade} ${r.mobile} ${r.session}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        };
+
+        window.v88RenderAlumniPreview = function() {
+            const wrap = document.getElementById('v88AlumPreviewWrap');
+            if (!wrap) return;
+            const rows = v88GetFilteredAlumni();
+            if (!rows.length) {
+                wrap.innerHTML = `<div class="p-6 text-center text-stone-500">कोई छात्र डेटा नहीं मिला।</div>`;
+                return;
+            }
+            wrap.innerHTML = `
+                <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
+                    <thead class="bg-emerald-900 text-white sticky top-0">
+                        <tr>
+                            <th class="p-2">Sl</th><th class="p-2">PRN Number</th><th class="p-2">Name of Alumni</th>
+                            <th class="p-2">Contact Number</th><th class="p-2">Email</th><th class="p-2">Gender</th>
+                            <th class="p-2">Date of Birth</th><th class="p-2">Category</th><th class="p-2">District</th>
+                            <th class="p-2">Trade Course</th><th class="p-2">Session</th><th class="p-2">Name of Institution</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100">
+                        ${rows.slice(0, 100).map((r, i) => `
+                            <tr class="hover:bg-stone-50">
+                                <td class="p-2">${i + 1}</td><td class="p-2 font-mono">${r.prn}</td><td class="p-2 font-bold">${r.name}</td>
+                                <td class="p-2">${r.mobile}</td><td class="p-2">${r.email}</td><td class="p-2">${r.gender}</td>
+                                <td class="p-2">${r.dob}</td><td class="p-2">${r.category}</td><td class="p-2">${r.district}</td>
+                                <td class="p-2">${r.trade}</td><td class="p-2">${r.session}</td><td class="p-2">${r.institution}</td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>` + (rows.length > 100 ? `<div class="p-2 text-center text-[10px] text-stone-500">Showing preview of first 100 of ${rows.length} rows. All ${rows.length} rows will be exported to Excel.</div>` : '');
+        };
+
+        window.v88DownloadAlumniExcel = function() {
+            const rows = v88GetFilteredAlumni();
+            if (!rows.length) { alert('Export करने के लिए कोई छात्र डेटा नहीं है।'); return; }
+            const defSession = (document.getElementById('v88AlumSessionOverride')?.value || '').trim();
+            const sheetData = rows.map((r, i) => ({
+                'Sl': i + 1,
+                'PRN Number': r.prn || '',
+                'Name of Alumni': r.name || '',
+                'Contact Number': r.mobile || '',
+                'Email': r.email || '',
+                'Gender': r.gender || '',
+                'Date of Birth': r.dob || '',
+                'Category': r.category || '',
+                'District': r.district || 'Madhubani',
+                'Trade Course': r.trade || '',
+                'Session': defSession || r.session || '',
+                'Name of Institution': r.institution || 'Government Industrial Training Institute Madhubani Sadar'
+            }));
+            const ws = XLSX.utils.json_to_sheet(sheetData);
+            ws['!cols'] = [
+                { wch: 5 }, { wch: 20 }, { wch: 26 }, { wch: 15 }, { wch: 26 },
+                { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 14 }, { wch: 22 },
+                { wch: 14 }, { wch: 44 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+            XLSX.writeFile(wb, `ITI_Madhubani_Alumni_Directory_${new Date().toISOString().split('T')[0]}.xlsx`);
+        };
+
+        // 3. Inject both tabs into Placement Login & Admin Login dashboard menu
+        function v88InjectTabs() {
+            const tabs = document.getElementById('dashTabsBar');
+            if (!tabs || typeof activeSession === 'undefined' || !activeSession) return;
+            const role = activeSession.role;
+            if (role !== 'placement_incharge' && role !== 'admin') return;
+
+            if (!document.getElementById('v88EstTabBtn')) {
+                const b1 = document.createElement('button');
+                b1.id = 'v88EstTabBtn';
+                b1.type = 'button';
+                b1.className = 'px-3 py-2 text-xs font-bold rounded-t-lg whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-emerald-100 border border-b-0 border-stone-300';
+                b1.innerHTML = '<i class="fas fa-building text-emerald-700 mr-1"></i> Establishment Reg.';
+                b1.onclick = () => v88OpenEstablishmentManager();
+                tabs.appendChild(b1);
+            }
+            if (!document.getElementById('v88AlumTabBtn')) {
+                const b2 = document.createElement('button');
+                b2.id = 'v88AlumTabBtn';
+                b2.type = 'button';
+                b2.className = 'px-3 py-2 text-xs font-bold rounded-t-lg whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-amber-100 border border-b-0 border-stone-300';
+                b2.innerHTML = '<i class="fas fa-user-graduate text-amber-600 mr-1"></i> Alumni Export (.xlsx)';
+                b2.onclick = () => v88OpenAlumniExport();
+                tabs.appendChild(b2);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const dm = document.getElementById('dashboardModal');
+            if (dm) {
+                new MutationObserver(() => {
+                    if (!dm.classList.contains('hidden')) setTimeout(v88InjectTabs, 250);
+                }).observe(dm, { attributes: true, attributeFilter: ['class'] });
+            }
+        });
+    </script>
 </body>
 </html>
