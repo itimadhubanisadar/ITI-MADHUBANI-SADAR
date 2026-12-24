@@ -433,6 +433,86 @@
             cursor: pointer;
         }
     </style>
+
+    <style id="v90BentoAppCSS">
+        /* ===== v90: Option 1 — Bento Grid App Mode (ONLY when body.iti-app-mode is active) ===== */
+        #v90BentoAppHome {
+            display: none;
+        }
+        body.iti-app-mode #v90BentoAppHome {
+            display: block !important;
+            min-height: 100dvh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 22%, #f1f5f9 22%, #f1f5f9 100%);
+            padding: 14px 14px 92px 14px;
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+        }
+        /* Hide standard website sections in App Mode so App looks 100% distinct */
+        body.iti-app-mode > div:first-of-type,
+        body.iti-app-mode header,
+        body.iti-app-mode nav.sticky,
+        body.iti-app-mode section,
+        body.iti-app-mode footer,
+        body.iti-app-mode .marquee-container,
+        body.iti-app-mode > div.bg-amber-50,
+        body.iti-app-mode > div.bg-emerald-950\/95 {
+            display: none !important;
+        }
+        .v90-bento-tile {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 14px 12px;
+            box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            text-align: left;
+            transition: transform 0.12s ease, box-shadow 0.15s ease;
+            cursor: pointer;
+            width: 100%;
+        }
+        .v90-bento-tile:active {
+            transform: scale(0.96);
+        }
+        .v90-tile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            color: #fff;
+        }
+        .v90-tile-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+        .v90-tile-sub {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        /* Hide bento home if any full-screen modal/dashboard is open */
+        body.iti-app-mode.iti-modal-open #v90BentoAppHome {
+            display: none !important;
+        }
+        /* Ensure floating bottom nav is glassmorphic in App Mode */
+        body.iti-app-mode #v40BottomNav {
+            background: rgba(15, 23, 42, 0.94) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            margin: 0 10px 10px 10px;
+            border-radius: 22px;
+            border: 1px solid rgba(148, 163, 184, 0.25) !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+            padding: 8px 6px !important;
+        }
+    </style>
 </head>
 <body class="bg-stone-50 text-stone-800 antialiased" id="main-body">
     <!-- v40 Cinematic Loading Screen -->
@@ -9204,6 +9284,202 @@ Ab dusre phone par page refresh karke check karein.`);
                     if (!dm.classList.contains('hidden')) setTimeout(v88InjectTabs, 250);
                 }).observe(dm, { attributes: true, attributeFilter: ['class'] });
             }
+        });
+    </script>
+
+    <!-- v90: Bento Grid Native App Home Screen (Visible ONLY in App Mode) -->
+    <div id="v90BentoAppHome">
+        <!-- Compact App Header -->
+        <div class="flex items-center justify-between text-white mb-4 pt-1">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-base shadow-lg flex-shrink-0">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-sky-300 uppercase tracking-wider">Namaste • Welcome</div>
+                    <h1 class="text-sm font-black truncate leading-tight">Govt. ITI Madhubani Sadar</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <button type="button" onclick="v90ToggleAppWebMode()" title="Switch to Website View" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center text-xs">
+                    <i class="fas fa-globe"></i>
+                </button>
+                <button type="button" onclick="openLoginModal()" class="w-9 h-9 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs shadow">
+                    <i class="fas fa-user-lock"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Primary Hero Bento Banner Card -->
+        <div onclick="v78OpenUnifiedStudentParentPortal('lookup')" class="cursor-pointer bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-600 text-white rounded-3xl p-4 shadow-xl mb-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <span class="inline-block bg-white/20 text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1">All-in-One Hub</span>
+                <div class="text-base font-black leading-snug">Student / Parent Portal</div>
+                <div class="text-[11px] text-sky-100 mt-0.5">Attendance • Results • Leave • Certificates</div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+        </div>
+
+        <!-- 2x2 / 3-Col Bento Action Grid -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+            <button type="button" onclick="v90OpenSectionModal('trades')" class="v90-bento-tile">
+                <div class="v90-tile-icon bg-gradient-to-br from-emerald-500 to-teal-700"><i class="fas fa-tools"></i></div>
+                <div>
+                    <div class="v90-tile-title">NCVT Trades</div>
+                    <div class="v90-tile-sub">6 Trades • Media &amp; PDFs</div>
+                </div>
+            </button>
+            <button type="button" onclick="if(typeof openResultsModal==='function') openResultsModal();" class="v90-bento-tile">
+                <div class="v90-tile-icon bg-gradient-to-br from-amber-500 to-orange-600"><i class="fas fa-trophy"></i></div>
+                <div>
+                    <div class="v90-tile-title">Monthly Results</div>
+                    <div class="v90-tile-sub">Ranks &amp; Marksheet</div>
+                </div>
+            </button>
+            <button type="button" onclick="v90OpenSectionModal('notices')" class="v90-bento-tile">
+                <div class="v90-tile-icon bg-gradient-to-br from-rose-500 to-red-700"><i class="fas fa-bullhorn"></i></div>
+                <div>
+                    <div class="v90-tile-title">Notices</div>
+                    <div class="v90-tile-sub" id="v90NoticeCountSub">Latest Updates</div>
+                </div>
+            </button>
+            <button type="button" onclick="v90OpenSectionModal('placements')" class="v90-bento-tile">
+                <div class="v90-tile-icon bg-gradient-to-br from-blue-600 to-indigo-700"><i class="fas fa-briefcase"></i></div>
+                <div>
+                    <div class="v90-tile-title">Placements</div>
+                    <div class="v90-tile-sub">Drives &amp; Packages</div>
+                </div>
+            </button>
+            <button type="button" onclick="if(typeof openAdditionalCoursesModal==='function') openAdditionalCoursesModal();" class="v90-bento-tile">
+                <div class="v90-tile-icon bg-gradient-to-br from-purple-600 to-fuchsia-700"><i class="fas fa-robot"></i></div>
+                <div>
+                    <div class="v90-tile-title">TATA Courses</div>
+                    <div class="v90-tile-sub">8 Short-Term Courses</div>
+                </div>
+            </button>
+            <button type="button" onclick="openLoginModal()" class="v90-bento-tile">
+                <div class="v90-tile-icon bg-gradient-to-br from-slate-700 to-slate-900"><i class="fas fa-shield-alt"></i></div>
+                <div>
+                    <div class="v90-tile-title">Staff / Admin</div>
+                    <div class="v90-tile-sub">Instructor &amp; Placement Login</div>
+                </div>
+            </button>
+        </div>
+
+        <!-- Compact Daily Quote Card -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 mb-3">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-black text-blue-700 uppercase tracking-wider"><i class="fas fa-quote-left mr-1"></i> Aaj Ka Vichar</span>
+                <button type="button" onclick="if(typeof loadDailyQuote==='function') loadDailyQuote(true); setTimeout(v90SyncBentoData, 150);" class="text-[10px] font-bold text-slate-500 hover:text-blue-700"><i class="fas fa-sync-alt"></i> New</button>
+            </div>
+            <p id="v90QuoteText" class="text-xs font-semibold text-slate-800 leading-relaxed"></p>
+            <p id="v90QuoteAuthor" class="text-[10px] font-bold text-slate-500 mt-1"></p>
+        </div>
+
+        <!-- Compact Latest Notices Preview -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-black text-slate-900"><i class="fas fa-bell text-amber-500 mr-1"></i> Recent Notices</span>
+                <button type="button" onclick="v90OpenSectionModal('notices')" class="text-[10px] font-bold text-blue-700">See All ›</button>
+            </div>
+            <div id="v90RecentNotices" class="space-y-2 text-[11px]"></div>
+        </div>
+    </div>
+
+    <script id="v90BentoAppJS">
+        // ===== v90: Option 1 Bento Grid App Mode Controller =====
+        window.v90DetectAppMode = function() {
+            const urlMode = new URLSearchParams(window.location.search).get('mode');
+            const saved = localStorage.getItem('iti_v90_ui_mode');
+            const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+            if (urlMode === 'app' || saved === 'app' || isStandalone) {
+                document.body.classList.add('iti-app-mode');
+            }
+        };
+        window.v90ToggleAppWebMode = function() {
+            const isApp = document.body.classList.toggle('iti-app-mode');
+            localStorage.setItem('iti_v90_ui_mode', isApp ? 'app' : 'web');
+            if (isApp) v90SyncBentoData();
+            if (typeof showToast === 'function') showToast(isApp ? 'Switched to Bento App Mode' : 'Switched to Website View');
+        };
+        window.v90SyncBentoData = function() {
+            const qt = document.getElementById('dailyQuoteText')?.innerText || '';
+            const qa = document.getElementById('dailyQuoteAuthor')?.innerText || '';
+            const vq = document.getElementById('v90QuoteText');
+            const va = document.getElementById('v90QuoteAuthor');
+            if (vq && qt) vq.innerText = qt;
+            if (va && qa) va.innerText = qa;
+
+            const notices = (typeof getMergedNotices === 'function') ? getMergedNotices() : [];
+            const cnt = document.getElementById('v90NoticeCountSub');
+            if (cnt) cnt.innerText = `${notices.length} Official Updates`;
+            const box = document.getElementById('v90RecentNotices');
+            if (box) {
+                box.innerHTML = notices.slice(0, 3).map((n, i) => `
+                    <div onclick="openNoticeModal(${i})" class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2 cursor-pointer">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 truncate">${n.title || 'Notice'}</div>
+                            <div class="text-[10px] text-slate-500">${n.date || ''}</div>
+                        </div>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 flex-shrink-0 uppercase">${n.category || 'Info'}</span>
+                    </div>`).join('') || '<div class="text-slate-400 text-center py-2">No notices yet.</div>';
+            }
+        };
+        window.v90OpenSectionModal = function(sec) {
+            const infoModal = document.getElementById('infoModal');
+            const titleEl = document.getElementById('modalTitle');
+            const contentEl = document.getElementById('modalContent');
+            if (!infoModal || !titleEl || !contentEl) return;
+            document.getElementById('modalDownloadBtn')?.classList.add('hidden');
+            if (sec === 'trades') {
+                const trades = (typeof SITE_DATA !== 'undefined' && SITE_DATA.trades) ? SITE_DATA.trades : [];
+                titleEl.innerHTML = '<i class="fas fa-tools text-amber-400"></i> NCVT Trades (6)';
+                contentEl.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${trades.map((t, i) => `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-900"><i class="fas ${t.icon || 'fa-cogs'} text-emerald-700 mr-1.5"></i>${t.name}</div>
+                            <p class="text-xs text-slate-600 mt-1">${t.shortDesc || ''}</p>
+                        </div>
+                        <button type="button" onclick="openCourseFolderModal('trade', ${i}, 'photos')" class="w-full bg-slate-900 text-white text-xs font-bold py-2 rounded-xl">Open Trade Portal</button>
+                    </div>`).join('')}</div>`;
+            } else if (sec === 'notices') {
+                const notices = (typeof getMergedNotices === 'function') ? getMergedNotices() : [];
+                titleEl.innerHTML = '<i class="fas fa-bullhorn text-amber-400"></i> Official Notices';
+                contentEl.innerHTML = `<div class="space-y-2.5">${notices.map((n, i) => `
+                    <div onclick="openNoticeModal(${i})" class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-sm cursor-pointer">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800">${n.category || 'Notice'}</span>
+                            <span class="text-[10px] text-slate-500">${n.date || ''}</span>
+                        </div>
+                        <div class="font-bold text-sm text-slate-900">${n.title || ''}</div>
+                        <p class="text-xs text-slate-600 mt-1">${n.summary || ''}</p>
+                    </div>`).join('')}</div>`;
+            } else if (sec === 'placements') {
+                const pl = (typeof getEffectivePlacements === 'function') ? getEffectivePlacements() : { records: [] };
+                const recs = pl.records || [];
+                titleEl.innerHTML = '<i class="fas fa-briefcase text-amber-400"></i> Placements &amp; Drives';
+                contentEl.innerHTML = `<div class="space-y-2.5">${recs.map(r => `
+                    <div class="p-3.5 rounded-2xl border border-slate-200 bg-white shadow-sm flex justify-between items-center gap-3">
+                        <div>
+                            <div class="font-extrabold text-sm text-slate-900">${r.company || '-'}</div>
+                            <div class="text-xs text-slate-600">${r.month || ''} • ${r.trade || 'All Trades'}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-black text-emerald-700 text-sm">${r.selected || 0} Selected</div>
+                            <div class="text-[10px] font-bold text-slate-500">${r.package || ''}</div>
+                        </div>
+                    </div>`).join('') || '<div class="p-6 text-center text-slate-500">No placement records yet.</div>'}</div>`;
+            }
+            infoModal.classList.remove('hidden');
+            if (typeof pushModalHistory === 'function') pushModalHistory('info');
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            v90DetectAppMode();
+            setTimeout(v90SyncBentoData, 350);
+            setTimeout(v90SyncBentoData, 1400);
         });
     </script>
 </body>
