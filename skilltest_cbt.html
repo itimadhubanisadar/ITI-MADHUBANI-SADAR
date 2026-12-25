@@ -63,8 +63,8 @@
                     </a>
 
                     <button id="role-toggle-btn" onclick="app.toggleRole()"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300"
-                        title="Switch between Admin and Student View">
+                        class="hidden px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300"
+                        title="Admin Mode (via Admin Login only)">
                         Admin Mode
                     </button>
 
@@ -603,7 +603,7 @@
         // Global Application State (loaded synchronously from localStorage)
         const state = {
             view: 'dashboard', // dashboard | library | builder | analytics | result | submitted
-            role: localStorage.getItem(STORAGE_KEYS.role) || 'admin',
+            role: (new URLSearchParams(window.location.search).get('mode') === 'admin') ? 'admin' : 'student',
             theme: localStorage.getItem(STORAGE_KEYS.theme) || 'light',
             tests: [],
             results: [],
@@ -854,12 +854,18 @@
             `;
 
             const roleBtn = document.getElementById('role-toggle-btn');
-            if (state.role === 'admin') {
-                roleBtn.textContent = 'Admin Mode';
-                roleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300';
+            const isAdminUrl = new URLSearchParams(window.location.search).get('mode') === 'admin';
+            if (isAdminUrl) {
+                roleBtn.classList.remove('hidden');
+                if (state.role === 'admin') {
+                    roleBtn.textContent = 'Admin Mode';
+                    roleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300';
+                } else {
+                    roleBtn.textContent = 'Student Preview';
+                    roleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-white text-emerald-900 border-white/80 hover:bg-emerald-50';
+                }
             } else {
-                roleBtn.textContent = 'Student Mode';
-                roleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-white text-emerald-900 border-white/80 hover:bg-emerald-50';
+                roleBtn.classList.add('hidden');
             }
         }
 
@@ -1566,6 +1572,10 @@
                 document.getElementById('mobile-nav').classList.toggle('hidden');
             },
             toggleRole() {
+                if (new URLSearchParams(window.location.search).get('mode') !== 'admin') {
+                    showToast('Admin Mode is only accessible via Admin Login.', 'info');
+                    return;
+                }
                 state.role = state.role === 'admin' ? 'student' : 'admin';
                 localStorage.setItem(STORAGE_KEYS.role, state.role);
                 if (state.role === 'student' && state.view === 'builder') state.view = 'library';

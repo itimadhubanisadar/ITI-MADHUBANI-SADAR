@@ -9526,5 +9526,48 @@ Ab dusre phone par page refresh karke check karein.`);
             setTimeout(v90SyncBentoData, 1400);
         });
     </script>
+
+    <script id="v93CbtAdminTabJS">
+        // ===== v93: CBT Test Admin tab inside Admin Login Dashboard =====
+        window.v93OpenCbtAdminPanel = function() {
+            const body = document.getElementById('dashBody');
+            if (!body) return;
+            body.innerHTML = `
+                <div class="space-y-3 text-xs pb-10">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <h3 class="font-black text-emerald-950 text-sm"><i class="fas fa-laptop-code text-emerald-700 mr-1.5"></i> CBT Test Portal — Admin Control</h3>
+                            <p class="text-[11px] text-stone-600 mt-0.5">Test banayein, Question/Answer PDF import karein, Result publish karein, aur All / Individual Excel download karein.</p>
+                        </div>
+                        <a href="skilltest_cbt.html?mode=admin" target="_blank" class="bg-emerald-900 hover:bg-emerald-800 text-white font-bold px-3.5 py-2 rounded-lg text-[11px] flex items-center gap-1.5">
+                            <i class="fas fa-external-link-alt"></i> Open Full Screen
+                        </a>
+                    </div>
+                    <iframe src="skilltest_cbt.html?mode=admin" class="w-full rounded-xl border border-stone-300 bg-white shadow-sm" style="height: 75vh; min-height: 520px;"></iframe>
+                </div>`;
+        };
+
+        function v93InjectCbtAdminTab() {
+            const tabs = document.getElementById('dashTabsBar');
+            if (!tabs || document.getElementById('v93CbtAdminTabBtn')) return;
+            if (typeof activeSession === 'undefined' || !activeSession || activeSession.role !== 'admin') return;
+            const btn = document.createElement('button');
+            btn.id = 'v93CbtAdminTabBtn';
+            btn.type = 'button';
+            btn.className = 'px-3 py-2 text-xs font-bold rounded-t-lg whitespace-nowrap bg-stone-100 text-emerald-950 hover:bg-emerald-100 border border-b-0 border-stone-300';
+            btn.innerHTML = '<i class="fas fa-laptop-code text-emerald-700 mr-1"></i> CBT Test Admin';
+            btn.onclick = () => v93OpenCbtAdminPanel();
+            tabs.appendChild(btn);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const dm = document.getElementById('dashboardModal');
+            if (dm) {
+                new MutationObserver(() => {
+                    if (!dm.classList.contains('hidden')) setTimeout(v93InjectCbtAdminTab, 260);
+                }).observe(dm, { attributes: true, attributeFilter: ['class'] });
+            }
+        });
+    </script>
 </body>
 </html>
