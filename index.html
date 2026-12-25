@@ -594,6 +594,7 @@
                 <a href="#notices" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Notices</a>
                 <a href="#trades" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">NCVT Trades</a>
                 <a href="#placements" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap">Placements</a>
+                <a href="#cbt-test" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap text-amber-300 font-semibold"><i class="fas fa-laptop-code mr-1"></i> CBT Test</a>
                 <div class="relative dropdown">
                     <button onclick="openAdditionalCoursesModal()" class="px-3 py-2.5 rounded hover:bg-emerald-800 transition whitespace-nowrap flex items-center gap-1">
                         <i class="fas fa-layer-group text-amber-300"></i> Additional Courses <i class="fas fa-chevron-down text-[10px]"></i>
@@ -1052,6 +1053,42 @@
         </div>
     </section>
     
+    
+    <!-- v91: Dedicated Online CBT Test Portal Section (DGT/NCVT Pattern) -->
+    <section id="cbt-test" class="v40-reveal py-12 px-4 bg-gradient-to-b from-emerald-50 to-white border-t border-emerald-200">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border border-emerald-700/60">
+                <div class="space-y-3 max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 bg-amber-400 text-emerald-950 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full">
+                        <i class="fas fa-laptop-code"></i> DGT / NCVT Pattern • Online CBT Mock Test
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                        Online CBT Test Portal <span class="text-amber-300">(सभी ITI ट्रेड के लिए)</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                        Electrician, Fitter, Welder, ICTSM, COPA, WCS &amp; ED एवं Employability Skills के द्विभाषी (English / हिन्दी) ऑनलाइन मॉक टेस्ट दें।
+                        Admin द्वारा <strong>Result Publish</strong> करने के बाद ही अंक दिखेंगे।
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+                        <a href="skilltest_cbt.html?testId=electrician-1st-year" target="_blank" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-amber-400 hover:text-emerald-950 border border-white/25 transition">⚡ Electrician 1st Yr</a>
+                        <a href="skilltest_cbt.html?testId=fitter-trade-theory" target="_blank" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-amber-400 hover:text-emerald-950 border border-white/25 transition">🔧 Fitter</a>
+                        <a href="skilltest_cbt.html?testId=welder-basics" target="_blank" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-amber-400 hover:text-emerald-950 border border-white/25 transition">🔥 Welder</a>
+                        <a href="skilltest_cbt.html?testId=ictsm-1st-year" target="_blank" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-amber-400 hover:text-emerald-950 border border-white/25 transition">💻 ICTSM</a>
+                        <a href="skilltest_cbt.html?testId=employability-skills" target="_blank" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-amber-400 hover:text-emerald-950 border border-white/25 transition">📘 Employability Skills</a>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto shrink-0">
+                    <a href="skilltest_cbt.html" class="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold px-6 py-3.5 rounded-2xl shadow-lg text-sm transition text-center">
+                        <i class="fas fa-play-circle text-base"></i> Open Full CBT Test Portal
+                    </a>
+                    <button type="button" onclick="window.open('skilltest_cbt.html', '_blank')" class="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold px-5 py-2.5 rounded-2xl text-xs transition">
+                        <i class="fas fa-external-link-alt"></i> Open in New Tab
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer id="contact" class="bg-stone-900 text-stone-300 pt-12 pb-6 px-4 border-t-4 border-amber-500">
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-stone-800">
@@ -9359,6 +9396,13 @@ Ab dusre phone par page refresh karke check karein.`);
                     <div class="v90-tile-sub">8 Short-Term Courses</div>
                 </div>
             </button>
+            <a href="skilltest_cbt.html" class="v90-bento-tile no-underline">
+                <div class="v90-tile-icon bg-gradient-to-br from-cyan-600 to-blue-700"><i class="fas fa-laptop-code"></i></div>
+                <div>
+                    <div class="v90-tile-title">Online CBT Test</div>
+                    <div class="v90-tile-sub">DGT/NCVT Mock Exams</div>
+                </div>
+            </a>
             <button type="button" onclick="openLoginModal()" class="v90-bento-tile">
                 <div class="v90-tile-icon bg-gradient-to-br from-slate-700 to-slate-900"><i class="fas fa-shield-alt"></i></div>
                 <div>

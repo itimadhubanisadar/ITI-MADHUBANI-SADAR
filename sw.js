@@ -1,9 +1,10 @@
-const CACHE_NAME = 'iti-madhubani-v90';
+const CACHE_NAME = 'iti-madhubani-v92';
 const CORE_ASSETS = [
   './',
   './index.html',
   './site-data.js',
-  './manifest.json'
+  './manifest.json',
+  './skilltest_cbt.html'
 ];
 
 self.addEventListener('install', (event) => {

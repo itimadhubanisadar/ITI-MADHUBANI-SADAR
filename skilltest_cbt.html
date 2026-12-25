@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Govt. ITI Madhubani Sadar — Online CBT Test Portal (DGT/NCVT)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-full { border: none !important; box-shadow: none !important; }
+        }
+    </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    </head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- ======================== TOP NAVIGATION HEADER ======================== -->
+    <header id="main-header" class="sticky top-0 z-40 bg-emerald-800 text-white shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="app.navigate('dashboard')">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg shadow-inner">
+                        ST
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-extrabold text-sm sm:text-base tracking-tight">Govt. ITI Madhubani Sadar</div>
+                        <div class="text-[11px] text-emerald-100 font-medium">DGT/NCVT Online CBT Test Portal</div>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center space-x-1" id="desktop-nav"></nav>
+
+                <!-- Right Controls -->
+                <div class="flex items-center space-x-2">
+                    <a href="index.html"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition-colors"
+                        title="Return to Main Website">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        <span>Main Portal</span>
+                    </a>
+
+                    <button id="role-toggle-btn" onclick="app.toggleRole()"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300"
+                        title="Switch between Admin and Student View">
+                        Admin Mode
+                    </button>
+
+                    <button onclick="app.toggleTheme()"
+                        class="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition-colors"
+                        title="Toggle Light/Dark Theme" aria-label="Toggle theme">
+                        <svg id="theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <button onclick="app.toggleMobileMenu()"
+                        class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20"
+                        aria-label="Toggle menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-nav" class="hidden lg:hidden bg-emerald-900 border-t border-emerald-700 px-4 py-3 space-y-1"></div>
+    </header>
+
+    <!-- ======================== MAIN APP CONTAINER ======================== -->
+    <main id="app-container" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6"></main>
+
+    <!-- ======================== FULL-SCREEN CBT EXAM ENGINE ======================== -->
+    <div id="exam-engine" class="hidden fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex flex-col">
+        <!-- Exam Header -->
+        <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between shadow-md shrink-0">
+            <div class="min-w-0">
+                <h2 id="exam-title" class="font-bold text-sm sm:text-base truncate">Exam Title</h2>
+                <p id="exam-subtitle" class="text-[11px] text-emerald-100 truncate">Candidate: Amit Kumar</p>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <button id="exam-lang-btn" onclick="app.toggleExamLanguage()"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/25">
+                    EN / हिं
+                </button>
+                <div class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-mono font-bold text-sm shadow-inner flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span id="exam-timer">00:00</span>
+                </div>
+                <button onclick="app.confirmSubmitExam()"
+                    class="px-3 sm:px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow">
+                    Submit
+                </button>
+            </div>
+        </div>
+
+        <!-- Exam Body -->
+        <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+            <!-- Question Area -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6">
+                <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span id="exam-q-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-extrabold">
+                                Question 1 of 5
+                            </span>
+                            <span id="exam-q-subject" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">
+                                Subject
+                            </span>
+                        </div>
+                        <div id="exam-q-marks" class="text-xs font-semibold text-slate-500">+2 / 0</div>
+                    </div>
+
+                    <div id="exam-q-text" class="text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-white"></div>
+
+                    <div id="exam-options" class="space-y-3 pt-1"></div>
+                </div>
+            </div>
+
+            <!-- Question Palette Sidebar -->
+            <aside class="w-full lg:w-80 bg-white dark:bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 flex flex-col shrink-0 max-h-56 lg:max-h-full">
+                <div class="p-3 sm:p-4 border-b border-slate-100 dark:border-slate-800">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Question Palette</h3>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span><span id="pal-cnt-answered">0 Answered</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span><span id="pal-cnt-notans">0 Not Answered</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-600 inline-block"></span><span id="pal-cnt-review">0 Marked</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-700 inline-block"></span><span id="pal-cnt-unvisited">0 Not Visited</span></div>
+                    </div>
+                </div>
+                <div id="exam-palette" class="p-3 sm:p-4 grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2 overflow-y-auto custom-scrollbar"></div>
+            </aside>
+        </div>
+
+        <!-- Exam Footer Controls -->
+        <div class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+                <button onclick="app.toggleMarkReview()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-purple-300 dark:border-purple-700 text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/50">
+                    Mark for Review
+                </button>
+                <button onclick="app.clearResponse()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    Clear
+                </button>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="app.prevQuestion()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700">
+                    ← Previous
+                </button>
+                <button onclick="app.saveAndNext()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow">
+                    Save &amp; Next →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL & TOAST CONTAINERS ======================== -->
+    <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"></div>
+    <div id="toast-root" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ======================== APPLICATION SCRIPT ======================== -->
+    <script>
+        const STORAGE_KEYS = {
+            tests: 'iti_madhubani_cbt_tests_v3',
+            results: 'iti_madhubani_cbt_results_v3',
+            theme: 'iti_madhubani_cbt_theme_v3',
+            role: 'iti_madhubani_cbt_role_v3'
+        };
+
+        // Complete list of ITI Trades for filter pills & test creation
+        const ITI_TRADES = [
+            'All Trades',
+            'Electrician',
+            'Fitter',
+            'Welder',
+            'ICTSM',
+            'COPA',
+            'Turner',
+            'Machinist',
+            'MMV',
+            'Wireman',
+            'Plumber',
+            'Draftsman (Civil/Mech)',
+            'Employability Skills',
+            'WCS & ED'
+        ];
+
+        // Pre-loaded Authentic Bilingual (EN / HI) DGT/NCVT Pattern ITI Mock Tests
+        const SEED_TESTS = [
+            {
+                id: 'electrician-1st-year',
+                title: 'Electrician — 1st Year Trade Theory',
+                category: 'Electrician',
+                durationMinutes: 25,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'Ohm’s law, safety signs, earthing, basic wiring & hand tools (DGT/NCVT Pattern).',
+                questions: [
+                    {
+                        id: 'q-el1-1',
+                        subject: 'Trade Theory',
+                        text: 'What is the SI unit of electrical resistance?',
+                        textHi: 'विद्युत प्रतिरोध का SI मात्रक क्या है?',
+                        options: ['Volt', 'Ampere', 'Ohm', 'Watt'],
+                        optionsHi: ['वोल्ट', 'एम्पियर', 'ओम', 'वाट'],
+                        correct: 2,
+                        explanation: 'Resistance is measured in Ohms (Ω).'
+                    },
+                    {
+                        id: 'q-el1-2',
+                        subject: 'Safety',
+                        text: 'Which fire extinguisher is used for live electrical fires?',
+                        textHi: 'जीवित विद्युत आग (Live Electrical Fire) के लिए किस अग्निशामक का उपयोग किया जाता है?',
+                        options: ['Water', 'Foam', 'CO2 / Halon', 'Soda-Acid'],
+                        optionsHi: ['पानी', 'फोम', 'CO2 / हैलोन', 'सोडा-एसिड'],
+                        correct: 2,
+                        explanation: 'CO2 extinguishers are non-conductive and safe for live electrical equipment.'
+                    },
+                    {
+                        id: 'q-el1-3',
+                        subject: 'Wiring',
+                        text: 'What is the standard colour code for Earth wire in Indian domestic wiring?',
+                        textHi: 'भारतीय घरेलू वायरिंग में अर्थ (Earth) तार का मानक रंग क्या होता है?',
+                        options: ['Red', 'Black', 'Green', 'Blue'],
+                        optionsHi: ['लाल', 'काला', 'हरा', 'नीला'],
+                        correct: 2,
+                        explanation: 'Green (or green/yellow) is used for earthing conductors.'
+                    },
+                    {
+                        id: 'q-el1-4',
+                        subject: 'Measurement',
+                        text: 'Which instrument is used to measure insulation resistance of cables?',
+                        textHi: 'केबल के इंसुलेशन प्रतिरोध को मापने के लिए किस उपकरण का उपयोग किया जाता है?',
+                        options: ['Ammeter', 'Megger', 'Voltmeter', 'Wattmeter'],
+                        optionsHi: ['एमीटर', 'मेगर (Megger)', 'वोल्टमीटर', 'वाटमीटर'],
+                        correct: 1,
+                        explanation: 'A Megger measures high insulation resistance in Mega-ohms (MΩ).'
+                    }
+                ]
+            },
+            {
+                id: 'electrician-2nd-year',
+                title: 'Electrician — 2nd Year Trade Theory',
+                category: 'Electrician',
+                durationMinutes: 25,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'AC motors, transformers, alternators, rectifiers & power generation.',
+                questions: [
+                    {
+                        id: 'q-el2-1',
+                        subject: 'Transformer',
+                        text: 'A transformer works on the principle of:',
+                        textHi: 'ट्रांसफार्मर किस सिद्धांत पर कार्य करता है?',
+                        options: ['Self induction', 'Mutual induction', 'Static electricity', 'Ohm’s law'],
+                        optionsHi: ['स्व-प्रेरण', 'अन्योन्य प्रेरण (Mutual induction)', 'स्थिर विद्युत', 'ओम का नियम'],
+                        correct: 1,
+                        explanation: 'Transformers transfer AC energy between windings via mutual induction.'
+                    },
+                    {
+                        id: 'q-el2-2',
+                        subject: 'Motors',
+                        text: 'Which motor is widely used in domestic ceiling fans?',
+                        textHi: 'घरेलू सीलिंग फैन में कौन सी मोटर सामान्यतः उपयोग की जाती है?',
+                        options: ['DC Series Motor', 'Permanent Capacitor Motor', 'Synchronous Motor', 'Repulsion Motor'],
+                        optionsHi: ['DC सीरीज मोटर', 'परमानेंट कैपेसिटर मोटर', 'सिंक्रोनस मोटर', 'रिपल्शन मोटर'],
+                        correct: 1,
+                        explanation: 'Single-phase permanent capacitor-run motors provide quiet operation and good efficiency.'
+                    },
+                    {
+                        id: 'q-el2-3',
+                        subject: 'Electronics',
+                        text: 'Which device converts AC supply into DC supply?',
+                        textHi: 'कौन सा उपकरण AC सप्लाई को DC सप्लाई में परिवर्तित करता है?',
+                        options: ['Inverter', 'Rectifier', 'Transformer', 'Oscillator'],
+                        optionsHi: ['इन्वर्टर', 'रेक्टिफायर (Rectifier)', 'ट्रांसफार्मर', 'ऑसिलेटर'],
+                        correct: 1,
+                        explanation: 'A rectifier uses diodes to convert alternating current (AC) to direct current (DC).'
+                    }
+                ]
+            },
+            {
+                id: 'fitter-trade-theory',
+                title: 'Fitter — Trade Theory & Measuring Instruments',
+                category: 'Fitter',
+                durationMinutes: 25,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'Vernier caliper, micrometer, filing, drilling, tapping & fitting limits.',
+                questions: [
+                    {
+                        id: 'q-fit-1',
+                        subject: 'Measurement',
+                        text: 'What is the least count of a standard metric outside micrometer?',
+                        textHi: 'एक मानक मीट्रिक आउटसाइड माइक्रोमीटर का अल्पतमांक (Least Count) कितना होता है?',
+                        options: ['0.1 mm', '0.02 mm', '0.01 mm', '0.001 mm'],
+                        optionsHi: ['0.1 mm', '0.02 mm', '0.01 mm', '0.001 mm'],
+                        correct: 2,
+                        explanation: 'A standard metric micrometer has a pitch of 0.5 mm and 50 thimble divisions, giving 0.01 mm least count.'
+                    },
+                    {
+                        id: 'q-fit-2',
+                        subject: 'Measurement',
+                        text: 'What is the least count of a metric Vernier Caliper?',
+                        textHi: 'मीट्रिक वर्नियर कैलीपर का अल्पतमांक (Least Count) कितना होता है?',
+                        options: ['0.02 mm', '0.01 mm', '0.5 mm', '0.2 mm'],
+                        optionsHi: ['0.02 mm', '0.01 mm', '0.5 mm', '0.2 mm'],
+                        correct: 0,
+                        explanation: 'Standard Vernier Caliper reads to 0.02 mm accuracy.'
+                    },
+                    {
+                        id: 'q-fit-3',
+                        subject: 'Hand Tools',
+                        text: 'Which file is used for filing narrow slots and corners?',
+                        textHi: 'संकरे स्लॉट और कोनों को फाइल करने के लिए किस फाइल का उपयोग किया जाता है?',
+                        options: ['Flat file', 'Round file', 'Triangular file', 'Half-round file'],
+                        optionsHi: ['फ्लैट फाइल', 'राउंड फाइल', 'ट्रायंगुलर (त्रिकोणीय) फाइल', 'हाफ-राउंड फाइल'],
+                        correct: 2,
+                        explanation: 'Triangular files have 60° corners suitable for sharp angles and slots.'
+                    }
+                ]
+            },
+            {
+                id: 'welder-basics',
+                title: 'Welder — Arc & Gas Welding Basics',
+                category: 'Welder',
+                durationMinutes: 20,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'SMAW, oxy-acetylene flames, welding safety, electrodes & defects.',
+                questions: [
+                    {
+                        id: 'q-wld-1',
+                        subject: 'Gas Welding',
+                        text: 'Which flame is used for welding mild steel in oxy-acetylene welding?',
+                        textHi: 'ऑक्सी-एसिटिलीन वेल्डिंग में माइल्ड स्टील के लिए किस फ्लेम (लौ) का उपयोग किया जाता है?',
+                        options: ['Oxidizing flame', 'Carburizing flame', 'Neutral flame', 'Reducing flame'],
+                        optionsHi: ['ऑक्सीडाइजिंग फ्लेम', 'कार्बराइजिंग फ्लेम', 'न्यूट्रल (तटस्थ) फ्लेम', 'रिड्यूसिंग फ्लेम'],
+                        correct: 2,
+                        explanation: 'Neutral flame (equal oxygen and acetylene) is ideal for mild steel.'
+                    },
+                    {
+                        id: 'q-wld-2',
+                        subject: 'Arc Welding',
+                        text: 'What is the colour of the Oxygen cylinder in gas welding?',
+                        textHi: 'गैस वेल्डिंग में ऑक्सीजन सिलेंडर का रंग क्या होता है?',
+                        options: ['Maroon', 'Black', 'Red', 'Blue'],
+                        optionsHi: ['मैरून', 'काला (Black)', 'लाल', 'नीला'],
+                        correct: 1,
+                        explanation: 'Oxygen cylinders are painted Black; Acetylene cylinders are Maroon.'
+                    },
+                    {
+                        id: 'q-wld-3',
+                        subject: 'Safety',
+                        text: 'Which PPE is mandatory to protect eyes from UV rays during arc welding?',
+                        textHi: 'आर्क वेल्डिंग के दौरान UV किरणों से आँखों की सुरक्षा के लिए क्या अनिवार्य है?',
+                        options: ['Safety goggles', 'Welding helmet with dark filter glass', 'Leather apron', 'Safety shoes'],
+                        optionsHi: ['सेफ्टी गॉगल्स', 'डार्क फिल्टर ग्लास वाला वेल्डिंग हेलमेट', 'लेदर एप्रन', 'सेफ्टी शूज'],
+                        correct: 1,
+                        explanation: 'A welding shield/helmet with the correct shade filter glass prevents arc-eye injury.'
+                    }
+                ]
+            },
+            {
+                id: 'ictsm-1st-year',
+                title: 'ICTSM — 1st Year (DGT Pattern)',
+                category: 'ICTSM',
+                durationMinutes: 20,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'Computer hardware, networking basics, OS installation & electrical safety.',
+                questions: [
+                    {
+                        id: 'q-ict1-1',
+                        subject: 'Hardware',
+                        text: 'Which component is known as the brain of the computer?',
+                        textHi: 'कौन सा घटक कंप्यूटर का मस्तिष्क कहलाता है?',
+                        options: ['RAM', 'CPU', 'Hard Disk', 'SMPS'],
+                        optionsHi: ['रैम (RAM)', 'सीपीयू (CPU)', 'हार्ड डिस्क', 'एसएमपीएस (SMPS)'],
+                        correct: 1,
+                        explanation: 'The CPU (Central Processing Unit) executes instructions and controls all computer operations.'
+                    },
+                    {
+                        id: 'q-ict1-2',
+                        subject: 'Networking',
+                        text: 'Which connector is commonly used for Ethernet LAN cables (Cat5e/Cat6)?',
+                        textHi: 'ईथरनेट LAN केबल (Cat5e/Cat6) के लिए सामान्यतः किस कनेक्टर का उपयोग किया जाता है?',
+                        options: ['RJ-11', 'RJ-45', 'BNC', 'USB-C'],
+                        optionsHi: ['RJ-11', 'RJ-45', 'BNC', 'USB-C'],
+                        correct: 1,
+                        explanation: 'RJ-45 is the standard 8-pin modular connector for Ethernet twisted-pair cabling.'
+                    },
+                    {
+                        id: 'q-ict1-3',
+                        subject: 'Memory',
+                        text: 'Which of the following is a volatile memory?',
+                        textHi: 'निम्नलिखित में से कौन सी वोलेटाइल (अस्थायी) मेमोरी है?',
+                        options: ['ROM', 'SSD', 'RAM', 'DVD'],
+                        optionsHi: ['ROM', 'SSD', 'RAM', 'DVD'],
+                        correct: 2,
+                        explanation: 'RAM loses its stored data when power is turned off.'
+                    }
+                ]
+            },
+            {
+                id: 'ictsm-2nd-year',
+                title: 'ICTSM — 2nd Year',
+                category: 'ICTSM',
+                durationMinutes: 25,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'Server administration, routing, Linux commands & cybersecurity fundamentals.',
+                questions: [
+                    {
+                        id: 'q-ict2-1',
+                        subject: 'Networking',
+                        text: 'Which protocol assigns IP addresses automatically to clients?',
+                        textHi: 'क्लाइंट को स्वतः IP एड्रेस प्रदान करने के लिए किस प्रोटोकॉल का उपयोग किया जाता है?',
+                        options: ['DNS', 'DHCP', 'HTTP', 'FTP'],
+                        optionsHi: ['DNS', 'DHCP', 'HTTP', 'FTP'],
+                        correct: 1,
+                        explanation: 'DHCP dynamically allocates IP addresses to network hosts.'
+                    },
+                    {
+                        id: 'q-ict2-2',
+                        subject: 'Linux',
+                        text: 'Which command lists all files including hidden files in Linux?',
+                        textHi: 'Linux में छुपी हुई फ़ाइलों सहित सभी फ़ाइलों को देखने के लिए कौन सी कमांड उपयोग होती है?',
+                        options: ['ls -a', 'cd ..', 'pwd', 'mkdir -p'],
+                        optionsHi: ['ls -a', 'cd ..', 'pwd', 'mkdir -p'],
+                        correct: 0,
+                        explanation: 'The -a option shows dotfiles in Linux.'
+                    },
+                    {
+                        id: 'q-ict2-3',
+                        subject: 'Security',
+                        text: 'What default TCP port does HTTPS use?',
+                        textHi: 'HTTPS किस डिफ़ॉल्ट पोर्ट का उपयोग करता है?',
+                        options: ['21', '80', '443', '22'],
+                        optionsHi: ['21', '80', '443', '22'],
+                        correct: 2,
+                        explanation: 'HTTPS runs over TCP port 443 using TLS/SSL encryption.'
+                    }
+                ]
+            },
+            {
+                id: 'copa-trade-theory',
+                title: 'COPA — Computer Operator & Programming Assistant',
+                category: 'COPA',
+                durationMinutes: 20,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'MS Office, HTML/JavaScript basics, DBMS, internet & cyber safety.',
+                questions: [
+                    {
+                        id: 'q-copa-1',
+                        subject: 'MS Office',
+                        text: 'Which shortcut key is used to save a document in MS Word?',
+                        textHi: 'MS Word में डॉक्यूमेंट को सेव करने की शॉर्टकट कुंजी क्या है?',
+                        options: ['Ctrl + P', 'Ctrl + S', 'Ctrl + O', 'Ctrl + N'],
+                        optionsHi: ['Ctrl + P', 'Ctrl + S', 'Ctrl + O', 'Ctrl + N'],
+                        correct: 1,
+                        explanation: 'Ctrl + S saves the current file.'
+                    },
+                    {
+                        id: 'q-copa-2',
+                        subject: 'Web Design',
+                        text: 'Which HTML tag is used to create a hyperlink?',
+                        textHi: 'HTML में हाइपरलिंक बनाने के लिए किस टैग का उपयोग किया जाता है?',
+                        options: ['<link>', '<a>', '<href>', '<url>'],
+                        optionsHi: ['<link>', '<a>', '<href>', '<url>'],
+                        correct: 1,
+                        explanation: 'The <a> (anchor) tag with the href attribute creates hyperlinks.'
+                    },
+                    {
+                        id: 'q-copa-3',
+                        subject: 'Spreadsheet',
+                        text: 'In MS Excel, every formula must begin with which symbol?',
+                        textHi: 'MS Excel में प्रत्येक फॉर्मूला किस चिन्ह से शुरू होना चाहिए?',
+                        options: ['#', '=', '@', '$'],
+                        optionsHi: ['#', '=', '@', '$'],
+                        correct: 1,
+                        explanation: 'Excel formulas always start with the equals sign (=).'
+                    }
+                ]
+            },
+            {
+                id: 'employability-skills',
+                title: 'Employability Skills (All ITI Trades)',
+                category: 'Employability Skills',
+                durationMinutes: 15,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'Communication skills, digital literacy, entrepreneurship & workplace ethics.',
+                questions: [
+                    {
+                        id: 'q-emp-1',
+                        subject: 'Communication',
+                        text: 'Which of the following is an example of non-verbal communication?',
+                        textHi: 'निम्नलिखित में से कौन सा गैर-मौखिक (non-verbal) संचार का उदाहरण है?',
+                        options: ['Email', 'Phone Call', 'Eye Contact', 'Letter'],
+                        optionsHi: ['ईमेल', 'फ़ोन कॉल', 'आँखों का संपर्क (Eye Contact)', 'पत्र'],
+                        correct: 2,
+                        explanation: 'Body language, gestures, and eye contact are forms of non-verbal communication.'
+                    },
+                    {
+                        id: 'q-emp-2',
+                        subject: 'IT Literacy',
+                        text: 'Which shortcut key is used to copy selected text in Windows?',
+                        textHi: 'Windows में चयनित टेक्स्ट को कॉपी करने की शॉर्टकट कुंजी क्या है?',
+                        options: ['Ctrl + V', 'Ctrl + C', 'Ctrl + X', 'Ctrl + Z'],
+                        optionsHi: ['Ctrl + V', 'Ctrl + C', 'Ctrl + X', 'Ctrl + Z'],
+                        correct: 1,
+                        explanation: 'Ctrl + C copies the selected item to the clipboard.'
+                    },
+                    {
+                        id: 'q-emp-3',
+                        subject: 'Entrepreneurship',
+                        text: 'SWOT analysis stands for Strengths, Weaknesses, Opportunities, and:',
+                        textHi: 'SWOT विश्लेषण में T का अर्थ क्या है?',
+                        options: ['Targets', 'Threats', 'Technology', 'Training'],
+                        optionsHi: ['लक्ष्य (Targets)', 'खतरे (Threats)', 'तकनीक (Technology)', 'प्रशिक्षण (Training)'],
+                        correct: 1,
+                        explanation: 'SWOT = Strengths, Weaknesses, Opportunities, Threats.'
+                    }
+                ]
+            },
+            {
+                id: 'wcs-ed-common',
+                title: 'Workshop Calculation & Science + ED',
+                category: 'WCS & ED',
+                durationMinutes: 20,
+                marksPerQ: 2,
+                negativeMark: 0,
+                passPercent: 33,
+                description: 'Units, fractions, mensuration, heat, electricity & engineering drawing symbols.',
+                questions: [
+                    {
+                        id: 'q-wcs-1',
+                        subject: 'WCS',
+                        text: 'What is the value of 1 inch in millimetres?',
+                        textHi: '1 इंच का मान मिलीमीटर (mm) में कितना होता है?',
+                        options: ['2.54 mm', '25.4 mm', '24.5 mm', '254 mm'],
+                        optionsHi: ['2.54 mm', '25.4 mm', '24.5 mm', '254 mm'],
+                        correct: 1,
+                        explanation: '1 inch is exactly equal to 25.4 mm.'
+                    },
+                    {
+                        id: 'q-wcs-2',
+                        subject: 'WCS',
+                        text: 'What is the formula for the area of a circle of radius r?',
+                        textHi: 'त्रिज्या r वाले वृत्त के क्षेत्रफल का सूत्र क्या है?',
+                        options: ['2πr', 'πr²', 'πd', '2πr²'],
+                        optionsHi: ['2πr', 'πr²', 'πd', '2πr²'],
+                        correct: 1,
+                        explanation: 'The area of a circle is πr².'
+                    },
+                    {
+                        id: 'q-wcs-3',
+                        subject: 'ED',
+                        text: 'Which drawing sheet size is largest in the ISO A-series?',
+                        textHi: 'ISO A-सीरीज़ में सबसे बड़ी ड्राइंग शीट का आकार कौन सा है?',
+                        options: ['A0', 'A1', 'A3', 'A4'],
+                        optionsHi: ['A0', 'A1', 'A3', 'A4'],
+                        correct: 0,
+                        explanation: 'A0 (841 × 1189 mm) is the largest standard ISO A-series sheet.'
+                    }
+                ]
+            }
+        ];
+
+        // Global Application State (loaded synchronously from localStorage)
+        const state = {
+            view: 'dashboard', // dashboard | library | builder | analytics | result | submitted
+            role: localStorage.getItem(STORAGE_KEYS.role) || 'admin',
+            theme: localStorage.getItem(STORAGE_KEYS.theme) || 'light',
+            tests: [],
+            results: [],
+            activeCategoryFilter: 'All Trades',
+            analyticsTestFilter: 'All',
+            pdfParsedQuestions: [],
+            lastResult: null,
+            exam: {
+                active: false,
+                test: null,
+                currentIndex: 0,
+                answers: {},
+                visited: new Set(),
+                review: new Set(),
+                secondsLeft: 0,
+                startTime: 0,
+                timerHandle: null,
+                lang: 'en'
+            }
+        };
+
+        // Load persistent state safely
+        function loadStorage() {
+            try {
+                const rawTests = localStorage.getItem(STORAGE_KEYS.tests);
+                state.tests = rawTests ? JSON.parse(rawTests) : JSON.parse(JSON.stringify(SEED_TESTS));
+                if (!Array.isArray(state.tests) || state.tests.length === 0) {
+                    state.tests = JSON.parse(JSON.stringify(SEED_TESTS));
+                }
+            } catch {
+                state.tests = JSON.parse(JSON.stringify(SEED_TESTS));
+            }
+            try {
+                const rawResults = localStorage.getItem(STORAGE_KEYS.results);
+                state.results = rawResults ? JSON.parse(rawResults) : [];
+                if (!Array.isArray(state.results)) state.results = [];
+            } catch {
+                state.results = [];
+            }
+        }
+
+        function saveTests() {
+            try { localStorage.setItem(STORAGE_KEYS.tests, JSON.stringify(state.tests)); } catch (e) { console.warn(e); }
+        }
+
+        function saveResults() {
+            try { localStorage.setItem(STORAGE_KEYS.results, JSON.stringify(state.results)); } catch (e) { console.warn(e); }
+        }
+
+        // Apply theme
+        function applyTheme() {
+            const root = document.documentElement;
+            if (state.theme === 'dark') {
+                root.classList.add('dark');
+            } else {
+                root.classList.remove('dark');
+            }
+            localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+        }
+
+        // Utility Helpers
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatTime(totalSecs) {
+            const s = Math.max(0, Math.floor(totalSecs));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const root = document.getElementById('toast-root');
+            const colors = {
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                error: 'bg-rose-700 text-white border-rose-600',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold ${colors[type] || colors.info}`;
+            el.textContent = message;
+            root.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function closeModal() {
+            const root = document.getElementById('modal-root');
+            root.classList.add('hidden');
+            root.innerHTML = '';
+        }
+
+        function showModal(title, bodyHtml, buttons = []) {
+            const root = document.getElementById('modal-root');
+            root.innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-lg w-full overflow-hidden">
+                    <div class="px-5 py-4 bg-emerald-800 text-white flex items-center justify-between">
+                        <h3 class="font-bold text-base">${title}</h3>
+                        <button onclick="closeModal()" class="text-white/80 hover:text-white text-lg leading-none">&times;</button>
+                    </div>
+                    <div class="p-5 text-sm text-slate-700 dark:text-slate-200 max-h-[70vh] overflow-y-auto">${bodyHtml}</div>
+                    <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2" id="modal-actions"></div>
+                </div>
+            `;
+            const actions = root.querySelector('#modal-actions');
+            buttons.forEach(btn => {
+                const b = document.createElement('button');
+                b.textContent = btn.label;
+                b.className = btn.className || 'px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500';
+                b.onclick = () => {
+                    closeModal();
+                    if (typeof btn.onClick === 'function') btn.onClick();
+                };
+                actions.appendChild(b);
+            });
+            root.classList.remove('hidden');
+        }
+
+        function copyTextFallback(text, label = 'Copied!') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(label);
+            } catch {
+                showToast('Please select and copy manually.', 'info');
+            }
+        }
+
+        // Lazy PDF.js loader so page load is NEVER blocked
+        let pdfJsPromise = null;
+        function ensurePdfJs() {
+            if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+            if (pdfJsPromise) return pdfJsPromise;
+            pdfJsPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+                script.onload = () => {
+                    if (window.pdfjsLib) {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                        resolve(window.pdfjsLib);
+                    } else {
+                        reject(new Error('PDF.js failed to initialize.'));
+                    }
+                };
+                script.onerror = () => reject(new Error('Could not load PDF.js (offline?). Use the text paste box below.'));
+                document.head.appendChild(script);
+            });
+            return pdfJsPromise;
+        }
+
+        async function extractTextFromFile(file) {
+            if (!file) return '';
+            if (file.name.toLowerCase().endsWith('.txt')) {
+                return await file.text();
+            }
+            const pdfjsLib = await ensurePdfJs();
+            const buffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+            let fullText = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const content = await page.getTextContent();
+                fullText += content.items.map(item => item.str).join(' ') + '\n';
+            }
+            return fullText;
+        }
+
+        function parseQuestionsText(raw) {
+            const parsed = [];
+            if (!raw || !raw.trim()) return parsed;
+            const blocks = raw
+                .split(/(?=(?:^|\n|\s)(?:Q\.?\s*\d+[\.\):]|\d+[\.\)])\s+)/g)
+                .map(b => b.trim())
+                .filter(Boolean);
+
+            blocks.forEach(block => {
+                const qMatch = block.match(/^(?:Q\.?\s*)?(\d+)[\.\):]\s*([\s\S]+)/i);
+                if (!qMatch) return;
+                const body = qMatch[2];
+                const optSplit = body.split(/(?:\(|^|\s)([A-D])[\)\.\:]\s+/i);
+                if (optSplit.length >= 9) {
+                    const qText = optSplit[0].trim();
+                    const opts = [optSplit[2].trim(), optSplit[4].trim(), optSplit[6].trim(), optSplit[8].trim()];
+                    if (qText && opts.every(Boolean)) {
+                        parsed.push({
+                            number: Number(qMatch[1]),
+                            subject: 'PDF Import',
+                            text: qText,
+                            options: opts,
+                            correct: 0,
+                            explanation: ''
+                        });
+                    }
+                }
+            });
+            return parsed;
+        }
+
+        function applyAnswerKey(questions, rawKey) {
+            const keyMap = {};
+            const regex = /(?:Q\.?\s*)?(\d+)\s*[\-\.\:\(\s]\s*([A-D])(?:\)|\b)/gi;
+            let m;
+            while ((m = regex.exec(rawKey)) !== null) {
+                keyMap[Number(m[1])] = m[2].toUpperCase().charCodeAt(0) - 65;
+            }
+            questions.forEach((q, idx) => {
+                const num = q.number || (idx + 1);
+                if (keyMap[num] !== undefined) q.correct = keyMap[num];
+            });
+            return questions;
+        }
+
+        // ======================== NAVIGATION & RENDERING ========================
+        function renderNav() {
+            const items = [
+                { id: 'dashboard', label: 'Dashboard' },
+                { id: 'library', label: 'Test Library' },
+                ...(state.role === 'admin' ? [{ id: 'builder', label: 'Question Bank & Builder' }] : []),
+                { id: 'analytics', label: 'Analytics & Results' }
+            ];
+
+            document.getElementById('desktop-nav').innerHTML = items.map(item => `
+                <button onclick="app.navigate('${item.id}')"
+                    class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${state.view === item.id ? 'bg-white text-emerald-900 shadow-sm' : 'text-emerald-50 hover:bg-white/15'}">
+                    ${item.label}
+                </button>
+            `).join('');
+
+            document.getElementById('mobile-nav').innerHTML = items.map(item => `
+                <button onclick="app.navigate('${item.id}')"
+                    class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold ${state.view === item.id ? 'bg-white text-emerald-900' : 'text-emerald-50 hover:bg-white/10'}">
+                    ${item.label}
+                </button>
+            `).join('') + `
+                <a href="index.html" class="block px-3 py-2 rounded-lg text-sm font-semibold text-emerald-200 hover:bg-white/10">← Back to Main Portal</a>
+            `;
+
+            const roleBtn = document.getElementById('role-toggle-btn');
+            if (state.role === 'admin') {
+                roleBtn.textContent = 'Admin Mode';
+                roleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-300';
+            } else {
+                roleBtn.textContent = 'Student Mode';
+                roleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors bg-white text-emerald-900 border-white/80 hover:bg-emerald-50';
+            }
+        }
+
+        function renderApp() {
+            renderNav();
+            const container = document.getElementById('app-container');
+            if (state.view === 'dashboard') {
+                container.innerHTML = renderDashboard();
+            } else if (state.view === 'library') {
+                container.innerHTML = renderLibrary();
+            } else if (state.view === 'builder') {
+                container.innerHTML = state.role === 'admin' ? renderBuilder() : renderLibrary();
+            } else if (state.view === 'analytics') {
+                container.innerHTML = renderAnalytics();
+            } else if (state.view === 'submitted') {
+                container.innerHTML = renderSubmissionConfirmation(state.lastResult);
+            } else if (state.view === 'result') {
+                container.innerHTML = renderScorecard(state.lastResult);
+            }
+        }
+
+        // 1. DASHBOARD
+        function renderDashboard() {
+            const totalQuestions = state.tests.reduce((acc, t) => acc + t.questions.length, 0);
+            const publishedCount = state.results.filter(r => r.published).length;
+            const pendingCount = state.results.length - publishedCount;
+
+            return `
+                <div class="space-y-6">
+                    <!-- Hero Banner -->
+                    <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="space-y-2 max-w-2xl">
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider">
+                                DGT / NCVT Pattern • सभी ITI ट्रेड के लिए ऑनलाइन CBT परीक्षा
+                            </span>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Govt. ITI Madhubani Sadar — Online CBT Portal</h1>
+                            <p class="text-sm text-emerald-100 leading-relaxed">
+                                Practice bilingual (English/Hindi) CBT mock tests for Electrician, Fitter, Welder, ICTSM, COPA, WCS &amp; ED, and Employability Skills.
+                                Results remain hidden until published by the Admin.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-3 shrink-0">
+                            <button onclick="app.navigate('library')" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold rounded-xl shadow text-sm">
+                                Start Mock Test
+                            </button>
+                            ${state.role === 'admin' ? `
+                                <button onclick="app.navigate('builder')" class="px-5 py-2.5 bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold rounded-xl text-sm">
+                                    Import PDF / Add Questions
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 uppercase">Active Tests</div>
+                            <div class="text-3xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">${state.tests.length}</div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 uppercase">Question Bank</div>
+                            <div class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">${totalQuestions}</div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 uppercase">Published Results</div>
+                            <div class="text-3xl font-extrabold text-emerald-600 mt-1">${publishedCount}</div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <div class="text-xs font-semibold text-slate-500 uppercase">Pending Publish</div>
+                            <div class="text-3xl font-extrabold text-amber-500 mt-1">${pendingCount}</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Launch Grid -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-lg font-bold">Featured Mock Tests</h2>
+                            <button onclick="app.navigate('library')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline">View All →</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            ${state.tests.slice(0, 4).map(t => `
+                                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                                    <div>
+                                        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">${escapeHtml(t.category)}</span>
+                                        <h3 class="font-bold text-sm mt-2">${escapeHtml(t.title)}</h3>
+                                        <p class="text-xs text-slate-500 mt-1">${t.questions.length} Qs • ${t.durationMinutes} min</p>
+                                    </div>
+                                    <button onclick="app.startExam('${t.id}')" class="mt-4 w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl">
+                                        Start Exam
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 2. TEST LIBRARY
+        function renderLibrary() {
+            const dynamicCats = state.tests.map(t => t.category);
+            const categories = [...new Set([...ITI_TRADES, ...dynamicCats])];
+            const filtered = state.activeCategoryFilter === 'All Trades'
+                ? state.tests
+                : state.tests.filter(t => t.category === state.activeCategoryFilter);
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold tracking-tight">ITI Trade Test Library / ट्रेड टेस्ट लाइब्रेरी</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Filter by your ITI trade to start a CBT exam, or click <strong>Test Link</strong> to copy its link for the main website.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${categories.map(cat => `
+                                <button onclick="app.setCategoryFilter('${escapeHtml(cat)}')"
+                                    class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${state.activeCategoryFilter === cat
+                                        ? 'bg-emerald-700 text-white border-emerald-700'
+                                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-emerald-500'}">
+                                    ${escapeHtml(cat)}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${filtered.length === 0 ? `
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center text-slate-500 space-y-2">
+                            <p class="font-semibold">No mock tests added for "${escapeHtml(state.activeCategoryFilter)}" yet.</p>
+                            <p class="text-xs">Switch to <strong>Admin Mode → Question Bank &amp; Builder</strong> to create a test for this trade.</p>
+                        </div>
+                    ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${filtered.map(test => `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">${escapeHtml(test.category)}</span>
+                                        <span class="text-[11px] font-semibold text-slate-500">${test.negativeMark > 0 ? `-${test.negativeMark} Neg.` : 'No Neg.'}</span>
+                                    </div>
+                                    <h2 class="font-bold text-lg mt-3">${escapeHtml(test.title)}</h2>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${escapeHtml(test.description || '')}</p>
+                                    <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+                                        <div>
+                                            <div class="text-[11px] text-slate-500">Duration</div>
+                                            <div class="font-bold text-sm mt-0.5">${test.durationMinutes} min</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[11px] text-slate-500">Questions</div>
+                                            <div class="font-bold text-sm mt-0.5">${test.questions.length}</div>
+                                        </div>
+                                        <div>
+                                            <div class="text-[11px] text-slate-500">Pass %</div>
+                                            <div class="font-bold text-sm mt-0.5">${test.passPercent}%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-5 flex items-center gap-2">
+                                    <button onclick="app.startExam('${test.id}')" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl shadow-sm text-sm">
+                                        Start Exam
+                                    </button>
+                                    <button onclick="app.openTestLinkModal('${test.id}')" title="Copy Shareable Test Link / Embed Code"
+                                        class="px-3 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                        <span>Test Link</span>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // 3. QUESTION BANK & BUILDER (With PDF Smart Import)
+        function renderBuilder() {
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight">Question Bank &amp; Builder</h1>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Create new tests, add MCQs manually, or auto-import from Question Paper &amp; Answer Key PDFs.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Create Test -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <h2 class="font-bold text-lg mb-4">1. Create New Mock Test</h2>
+                            <form onsubmit="app.handleCreateTest(event)" class="space-y-3 text-sm">
+                                <div>
+                                    <label class="block font-medium mb-1">Test Title</label>
+                                    <input id="new-test-title" required placeholder="e.g. Electrician 1st Year Monthly Test"
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block font-medium mb-1">ITI Trade / ट्रेड</label>
+                                        <input id="new-test-cat" list="iti-trade-list" required value="Electrician" placeholder="Select or type trade"
+                                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                        <datalist id="iti-trade-list">
+                                            ${ITI_TRADES.filter(t => t !== 'All Trades').map(t => `<option value="${escapeHtml(t)}">`).join('')}
+                                        </datalist>
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium mb-1">Duration (minutes)</label>
+                                        <input id="new-test-dur" type="number" min="1" required value="30"
+                                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block font-medium mb-1">Marks / Q</label>
+                                        <input id="new-test-marks" type="number" step="0.5" min="0.5" required value="2"
+                                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium mb-1">Negative Mark</label>
+                                        <input id="new-test-neg" type="number" step="0.25" min="0" required value="0"
+                                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium mb-1">Pass %</label>
+                                        <input id="new-test-pass" type="number" min="1" max="100" required value="40"
+                                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-semibold rounded-xl shadow-sm">
+                                    Create Test
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Add Single Question -->
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <h2 class="font-bold text-lg mb-4">2. Add Single MCQ Question</h2>
+                            <form onsubmit="app.handleAddQuestion(event)" class="space-y-3 text-sm">
+                                <div>
+                                    <label class="block font-medium mb-1">Target Test</label>
+                                    <select id="q-target-test" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                                        ${state.tests.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-medium mb-1">Question Text</label>
+                                    <textarea id="q-text" required rows="2" placeholder="Enter question..."
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent"></textarea>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input id="q-opt-0" required placeholder="Option A" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    <input id="q-opt-1" required placeholder="Option B" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    <input id="q-opt-2" required placeholder="Option C" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    <input id="q-opt-3" required placeholder="Option D" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block font-medium mb-1">Correct Option</label>
+                                        <select id="q-correct" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                                            <option value="0">Option A</option>
+                                            <option value="1">Option B</option>
+                                            <option value="2">Option C</option>
+                                            <option value="3">Option D</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-medium mb-1">Subject</label>
+                                        <input id="q-subject" value="Trade Theory" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl shadow-sm">
+                                    Add Question to Test
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: PDF Smart Import -->
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border-2 border-emerald-200 dark:border-emerald-900/60 shadow-sm space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                            <div>
+                                <h2 class="font-bold text-lg text-emerald-800 dark:text-emerald-400">3. PDF Smart Import (Questions + Answer Key)</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Upload Question Paper PDF and Answer Key PDF separately — questions, options A–D &amp; answers auto-parse below. (pdf.js loads lazily only when you upload a PDF.)</p>
+                            </div>
+                            <span class="px-2.5 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-full w-fit">Lazy PDF.js</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <label class="block font-medium mb-1">Target Test</label>
+                                <select id="pdf-target-test" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                                    ${state.tests.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-medium mb-1">Question Paper PDF / TXT</label>
+                                <input id="pdf-questions-file" type="file" accept=".pdf,.txt" onchange="app.handleQuestionPdfUpload(event)"
+                                    class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-semibold hover:file:bg-emerald-500 border border-slate-300 dark:border-slate-700 rounded-lg p-1">
+                            </div>
+                            <div>
+                                <label class="block font-medium mb-1">Answer Key PDF / TXT</label>
+                                <input id="pdf-answers-file" type="file" accept=".pdf,.txt" onchange="app.handleAnswerKeyPdfUpload(event)"
+                                    class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 dark:file:bg-slate-700 file:text-white file:font-semibold border border-slate-300 dark:border-slate-700 rounded-lg p-1">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                            <div>
+                                <label class="block font-medium text-slate-600 dark:text-slate-400 mb-1">Or Paste Questions Text (1. ... A) ... B) ... C) ... D) ...)</label>
+                                <textarea id="raw-questions-text" rows="4" placeholder="1. What is the unit of resistance?&#10;A) Volt&#10;B) Ohm&#10;C) Ampere&#10;D) Watt"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent font-mono"></textarea>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-slate-600 dark:text-slate-400 mb-1">Or Paste Answer Key Text (1-B, 2-A, 3. C ...)</label>
+                                <textarea id="raw-answers-text" rows="4" placeholder="1-B&#10;2. A&#10;3: C"
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent font-mono"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="app.parsePastedPdfText()" class="px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white text-xs font-semibold rounded-lg hover:opacity-90">
+                                Parse Text / Match Answer Key
+                            </button>
+                            ${state.pdfParsedQuestions.length > 0 ? `
+                                <button onclick="app.saveParsedQuestionsToTest()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg shadow">
+                                    Save All ${state.pdfParsedQuestions.length} Questions to Test Bank / सभी प्रश्न सेव करें
+                                </button>
+                                <button onclick="app.clearParsedQuestions()" class="px-3 py-2 text-xs text-rose-600 font-semibold hover:underline">Clear Preview</button>
+                            ` : ''}
+                        </div>
+
+                        ${state.pdfParsedQuestions.length > 0 ? `
+                            <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 uppercase">
+                                        <tr>
+                                            <th class="px-3 py-2">#</th>
+                                            <th class="px-3 py-2">Question</th>
+                                            <th class="px-3 py-2">Options (A–D)</th>
+                                            <th class="px-3 py-2">Answer</th>
+                                            <th class="px-3 py-2">Remove</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                        ${state.pdfParsedQuestions.map((pq, idx) => `
+                                            <tr>
+                                                <td class="px-3 py-2 font-bold">${idx + 1}</td>
+                                                <td class="px-3 py-2 min-w-[200px]">
+                                                    <input value="${escapeHtml(pq.text)}" onchange="app.updateParsedQ(${idx}, 'text', this.value)"
+                                                        class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-transparent">
+                                                </td>
+                                                <td class="px-3 py-2 min-w-[220px] space-y-1">
+                                                    ${pq.options.map((o, oi) => `
+                                                        <div class="flex items-center gap-1">
+                                                            <span class="font-bold text-slate-400 w-4">${String.fromCharCode(65 + oi)}</span>
+                                                            <input value="${escapeHtml(o)}" onchange="app.updateParsedOpt(${idx}, ${oi}, this.value)"
+                                                                class="w-full px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-transparent">
+                                                        </div>
+                                                    `).join('')}
+                                                </td>
+                                                <td class="px-3 py-2">
+                                                    <select onchange="app.updateParsedQ(${idx}, 'correct', Number(this.value))"
+                                                        class="px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-emerald-700 dark:text-emerald-400">
+                                                        ${[0,1,2,3].map(ci => `<option value="${ci}" ${pq.correct === ci ? 'selected' : ''}>${String.fromCharCode(65 + ci)}</option>`).join('')}
+                                                    </select>
+                                                </td>
+                                                <td class="px-3 py-2">
+                                                    <button onclick="app.removeParsedQ(${idx})" class="text-rose-500 hover:underline font-bold">✕</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 4. ANALYTICS & ADMIN RESULT PUBLISHING
+        function renderAnalytics() {
+            const testNames = ['All', ...new Set(state.results.map(r => r.testTitle))];
+            const filtered = state.analyticsTestFilter === 'All'
+                ? state.results
+                : state.results.filter(r => r.testTitle === state.analyticsTestFilter);
+            const isAdmin = state.role === 'admin';
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                        <div>
+                            <h1 class="text-2xl font-bold tracking-tight">${isAdmin ? 'Analytics & Result Publishing' : 'My Results'}</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">
+                                ${isAdmin
+                                    ? 'Submissions stay hidden from students until you publish them individually or in bulk.'
+                                    : 'Scorecards appear here only after being published by the Admin.'}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select onchange="app.setAnalyticsFilter(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+                                ${testNames.map(n => `<option value="${escapeHtml(n)}" ${state.analyticsTestFilter === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+                            </select>
+                            ${isAdmin && state.analyticsTestFilter !== 'All' ? `
+                                <button onclick="app.publishAllForTest('${escapeHtml(state.analyticsTestFilter)}')"
+                                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm">
+                                    Publish All for Test
+                                </button>
+                            ` : ''}
+                            <button onclick="window.print()" class="px-4 py-2 bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl hover:opacity-90">
+                                Print / Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden print-full">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500">
+                                    <tr>
+                                        <th class="px-6 py-3.5 font-semibold">Candidate</th>
+                                        <th class="px-6 py-3.5 font-semibold">Exam Name</th>
+                                        <th class="px-6 py-3.5 font-semibold">Score</th>
+                                        <th class="px-6 py-3.5 font-semibold">Status</th>
+                                        <th class="px-6 py-3.5 font-semibold">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                    ${filtered.length === 0 ? `
+                                        <tr><td colspan="5" class="px-6 py-10 text-center text-slate-500">No submissions yet. Take a mock test to see it here!</td></tr>
+                                    ` : filtered.map(r => {
+                                        const canSeeScore = isAdmin || r.published === true;
+                                        return `
+                                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                                <td class="px-6 py-3.5 font-medium">
+                                                    <div>${escapeHtml(r.candidateName)}</div>
+                                                    <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(r.submissionId)}</div>
+                                                </td>
+                                                <td class="px-6 py-3.5 text-slate-600 dark:text-slate-300">${escapeHtml(r.testTitle)}</td>
+                                                <td class="px-6 py-3.5">
+                                                    ${canSeeScore
+                                                        ? `<span class="font-bold">${r.score} / ${r.maxMarks}</span> <span class="text-xs text-slate-500">(${r.percentage}%)</span>`
+                                                        : `<span class="text-xs italic text-slate-400">Hidden until published</span>`}
+                                                </td>
+                                                <td class="px-6 py-3.5">
+                                                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full ${r.published
+                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                                        : 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'}">
+                                                        ${r.published ? 'Published / प्रकाशित' : 'Pending / लंबित'}
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-3.5 flex flex-wrap items-center gap-2">
+                                                    ${isAdmin ? `
+                                                        <button onclick="app.togglePublishResult('${escapeHtml(r.submissionId)}')"
+                                                            class="px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${r.published
+                                                                ? 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300'
+                                                                : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500'}">
+                                                            ${r.published ? 'Unpublish' : 'Publish Result'}
+                                                        </button>
+                                                    ` : ''}
+                                                    ${canSeeScore ? `
+                                                        <button onclick="app.viewScorecardById('${escapeHtml(r.submissionId)}')"
+                                                            class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
+                                                            View Scorecard
+                                                        </button>
+                                                    ` : ''}
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 4b. BILINGUAL SUBMISSION CONFIRMATION (No marks or answers shown)
+        function renderSubmissionConfirmation(res) {
+            if (!res) return renderDashboard();
+            const attempted = res.correct + res.incorrect;
+            return `
+                <div class="max-w-xl mx-auto my-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 shadow-sm text-center space-y-5">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                        <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Exam Submitted Successfully!</h1>
+                        <p class="text-base font-semibold text-emerald-700 dark:text-emerald-400 mt-1">परीक्षा सफलतापूर्वक जमा हो गई!</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
+                        Your result is under review and will be shown once published by the Admin.<br>
+                        <span class="text-xs opacity-90">आपका परिणाम व्यवस्थापक (Admin) द्वारा प्रकाशित किए जाने के बाद ही दिखाई देगा।</span>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 text-left text-sm space-y-2 border border-slate-200 dark:border-slate-700">
+                        <div class="flex justify-between"><span class="text-slate-500">Submission ID</span><span class="font-mono font-bold">${escapeHtml(res.submissionId)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Candidate Name</span><span class="font-semibold">${escapeHtml(res.candidateName)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Trade / Exam</span><span class="font-semibold">${escapeHtml(res.testTitle)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Attempted / Unattempted</span><span class="font-bold text-emerald-700 dark:text-emerald-400">${attempted} / ${res.unattempted}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Submitted At</span><span class="font-mono text-xs">${new Date(res.timestamp).toLocaleString()}</span></div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="app.navigate('library')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl shadow">
+                            Back to Test Library
+                        </button>
+                        <button onclick="app.navigate('analytics')" class="px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold rounded-xl">
+                            Check Result Status
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 5. FULL SCORECARD & REVIEW (Shown only when Admin or Published)
+        function renderScorecard(res) {
+            if (!res) return renderAnalytics();
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                        <button onclick="app.navigate('analytics')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700">
+                            ← Back to Results
+                        </button>
+                        <button onclick="window.print()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-600 text-white shadow">
+                            Print Scorecard
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5 print-full">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                            <div>
+                                <div class="text-xs font-mono text-slate-500">${escapeHtml(res.submissionId)}</div>
+                                <h1 class="text-2xl font-extrabold mt-0.5">${escapeHtml(res.testTitle)}</h1>
+                                <p class="text-sm text-slate-500">Candidate: ${escapeHtml(res.candidateName)} • Time Taken: ${escapeHtml(res.timeTaken)}</p>
+                            </div>
+                            <span class="px-4 py-1.5 rounded-full text-sm font-extrabold w-fit ${res.passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}">
+                                ${res.passed ? 'PASS / उत्तीर्ण' : 'FAIL / अनुत्तीर्ण'}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                <div class="text-xs text-slate-500">Score</div>
+                                <div class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">${res.score} / ${res.maxMarks}</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                <div class="text-xs text-slate-500">Percentage</div>
+                                <div class="text-2xl font-extrabold">${res.percentage}%</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                <div class="text-xs text-slate-500">Correct / Wrong</div>
+                                <div class="text-2xl font-extrabold"><span class="text-emerald-600">${res.correct}</span> / <span class="text-rose-500">${res.incorrect}</span></div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                <div class="text-xs text-slate-500">Unattempted</div>
+                                <div class="text-2xl font-extrabold text-slate-500">${res.unattempted}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h2 class="text-lg font-bold">Question-by-Question Review</h2>
+                        ${res.review.map((q, i) => `
+                            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="font-semibold text-sm">Q${i + 1}. ${escapeHtml(q.text)}</div>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${q.selected === null || q.selected === undefined ? 'bg-slate-100 text-slate-600' : q.selected === q.correct ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                        ${q.selected === null || q.selected === undefined ? 'Skipped' : q.selected === q.correct ? 'Correct' : 'Wrong'}
+                                    </span>
+                                </div>
+                                <div class="text-xs space-y-1 pt-1">
+                                    <div>Your Answer: <span class="font-semibold">${q.selected !== null && q.selected !== undefined ? escapeHtml(q.options[q.selected]) : 'Not Attempted'}</span></div>
+                                    <div class="text-emerald-700 dark:text-emerald-400">Correct Answer: <span class="font-bold">${escapeHtml(q.options[q.correct])}</span></div>
+                                    ${q.explanation ? `<div class="text-slate-500 italic pt-1">Explanation: ${escapeHtml(q.explanation)}</div>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ======================== CBT EXAM ENGINE ========================
+        function renderExamQuestion() {
+            const ex = state.exam;
+            const test = ex.test;
+            const q = test.questions[ex.currentIndex];
+            if (!q) return;
+
+            ex.visited.add(ex.currentIndex);
+
+            document.getElementById('exam-title').textContent = test.title;
+            document.getElementById('exam-subtitle').textContent = `Candidate: Amit Kumar • ${test.category}`;
+            document.getElementById('exam-q-badge').textContent = `Question ${ex.currentIndex + 1} of ${test.questions.length}`;
+            document.getElementById('exam-q-subject').textContent = q.subject || 'General';
+            document.getElementById('exam-q-marks').textContent = `+${test.marksPerQ} / ${test.negativeMark > 0 ? '-' + test.negativeMark : '0'}`;
+
+            const useHi = ex.lang === 'hi' && q.textHi;
+            document.getElementById('exam-q-text').textContent = useHi ? q.textHi : q.text;
+            const opts = (ex.lang === 'hi' && Array.isArray(q.optionsHi) && q.optionsHi.length === 4) ? q.optionsHi : q.options;
+
+            const chosen = ex.answers[ex.currentIndex];
+            document.getElementById('exam-options').innerHTML = opts.map((opt, oi) => `
+                <label onclick="app.selectOption(${oi})"
+                    class="flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${chosen === oi
+                        ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50'
+                        : 'border-slate-200 dark:border-slate-700 hover:border-emerald-400'}">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${chosen === oi ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                        ${String.fromCharCode(65 + oi)}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium">${escapeHtml(opt)}</span>
+                </label>
+            `).join('');
+
+            // Render Palette
+            let cntAns = 0, cntNotAns = 0, cntRev = 0, cntUnv = 0;
+            document.getElementById('exam-palette').innerHTML = test.questions.map((_, i) => {
+                const isAns = ex.answers[i] !== undefined;
+                const isRev = ex.review.has(i);
+                const isVis = ex.visited.has(i);
+                let cls = 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+                if (isRev) { cls = 'bg-purple-600 text-white'; cntRev++; }
+                else if (isAns) { cls = 'bg-emerald-600 text-white'; cntAns++; }
+                else if (isVis) { cls = 'bg-rose-500 text-white'; cntNotAns++; }
+                else { cntUnv++; }
+                const ring = i === ex.currentIndex ? 'ring-2 ring-offset-2 ring-amber-400' : '';
+                return `<button onclick="app.jumpToQuestion(${i})" class="h-9 rounded-lg text-xs font-bold ${cls} ${ring}">${i + 1}</button>`;
+            }).join('');
+
+            document.getElementById('pal-cnt-answered').textContent = `${cntAns} Answered`;
+            document.getElementById('pal-cnt-notans').textContent = `${cntNotAns} Not Answered`;
+            document.getElementById('pal-cnt-review').textContent = `${cntRev} Marked`;
+            document.getElementById('pal-cnt-unvisited').textContent = `${cntUnv} Not Visited`;
+        }
+
+        function finalizeExam() {
+            const ex = state.exam;
+            if (!ex.active || !ex.test) return;
+            clearInterval(ex.timerHandle);
+
+            const test = ex.test;
+            let correct = 0, incorrect = 0, unattempted = 0, score = 0;
+            const review = test.questions.map((q, i) => {
+                const selected = ex.answers[i] !== undefined ? ex.answers[i] : null;
+                if (selected === null) {
+                    unattempted++;
+                } else if (selected === q.correct) {
+                    correct++;
+                    score += Number(test.marksPerQ);
+                } else {
+                    incorrect++;
+                    score -= Number(test.negativeMark || 0);
+                }
+                return {
+                    text: q.text,
+                    options: q.options,
+                    correct: q.correct,
+                    selected,
+                    explanation: q.explanation || ''
+                };
+            });
+
+            score = Number(score.toFixed(2));
+            const maxMarks = test.questions.length * Number(test.marksPerQ);
+            const percentage = maxMarks > 0 ? Math.max(0, Number(((score / maxMarks) * 100).toFixed(1))) : 0;
+            const elapsedSecs = Math.max(1, Math.floor((Date.now() - ex.startTime) / 1000));
+
+            const resultObj = {
+                submissionId: 'SUB-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+                testId: test.id,
+                testTitle: test.title,
+                candidateName: 'Amit Kumar',
+                score,
+                maxMarks,
+                percentage,
+                correct,
+                incorrect,
+                unattempted,
+                passed: percentage >= Number(test.passPercent),
+                published: false, // ALWAYS held until Admin clicks Publish Result
+                timeTaken: formatTime(elapsedSecs),
+                timestamp: Date.now(),
+                review
+            };
+
+            ex.active = false;
+            state.lastResult = resultObj;
+            state.results.unshift(resultObj);
+            saveResults();
+
+            document.getElementById('exam-engine').classList.add('hidden');
+            document.getElementById('main-header').classList.remove('hidden');
+            state.view = 'submitted';
+            renderApp();
+            showToast('Exam submitted! Pending Admin publication.');
+        }
+
+        // ======================== PUBLIC APP API ========================
+        window.app = {
+            navigate(view) {
+                state.view = view;
+                document.getElementById('mobile-nav').classList.add('hidden');
+                renderApp();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+            toggleMobileMenu() {
+                document.getElementById('mobile-nav').classList.toggle('hidden');
+            },
+            toggleRole() {
+                state.role = state.role === 'admin' ? 'student' : 'admin';
+                localStorage.setItem(STORAGE_KEYS.role, state.role);
+                if (state.role === 'student' && state.view === 'builder') state.view = 'library';
+                showToast(`Switched to ${state.role === 'admin' ? 'Admin' : 'Student'} Mode`, 'info');
+                renderApp();
+            },
+            toggleTheme() {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                applyTheme();
+            },
+            setCategoryFilter(cat) {
+                state.activeCategoryFilter = cat;
+                renderApp();
+            },
+            setAnalyticsFilter(val) {
+                state.analyticsTestFilter = val;
+                renderApp();
+            },
+            startExam(testId) {
+                const test = state.tests.find(t => t.id === testId);
+                if (!test || !test.questions.length) {
+                    showToast('This test has no questions yet.', 'error');
+                    return;
+                }
+                clearInterval(state.exam.timerHandle);
+                state.exam = {
+                    active: true,
+                    test,
+                    currentIndex: 0,
+                    answers: {},
+                    visited: new Set([0]),
+                    review: new Set(),
+                    secondsLeft: test.durationMinutes * 60,
+                    startTime: Date.now(),
+                    timerHandle: null,
+                    lang: 'en'
+                };
+                document.getElementById('main-header').classList.add('hidden');
+                document.getElementById('exam-engine').classList.remove('hidden');
+                document.getElementById('exam-timer').textContent = formatTime(state.exam.secondsLeft);
+                renderExamQuestion();
+
+                state.exam.timerHandle = setInterval(() => {
+                    state.exam.secondsLeft--;
+                    document.getElementById('exam-timer').textContent = formatTime(state.exam.secondsLeft);
+                    if (state.exam.secondsLeft <= 0) {
+                        finalizeExam();
+                    }
+                }, 1000);
+            },
+            selectOption(oi) {
+                state.exam.answers[state.exam.currentIndex] = oi;
+                renderExamQuestion();
+            },
+            clearResponse() {
+                delete state.exam.answers[state.exam.currentIndex];
+                renderExamQuestion();
+            },
+            toggleMarkReview() {
+                const i = state.exam.currentIndex;
+                if (state.exam.review.has(i)) state.exam.review.delete(i);
+                else state.exam.review.add(i);
+                renderExamQuestion();
+            },
+            toggleExamLanguage() {
+                state.exam.lang = state.exam.lang === 'en' ? 'hi' : 'en';
+                document.getElementById('exam-lang-btn').textContent = state.exam.lang === 'en' ? 'EN / हिं' : 'हिं / EN';
+                renderExamQuestion();
+            },
+            prevQuestion() {
+                if (state.exam.currentIndex > 0) {
+                    state.exam.currentIndex--;
+                    renderExamQuestion();
+                }
+            },
+            saveAndNext() {
+                if (state.exam.currentIndex < state.exam.test.questions.length - 1) {
+                    state.exam.currentIndex++;
+                }
+                renderExamQuestion();
+            },
+            jumpToQuestion(i) {
+                state.exam.currentIndex = i;
+                renderExamQuestion();
+            },
+            confirmSubmitExam() {
+                const total = state.exam.test.questions.length;
+                const answered = Object.keys(state.exam.answers).length;
+                showModal('Submit Exam? / परीक्षा जमा करें?', `
+                    You have answered <strong>${answered}</strong> out of <strong>${total}</strong> questions.<br>
+                    Are you sure you want to submit? Your result will be displayed only after Admin publication.
+                `, [
+                    { label: 'Cancel', className: 'px-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm font-medium' },
+                    { label: 'Submit Exam', className: 'px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-500', onClick: finalizeExam }
+                ]);
+            },
+            openTestLinkModal(testId) {
+                const test = state.tests.find(t => t.id === testId);
+                const baseUrl = window.location.href.split('?')[0];
+                const directUrl = `${baseUrl}?testId=${encodeURIComponent(testId)}`;
+                const btnHtml = `<a href="skilltest_cbt.html?testId=${testId}" style="display:inline-block;padding:10px 20px;background:#047857;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold;">Start ${test?.title || 'CBT Test'}</a>`;
+                const iframeHtml = `<iframe src="skilltest_cbt.html?testId=${testId}" style="width:100%;height:85vh;border:none;border-radius:12px;" allowfullscreen></iframe>`;
+
+                showModal('Shareable Test Link / वेबसाइट लिंक', `
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="font-semibold block mb-1">Direct Test URL (Auto-launches this exam)</label>
+                            <input readonly value="${escapeHtml(directUrl)}" onclick="copyTextFallback(this.value, 'Direct URL copied!')"
+                                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1">HTML Button Snippet for Your Website</label>
+                            <textarea readonly rows="2" onclick="copyTextFallback(this.value, 'Button HTML copied!')"
+                                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono cursor-pointer">${escapeHtml(btnHtml)}</textarea>
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1">Iframe Embed Code</label>
+                            <textarea readonly rows="2" onclick="copyTextFallback(this.value, 'Iframe code copied!')"
+                                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono cursor-pointer">${escapeHtml(iframeHtml)}</textarea>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Click any box above to copy automatically.</p>
+                    </div>
+                `, [{ label: 'Close', className: 'px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-semibold' }]);
+            },
+            togglePublishResult(submissionId) {
+                const res = state.results.find(r => r.submissionId === submissionId);
+                if (!res) return;
+                res.published = !res.published;
+                saveResults();
+                showToast(res.published ? 'Result published to student!' : 'Result unpublished.', 'info');
+                renderApp();
+            },
+            publishAllForTest(testTitle) {
+                const targets = state.results.filter(r => r.testTitle === testTitle);
+                targets.forEach(r => { r.published = true; });
+                saveResults();
+                showToast(`Published all ${targets.length} results for "${testTitle}"!`);
+                renderApp();
+            },
+            viewScorecardById(submissionId) {
+                const res = state.results.find(r => r.submissionId === submissionId);
+                if (!res) return;
+                state.lastResult = res;
+                state.view = 'result';
+                renderApp();
+            },
+            handleCreateTest(e) {
+                e.preventDefault();
+                const title = document.getElementById('new-test-title').value.trim();
+                const category = document.getElementById('new-test-cat').value.trim();
+                const durationMinutes = Number(document.getElementById('new-test-dur').value) || 30;
+                const marksPerQ = Number(document.getElementById('new-test-marks').value) || 2;
+                const negativeMark = Number(document.getElementById('new-test-neg').value) || 0;
+                const passPercent = Number(document.getElementById('new-test-pass').value) || 40;
+                if (!title) return;
+                state.tests.unshift({
+                    id: 'test-' + Date.now(),
+                    title,
+                    category,
+                    durationMinutes,
+                    marksPerQ,
+                    negativeMark,
+                    passPercent,
+                    description: 'Custom mock test created by Admin.',
+                    questions: []
+                });
+                saveTests();
+                showToast(`Test "${title}" created!`);
+                renderApp();
+            },
+            handleAddQuestion(e) {
+                e.preventDefault();
+                const testId = document.getElementById('q-target-test').value;
+                const test = state.tests.find(t => t.id === testId);
+                if (!test) return;
+                test.questions.push({
+                    id: 'q-' + Date.now(),
+                    subject: document.getElementById('q-subject').value.trim() || 'General',
+                    text: document.getElementById('q-text').value.trim(),
+                    options: [
+                        document.getElementById('q-opt-0').value.trim(),
+                        document.getElementById('q-opt-1').value.trim(),
+                        document.getElementById('q-opt-2').value.trim(),
+                        document.getElementById('q-opt-3').value.trim()
+                    ],
+                    correct: Number(document.getElementById('q-correct').value),
+                    explanation: ''
+                });
+                saveTests();
+                showToast(`Question added to "${test.title}"!`);
+                renderApp();
+            },
+            async handleQuestionPdfUpload(e) {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                    showToast(`Reading ${file.name}...`, 'info');
+                    const text = await extractTextFromFile(file);
+                    const rawQ = document.getElementById('raw-questions-text');
+                    if (rawQ) rawQ.value = text;
+                    const parsed = parseQuestionsText(text);
+                    const rawKey = document.getElementById('raw-answers-text')?.value || '';
+                    state.pdfParsedQuestions = rawKey ? applyAnswerKey(parsed, rawKey) : parsed;
+                    showToast(`Parsed ${state.pdfParsedQuestions.length} questions!`);
+                    renderApp();
+                } catch (err) {
+                    showToast(err.message || 'Could not read PDF.', 'error');
+                }
+            },
+            async handleAnswerKeyPdfUpload(e) {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                    showToast(`Reading ${file.name}...`, 'info');
+                    const text = await extractTextFromFile(file);
+                    const rawA = document.getElementById('raw-answers-text');
+                    if (rawA) rawA.value = text;
+                    if (state.pdfParsedQuestions.length > 0) {
+                        state.pdfParsedQuestions = applyAnswerKey(state.pdfParsedQuestions, text);
+                        showToast('Answer key matched!');
+                        renderApp();
+                    } else {
+                        showToast('Answer key loaded. Now upload Question Paper PDF.');
+                    }
+                } catch (err) {
+                    showToast(err.message || 'Could not read Answer Key PDF.', 'error');
+                }
+            },
+            parsePastedPdfText() {
+                const rawQ = document.getElementById('raw-questions-text')?.value || '';
+                const rawA = document.getElementById('raw-answers-text')?.value || '';
+                const parsed = parseQuestionsText(rawQ);
+                state.pdfParsedQuestions = rawA ? applyAnswerKey(parsed, rawA) : parsed;
+                showToast(`Parsed ${state.pdfParsedQuestions.length} questions.`);
+                renderApp();
+            },
+            updateParsedQ(idx, field, val) {
+                if (state.pdfParsedQuestions[idx]) state.pdfParsedQuestions[idx][field] = val;
+            },
+            updateParsedOpt(idx, oi, val) {
+                if (state.pdfParsedQuestions[idx]) state.pdfParsedQuestions[idx].options[oi] = val;
+            },
+            removeParsedQ(idx) {
+                state.pdfParsedQuestions.splice(idx, 1);
+                renderApp();
+            },
+            clearParsedQuestions() {
+                state.pdfParsedQuestions = [];
+                renderApp();
+            },
+            saveParsedQuestionsToTest() {
+                const testId = document.getElementById('pdf-target-test')?.value;
+                const test = state.tests.find(t => t.id === testId);
+                if (!test || state.pdfParsedQuestions.length === 0) return;
+                const toAdd = state.pdfParsedQuestions.map((q, i) => ({
+                    id: 'pdfq-' + Date.now() + '-' + i,
+                    subject: q.subject || 'PDF Import',
+                    text: q.text,
+                    options: q.options,
+                    correct: Number(q.correct || 0),
+                    explanation: q.explanation || ''
+                }));
+                test.questions.push(...toAdd);
+                saveTests();
+                state.pdfParsedQuestions = [];
+                showToast(`Saved ${toAdd.length} questions to "${test.title}"!`);
+                renderApp();
+            }
+        };
+
+        // ======================== INSTANT BOOT ========================
+        loadStorage();
+        applyTheme();
+        renderApp();
+
+        // Auto-launch if ?testId= is present in URL
+        const params = new URLSearchParams(window.location.search);
+        const directTestId = params.get('testId');
+        if (directTestId && state.tests.some(t => t.id === directTestId)) {
+            window.app.startExam(directTestId);
+        }
+    
+        // ======================== v92: FIREBASE + CLOUDINARY + CANDIDATE FORM + EXCEL EXPORT ========================
+        const FB_DB_URL = 'https://iti-madhubani-portal-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const FB_AUTH_TOK = 'RE31dKfcFY2614THtJKkSowJM9g7lLpXbnytwJUY';
+        const CLOUD_CFG = { cloudName: 't3a1h1sc', uploadPreset: 'hlchmhnu' };
+
+        async function fbGetCBT(path) {
+            try {
+                const res = await fetch(`${FB_DB_URL}/${path}.json?t=${Date.now()}`);
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (e) {
+                console.warn('CBT FB GET failed:', path, e);
+                return null;
+            }
+        }
+
+        async function fbSetCBT(path, data) {
+            try {
+                const res = await fetch(`${FB_DB_URL}/${path}.json?auth=${encodeURIComponent(FB_AUTH_TOK)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (!res.ok) {
+                    console.warn('CBT FB SET failed:', res.status, path);
+                    return false;
+                }
+                return true;
+            } catch (e) {
+                console.warn('CBT FB SET error:', path, e);
+                return false;
+            }
+        }
+
+        // Upload any file (PDF / Image) to Cloudinary and return secure_url
+        async function uploadFileToCloudinaryCBT(file, resourceType = 'raw') {
+            if (!file) return null;
+            try {
+                const fd = new FormData();
+                fd.append('file', file);
+                fd.append('upload_preset', CLOUD_CFG.uploadPreset);
+                const rType = resourceType || (file.type.startsWith('image/') ? 'image' : (file.type.startsWith('video/') ? 'video' : 'raw'));
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUD_CFG.cloudName)}/${rType}/upload`, {
+                    method: 'POST',
+                    body: fd
+                });
+                const data = await res.json();
+                return (data && data.secure_url) ? data.secure_url : null;
+            } catch (e) {
+                console.warn('Cloudinary CBT upload failed:', e);
+                return null;
+            }
+        }
+
+        // Override saveTests / saveResults to also sync to Firebase
+        const _origSaveTests = saveTests;
+        saveTests = function() {
+            _origSaveTests();
+            fbSetCBT('itiPortal/cbtTests', state.tests);
+        };
+        const _origSaveResults = saveResults;
+        saveResults = function() {
+            _origSaveResults();
+            fbSetCBT('itiPortal/cbtResults', state.results);
+        };
+
+        // Load latest Tests & Results from Firebase on boot
+        async function syncFromFirebaseCBT() {
+            const [remoteTests, remoteResults] = await Promise.all([
+                fbGetCBT('itiPortal/cbtTests'),
+                fbGetCBT('itiPortal/cbtResults')
+            ]);
+            let changed = false;
+            if (Array.isArray(remoteTests) && remoteTests.length > 0) {
+                state.tests = remoteTests;
+                _origSaveTests();
+                changed = true;
+            }
+            if (Array.isArray(remoteResults)) {
+                state.results = remoteResults;
+                _origSaveResults();
+                changed = true;
+            }
+            if (changed) {
+                renderApp();
+            }
+        }
+
+        // Add Candidate Info state (replaces hardcoded "Amit Kumar")
+        state.candidate = {
+            name: localStorage.getItem('iti_cbt_cand_name') || '',
+            rollNo: localStorage.getItem('iti_cbt_cand_roll') || '',
+            trade: localStorage.getItem('iti_cbt_cand_trade') || ''
+        };
+
+        // Replace app.startExam to prompt for Candidate Name & Roll No. first
+        const _origStartExam = window.app.startExam;
+        window.app.startExam = function(testId) {
+            const test = state.tests.find(t => t.id === testId);
+            if (!test || !test.questions.length) {
+                showToast('This test has no questions yet.', 'error');
+                return;
+            }
+            showModal('Enter Candidate Details / छात्र विवरण', `
+                <div class="space-y-3 text-xs">
+                    <p class="text-slate-600 dark:text-slate-300">Start karne se pehle apna <strong>Naam</strong> aur <strong>Roll No. / PRN</strong> bharein. Aapka result seedhe <strong>Firebase Admin Panel</strong> par save hoga.</p>
+                    <div>
+                        <label class="font-bold block mb-1">Full Name / पूरा नाम *</label>
+                        <input id="cand-name-inp" type="text" value="${escapeHtml(state.candidate.name)}" placeholder="e.g. Rahul Kumar"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="font-bold block mb-1">Roll No. / PRN *</label>
+                            <input id="cand-roll-inp" type="text" value="${escapeHtml(state.candidate.rollNo)}" placeholder="e.g. FIT-26-01"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm uppercase">
+                        </div>
+                        <div>
+                            <label class="font-bold block mb-1">Trade / ट्रेड</label>
+                            <input id="cand-trade-inp" type="text" value="${escapeHtml(state.candidate.trade || test.category)}" placeholder="e.g. Fitter"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                        </div>
+                    </div>
+                </div>
+            `, [
+                { label: 'Cancel', className: 'px-4 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm font-medium' },
+                {
+                    label: 'Start Exam →',
+                    className: 'px-5 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-500',
+                    onClick: () => {
+                        const nm = (document.getElementById('cand-name-inp')?.value || '').trim();
+                        const rn = (document.getElementById('cand-roll-inp')?.value || '').trim().toUpperCase();
+                        const tr = (document.getElementById('cand-trade-inp')?.value || test.category).trim();
+                        if (!nm || !rn) {
+                            showToast('Name and Roll No. are required!', 'error');
+                            return;
+                        }
+                        state.candidate = { name: nm, rollNo: rn, trade: tr };
+                        localStorage.setItem('iti_cbt_cand_name', nm);
+                        localStorage.setItem('iti_cbt_cand_roll', rn);
+                        localStorage.setItem('iti_cbt_cand_trade', tr);
+                        _origStartExam(testId);
+                    }
+                }
+            ]);
+        };
+
+        // Patch candidateName inside renderExamQuestion & finalizeExam to use state.candidate
+        const _origRenderExamQ = renderExamQuestion;
+        renderExamQuestion = function() {
+            _origRenderExamQ();
+            const subEl = document.getElementById('exam-subtitle');
+            if (subEl && state.exam.test) {
+                subEl.textContent = `Candidate: ${state.candidate.name || 'Student'} (${state.candidate.rollNo || 'N/A'}) • ${state.exam.test.category}`;
+            }
+        };
+
+        const _origFinalizeExam = finalizeExam;
+        finalizeExam = function() {
+            _origFinalizeExam();
+            if (state.lastResult) {
+                state.lastResult.candidateName = state.candidate.name || 'Student';
+                state.lastResult.rollNo = state.candidate.rollNo || 'N/A';
+                state.lastResult.trade = state.candidate.trade || state.lastResult.testTitle;
+                if (state.results.length > 0 && state.results[0].submissionId === state.lastResult.submissionId) {
+                    state.results[0].candidateName = state.lastResult.candidateName;
+                    state.results[0].rollNo = state.lastResult.rollNo;
+                    state.results[0].trade = state.lastResult.trade;
+                }
+                saveResults();
+                showToast('✓ Result saved & synced to Firebase!');
+            }
+        };
+
+        // Excel Export Functions (All + Individual with Q-by-Q Review)
+        window.app.exportAllResultsExcel = function() {
+            const list = state.analyticsTestFilter === 'All'
+                ? state.results
+                : state.results.filter(r => r.testTitle === state.analyticsTestFilter);
+            if (!list.length) { showToast('No results to export.', 'error'); return; }
+            if (typeof XLSX === 'undefined') { showToast('Excel library loading, try again.', 'error'); return; }
+            const rows = list.map((r, i) => ({
+                'S.No.': i + 1,
+                'Submission ID': r.submissionId || '',
+                'Roll No / PRN': r.rollNo || 'N/A',
+                'Candidate Name': r.candidateName || '',
+                'Trade': r.trade || '',
+                'Test Name': r.testTitle || '',
+                'Score': r.score,
+                'Max Marks': r.maxMarks,
+                'Percentage (%)': r.percentage,
+                'Correct': r.correct,
+                'Wrong': r.incorrect,
+                'Unattempted': r.unattempted,
+                'Result Status': r.passed ? 'PASS' : 'FAIL',
+                'Published': r.published ? 'Yes' : 'No',
+                'Time Taken': r.timeTaken || '',
+                'Submitted At': r.timestamp ? new Date(r.timestamp).toLocaleString('en-IN') : ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = [
+                {wch:6},{wch:14},{wch:16},{wch:22},{wch:18},{wch:28},
+                {wch:8},{wch:10},{wch:12},{wch:8},{wch:8},{wch:12},{wch:10},{wch:10},{wch:12},{wch:22}
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'All_CBT_Results');
+            XLSX.writeFile(wb, `ITI_CBT_All_Results_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('✓ All Results Excel Downloaded!');
+        };
+
+        window.app.exportSingleResultExcel = function(submissionId) {
+            const r = state.results.find(x => x.submissionId === submissionId);
+            if (!r) return;
+            if (typeof XLSX === 'undefined') { showToast('Excel library loading, try again.', 'error'); return; }
+            const summary = [{
+                'Submission ID': r.submissionId || '',
+                'Roll No / PRN': r.rollNo || 'N/A',
+                'Candidate Name': r.candidateName || '',
+                'Trade': r.trade || '',
+                'Test Name': r.testTitle || '',
+                'Score': `${r.score} / ${r.maxMarks}`,
+                'Percentage (%)': r.percentage + '%',
+                'Correct': r.correct,
+                'Wrong': r.incorrect,
+                'Unattempted': r.unattempted,
+                'Status': r.passed ? 'PASS' : 'FAIL',
+                'Time Taken': r.timeTaken || '',
+                'Submitted At': r.timestamp ? new Date(r.timestamp).toLocaleString('en-IN') : ''
+            }];
+            const reviewRows = (r.review || []).map((q, idx) => ({
+                'Q.No.': idx + 1,
+                'Question': q.text || '',
+                'Your Answer': (q.selected !== null && q.selected !== undefined && q.options) ? q.options[q.selected] : 'Skipped',
+                'Correct Answer': (q.options && q.options[q.correct] !== undefined) ? q.options[q.correct] : '',
+                'Result': (q.selected === null || q.selected === undefined) ? 'Skipped' : (q.selected === q.correct ? 'Correct' : 'Wrong')
+            }));
+            const wb = XLSX.utils.book_new();
+            const ws1 = XLSX.utils.json_to_sheet(summary);
+            const ws2 = XLSX.utils.json_to_sheet(reviewRows);
+            ws1['!cols'] = [{wch:14},{wch:16},{wch:22},{wch:18},{wch:28},{wch:12},{wch:12},{wch:8},{wch:8},{wch:12},{wch:10},{wch:12},{wch:22}];
+            ws2['!cols'] = [{wch:6},{wch:50},{wch:28},{wch:28},{wch:10}];
+            XLSX.utils.book_append_sheet(wb, ws1, 'Scorecard_Summary');
+            XLSX.utils.book_append_sheet(wb, ws2, 'Question_Review');
+            const safeName = (r.rollNo || r.candidateName || r.submissionId).replace(/[^a-zA-Z0-9_-]/g, '_');
+            XLSX.writeFile(wb, `CBT_Result_${safeName}.xlsx`);
+            showToast('✓ Individual Excel Downloaded!');
+        };
+
+        // Upload PDFs to Cloudinary when selected in Builder
+        const _origHandleQPdf = window.app.handleQuestionPdfUpload;
+        window.app.handleQuestionPdfUpload = async function(e) {
+            const file = e.target.files?.[0];
+            if (file) {
+                uploadFileToCloudinaryCBT(file, 'raw').then(url => {
+                    if (url) showToast('✓ Question PDF backed up to Cloudinary!');
+                });
+            }
+            return _origHandleQPdf(e);
+        };
+        const _origHandleAPdf = window.app.handleAnswerKeyPdfUpload;
+        window.app.handleAnswerKeyPdfUpload = async function(e) {
+            const file = e.target.files?.[0];
+            if (file) {
+                uploadFileToCloudinaryCBT(file, 'raw').then(url => {
+                    if (url) showToast('✓ Answer Key PDF backed up to Cloudinary!');
+                });
+            }
+            return _origHandleAPdf(e);
+        };
+
+        // Inject "Export All Excel" & per-row "Excel" button into renderAnalytics output
+        const _origRenderAnalytics = renderAnalytics;
+        renderAnalytics = function() {
+            let out = _origRenderAnalytics();
+            const printBtn = `<button onclick="window.print()" class="px-4 py-2 bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl hover:opacity-90">`;
+            const excelAllBtn = `<button onclick="app.exportAllResultsExcel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm">Export All Excel (.xlsx)</button>\n                            `;
+            if (out.includes(printBtn)) {
+                out = out.replace(printBtn, excelAllBtn + printBtn, 1);
+            }
+            // Also add individual Excel button next to every View Scorecard button
+            out = out.replace(
+                /onclick="app\.viewScorecardById\('([^']+)'\)"([^>]+)>\s*View Scorecard\s*<\/button>/g,
+                `onclick="app.viewScorecardById('$1')"$2>View Scorecard</button>\n                                                        <button onclick="app.exportSingleResultExcel('$1')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100">Excel</button>`
+            );
+            return out;
+        };
+
+        // Initial Firebase Pull on load
+        syncFromFirebaseCBT();
+
+    </script>
+</body>
+</html>
