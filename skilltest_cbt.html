@@ -719,8 +719,8 @@
                 b.textContent = btn.label;
                 b.className = btn.className || 'px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-500';
                 b.onclick = () => {
-                    closeModal();
-                    if (typeof btn.onClick === 'function') btn.onClick();
+                    const keepOpen = (typeof btn.onClick === 'function') ? btn.onClick() : false;
+                    if (keepOpen !== false) closeModal();
                 };
                 actions.appendChild(b);
             });
@@ -1993,7 +1993,7 @@
                         const tr = (document.getElementById('cand-trade-inp')?.value || test.category).trim();
                         if (!nm || !rn) {
                             showToast('Name and Roll No. are required!', 'error');
-                            return;
+                            return false;
                         }
                         state.candidate = { name: nm, rollNo: rn, trade: tr };
                         localStorage.setItem('iti_cbt_cand_name', nm);
