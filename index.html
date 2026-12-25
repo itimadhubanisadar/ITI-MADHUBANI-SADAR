@@ -9573,5 +9573,59 @@ Ab dusre phone par page refresh karke check karein.`);
             }
         });
     </script>
+
+    <script id="v98AutoFetchPublishedResultsJS">
+        // ===== v98: Auto-fetch Published CBT & Offline Exam Results from Firebase into Main Website =====
+        window.v98PublishedResults = [];
+        async function v98LoadPublishedResults() {
+            if (typeof fbGet === 'function') {
+                const remote = await fbGet('itiPortal/publishedResults');
+                if (Array.isArray(remote)) {
+                    window.v98PublishedResults = remote;
+                    try { localStorage.setItem('iti_published_results_v98', JSON.stringify(remote)); } catch (e) {}
+                    return;
+                }
+            }
+            try {
+                const loc = JSON.parse(localStorage.getItem('iti_published_results_v98') || '[]');
+                if (Array.isArray(loc)) window.v98PublishedResults = loc;
+            } catch (e) {}
+        }
+
+        // Wrap getAllCombinedResults so published CBT/Offline results appear automatically on the Website!
+        window.addEventListener('DOMContentLoaded', () => {
+            v98LoadPublishedResults();
+            if (typeof window.getAllCombinedResults === 'function' && !window._v98WrappedResults) {
+                const _origCombined = window.getAllCombinedResults;
+                window.getAllCombinedResults = function() {
+                    const base = _origCombined() || [];
+                    const pub = Array.isArray(window.v98PublishedResults) ? window.v98PublishedResults : [];
+                    if (!pub.length) return base;
+                    const map = new Map();
+                    base.forEach(r => map.set(`${r.trade}|${r.rollNo}`, r));
+                    pub.forEach(p => {
+                        const key = `${p.trade || 'ITI'}|${p.rollNo || ''}`;
+                        map.set(key, {
+                            rollNo: p.rollNo || '',
+                            name: p.name || '',
+                            trade: p.trade || 'ITI',
+                            month: p.month || 'Latest',
+                            marks: Number(p.marks) || 0,
+                            testTitle: p.testTitle || '',
+                            source: p.source || 'CBT Online'
+                        });
+                    });
+                    const list = Array.from(map.values()).sort((a, b) => b.marks - a.marks);
+                    let currentRank = 0, lastMarks = null;
+                    list.forEach((item, idx) => {
+                        if (item.marks !== lastMarks) { currentRank = idx + 1; lastMarks = item.marks; }
+                        item.rank = currentRank;
+                    });
+                    return list;
+                };
+                window._v98WrappedResults = true;
+            }
+        });
+    </script>
 </body>
 </html>
