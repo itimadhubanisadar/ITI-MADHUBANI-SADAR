@@ -903,8 +903,7 @@
                             </span>
                             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Govt. ITI Madhubani Sadar — Online CBT Portal</h1>
                             <p class="text-sm text-emerald-100 leading-relaxed">
-                                Practice bilingual (English/Hindi) CBT mock tests for Electrician, Fitter, Welder, ICTSM, COPA, WCS &amp; ED, and Employability Skills.
-                                Results remain hidden until published by the Admin.
+                                Official bilingual (English/Hindi) Computer-Based Test (CBT) mock portal for Electrician, Fitter, Welder, ICTSM, COPA, WCS &amp; ED, and Employability Skills.
                             </p>
                         </div>
                         <div class="flex flex-wrap gap-3 shrink-0">
@@ -1387,7 +1386,7 @@
                             ← Back to Results
                         </button>
                         <button onclick="window.print()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-600 text-white shadow">
-                            Print Scorecard
+                            Download PDF / Print Scorecard
                         </button>
                     </div>
 
@@ -2133,9 +2132,14 @@
         renderAnalytics = function() {
             let out = _origRenderAnalytics();
             const printBtn = `<button onclick="window.print()" class="px-4 py-2 bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl hover:opacity-90">`;
-            const excelAllBtn = `<button onclick="app.exportAllResultsExcel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm">Export All Excel (.xlsx)</button>\n                            `;
-            if (out.includes(printBtn)) {
-                out = out.replace(printBtn, excelAllBtn + printBtn, 1);
+            if (state.role === 'admin') {
+                const excelAllBtn = `<button onclick="app.exportAllResultsExcel()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm">Export All Excel (.xlsx)</button>\n                            `;
+                if (out.includes(printBtn)) {
+                    out = out.replace(printBtn, excelAllBtn + printBtn, 1);
+                }
+            } else {
+                // Hide global Print / Export button for students (they can print/download PDF only from a Published Scorecard)
+                out = out.replace(/<button onclick="window\.print\(\)"[^>]*>\s*Print \/ Export\s*<\/button>/, '');
             }
             // Also add individual Excel button next to every View Scorecard button
             out = out.replace(
